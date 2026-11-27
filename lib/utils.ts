@@ -45,25 +45,25 @@ export function formatDifficulty(diff?: string | null): {
     case "EASY":
       return {
         label: "Easy",
-        className: "border border-easy/50 bg-easy/20 text-easy font-semibold",
+        className: "rounded-xs border border-positive-border bg-positive-tint text-positive font-medium",
         variant: "easy",
       };
     case "MEDIUM":
       return {
         label: "Medium",
-        className: "border border-medium/50 bg-medium/20 text-medium font-semibold",
+        className: "rounded-xs border border-warn-border bg-warn-tint text-warn font-medium",
         variant: "medium",
       };
     case "HARD":
       return {
         label: "Hard",
-        className: "border border-hard/50 bg-hard/20 text-hard font-semibold",
+        className: "rounded-xs border border-danger-border bg-danger-tint text-danger font-medium",
         variant: "hard",
       };
     default:
       return {
         label: "Unknown",
-        className: "border border-border bg-muted/40 text-muted-foreground",
+        className: "rounded-xs border border-border bg-surface-subtle text-ink-2",
         variant: "outline",
       };
   }
@@ -79,7 +79,7 @@ export function formatStatus(status?: string | null): {
     return {
       label: "Unattempted",
       short: "Unattempted",
-      className: "border border-border text-muted-foreground",
+      className: "rounded-xs border border-border bg-surface-subtle text-ink-2",
       variant: "outline",
     };
   }
@@ -88,28 +88,28 @@ export function formatStatus(status?: string | null): {
       return {
         label: "Solved cold",
         short: "Cold",
-        className: "outcome-fill-good",
+        className: "rounded-xs border border-positive-border bg-positive-tint text-positive",
         variant: "status-unaided",
       };
     case "SOLVED_WITH_HELP":
       return {
         label: "Used hint",
         short: "Hint",
-        className: "outcome-fill-hint",
+        className: "rounded-xs border border-brand-border bg-brand-tint text-brand-ink",
         variant: "status-help",
       };
     case "ATTEMPTED_FAILED":
       return {
         label: "Saw solution",
         short: "Solution",
-        className: "outcome-fill-failed",
+        className: "rounded-xs border border-danger-border bg-danger-tint text-danger",
         variant: "status-failed",
       };
     default:
       return {
         label: status,
         short: status,
-        className: "border border-border text-muted-foreground",
+        className: "rounded-xs border border-border bg-surface-subtle text-ink-2",
         variant: "outline",
       };
   }

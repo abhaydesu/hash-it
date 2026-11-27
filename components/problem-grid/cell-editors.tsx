@@ -7,7 +7,7 @@ import { TagCombobox } from "@/components/ui/tag-combobox";
 import { CustomFieldInputs, type CustomDraft } from "@/components/custom-field-inputs";
 import { formatCustomValue, type CustomFieldDef, type CustomValue } from "@/lib/custom-fields";
 import { canonicalPattern, suggestPatterns } from "@/lib/pattern-match";
-import { normalizePatternList, patternClayStyle } from "@/lib/utils";
+import { normalizePatternList } from "@/lib/utils";
 import { updateEntryInline, updateEntryCustomValues } from "@/app/actions/entry-actions";
 import { getLogFormConfig } from "@/app/actions/settings-actions";
 
@@ -175,23 +175,23 @@ function CellDialog({
                 void save();
               }
             }}
-            className="fixed z-50 w-[min(22rem,calc(100vw-16px))] border border-border bg-background shadow-lg"
+            className="fixed z-50 w-[min(22rem,calc(100vw-16px))] overflow-hidden rounded-md border border-border-strong bg-surface shadow-sheet"
           >
             {showEdit ? (
               <>
-                <div className="px-3 pb-2 pt-3">{editView}</div>
+                <div className="px-3.5 pb-2.5 pt-3.5">{editView}</div>
                 {error && (
-                  <p role="alert" className="px-3 pb-2 text-xs text-hard">
+                  <p role="alert" className="px-3.5 pb-2 text-xs text-danger">
                     {error}
                   </p>
                 )}
-                <div className="flex items-center justify-end gap-3 border-t border-border px-3 py-2">
+                <div className="flex items-center justify-end gap-3 border-t border-border bg-surface-subtle/60 px-3.5 py-2">
                   <button
                     type="button"
                     // Keep focus in the field: a blur would commit the half-typed text as a tag before closing.
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => (readView ? setEditing(false) : close())}
-                    className="text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                    className="text-[11px] font-medium text-ink-2 transition-colors hover:text-foreground"
                   >
                     Cancel
                   </button>
@@ -199,7 +199,7 @@ function CellDialog({
                     type="button"
                     onClick={save}
                     disabled={saving || !dirty}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-orange-600 transition-colors hover:text-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-brand-ink transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Check className="h-3 w-3" />
                     {saving ? "Saving..." : "Save"}
@@ -208,8 +208,8 @@ function CellDialog({
               </>
             ) : (
               <>
-                <div className="max-h-56 overflow-y-auto px-3 py-2.5 text-sm leading-relaxed text-foreground">{readView}</div>
-                <div className="flex items-center justify-between border-t border-border px-3 py-2">
+                <div className="max-h-56 overflow-y-auto px-3.5 py-3 text-sm leading-relaxed text-foreground">{readView}</div>
+                <div className="flex items-center justify-between border-t border-border bg-surface-subtle/60 px-3.5 py-2">
                   <span className="type-label">{label}</span>
                   <button
                     type="button"
@@ -217,7 +217,7 @@ function CellDialog({
                       onOpen();
                       setEditing(true);
                     }}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-orange-600 transition-colors hover:text-orange-700"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-brand-ink transition-colors hover:underline"
                   >
                     <Pencil className="h-3 w-3" /> Edit
                   </button>
@@ -231,8 +231,8 @@ function CellDialog({
   );
 }
 
-const cellButton = "w-full truncate px-1.5 py-0.5 text-left transition-colors hover:bg-muted/50 focus-visible:bg-muted/50";
-const dash = <span className="italic text-muted-foreground">—</span>;
+const cellButton = "w-full truncate rounded-xs px-1.5 py-0.5 text-left transition-colors hover:bg-surface-subtle focus-visible:bg-surface-subtle";
+const dash = <span className="italic text-ink-3">—</span>;
 
 /** Long free text (core idea, mistake log): read view when filled, straight to the editor when empty. */
 export function NoteCell({
@@ -270,7 +270,7 @@ export function NoteCell({
             rows={5}
             aria-label={label}
             placeholder={field === "idea" ? "The key insight in a sentence or two…" : "What went wrong?"}
-            className="w-full resize-y border border-border bg-background px-2.5 py-2 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full resize-y rounded-sm border border-border-strong bg-surface p-2.5 text-sm leading-relaxed text-foreground shadow-xs placeholder:text-ink-3 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25"
           />
         }
       />
@@ -312,18 +312,21 @@ export function PatternCell({ entryId, patterns }: { entryId: string; patterns: 
       cellId={`pattern-${entryId}`}
       label="Pattern"
       triggerLabel="Pattern. Click to edit."
-      triggerClassName="w-full px-1.5 py-0.5 text-left transition-colors hover:bg-muted/50 focus-visible:bg-muted/50"
+      triggerClassName="w-full rounded-xs px-1.5 py-0.5 text-left transition-colors hover:bg-surface-subtle focus-visible:bg-surface-subtle"
       trigger={
         patterns.length > 0 ? (
           <div className="flex max-w-[220px] flex-wrap gap-1">
             {patterns.map((p) => (
-              <span key={p} className="border px-1.5 py-0.5 text-[10px] font-semibold" style={patternClayStyle(p)}>
+              <span
+                key={p}
+                className="rounded-xs border border-border bg-surface-subtle px-1.5 py-0.5 text-[11px] font-medium text-ink-2"
+              >
                 {p}
               </span>
             ))}
           </div>
         ) : (
-          <span className="text-xs italic text-muted-foreground">—</span>
+          <span className="text-xs italic text-ink-3">—</span>
         )
       }
       startInEdit
@@ -441,7 +444,7 @@ export function CustomCell({
         label={def.label}
         triggerLabel={`${def.label}. Click to edit.`}
         triggerClassName={`${cellButton} text-xs text-foreground`}
-        trigger={text || <span className="text-muted-foreground/50">—</span>}
+        trigger={text || <span className="text-ink-3">—</span>}
         startInEdit
         onOpen={() => setDraft({ [def.id]: value ?? null })}
         dirty={dirty}

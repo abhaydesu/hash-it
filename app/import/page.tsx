@@ -410,7 +410,7 @@ export default function ImportPage() {
 
       {error && (
         <SheetSection innerClassName="py-3">
-          <div className="flex items-start gap-2 border border-destructive/50 bg-destructive/10 p-4 text-xs text-destructive">
+          <div className="flex items-start gap-2 rounded-lg border border-danger-border bg-danger-tint p-4 text-xs text-danger">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -421,10 +421,10 @@ export default function ImportPage() {
       {phase === "brief" && (
         <SheetSection innerClassName="space-y-8 py-8">
           <div className="max-w-2xl space-y-2">
-            <h2 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+            <h2 className="text-2xl font-semibold tracking-tight text-ink-1 sm:text-3xl">
               How do you want to import?
             </h2>
-            <p className="type-body text-muted-foreground">
+            <p className="type-body text-ink-2">
               Pick how your data is coming in. Both paths end at the same review step.
             </p>
           </div>
@@ -437,21 +437,21 @@ export default function ImportPage() {
                 setPathway("screenshot");
                 advanceTo("compose");
               }}
-              className="group flex flex-col items-start gap-3 border border-border bg-background p-5 text-left transition-colors hover:border-orange-500/50 hover:bg-orange-500/5"
+              className="group flex flex-col items-start gap-3 rounded-lg border border-border bg-surface p-5 text-left shadow-xs transition-[border-color,background-color,box-shadow] hover:border-brand-border hover:bg-brand-tint/40"
             >
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center border border-border bg-muted text-muted-foreground group-hover:border-orange-500/50 group-hover:text-orange-600">
+                <span className="flex h-8 w-8 items-center justify-center rounded-sm border border-border bg-surface-subtle text-ink-2 transition-colors group-hover:border-brand-border group-hover:bg-brand-tint group-hover:text-brand-ink">
                   <Camera className="h-4 w-4" />
                 </span>
-                <span className="text-sm font-semibold text-foreground">From screenshots</span>
+                <span className="text-sm font-semibold text-ink-1">From screenshots</span>
               </div>
-              <p className="text-xs leading-relaxed text-muted-foreground">
+              <p className="text-xs leading-relaxed text-ink-2">
                 Already solved questions on LeetCode? Screenshot your{" "}
-                <span className="font-mono text-foreground">leetcode.com/progress</span>{" "}
+                <span className="font-mono text-[11px] text-ink-1">leetcode.com/progress</span>{" "}
                 page, feed the images to any LLM with our prompt, and paste the CSV it gives you.
                 We&apos;ll match everything to our catalog and schedule reviews.
               </p>
-              <span className="mt-auto flex items-center gap-1.5 text-xs font-medium text-orange-600 opacity-0 transition-opacity group-hover:opacity-100">
+              <span className="mt-auto flex items-center gap-1.5 text-xs font-medium text-brand-ink opacity-0 transition-opacity group-hover:opacity-100">
                 Start here <ArrowRight className="h-3 w-3" />
               </span>
             </button>
@@ -464,15 +464,15 @@ export default function ImportPage() {
                 setInputMode("file");
                 advanceTo("load");
               }}
-              className="group flex flex-col items-start gap-3 border border-border bg-background p-5 text-left transition-colors hover:border-orange-500/50 hover:bg-orange-500/5"
+              className="group flex flex-col items-start gap-3 rounded-lg border border-border bg-surface p-5 text-left shadow-xs transition-[border-color,background-color,box-shadow] hover:border-brand-border hover:bg-brand-tint/40"
             >
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center border border-border bg-muted text-muted-foreground group-hover:border-orange-500/50 group-hover:text-orange-600">
+                <span className="flex h-8 w-8 items-center justify-center rounded-sm border border-border bg-surface-subtle text-ink-2 transition-colors group-hover:border-brand-border group-hover:bg-brand-tint group-hover:text-brand-ink">
                   <Upload className="h-4 w-4" />
                 </span>
-                <span className="text-sm font-semibold text-foreground">Upload a spreadsheet</span>
+                <span className="text-sm font-semibold text-ink-1">Upload a spreadsheet</span>
               </div>
-              <p className="text-xs leading-relaxed text-muted-foreground">
+              <p className="text-xs leading-relaxed text-ink-2">
                 Already tracking in Google Sheets, Excel, or a .csv? Export as CSV and upload it directly.
                 We&apos;ll map your columns to ours.
               </p>
@@ -480,13 +480,13 @@ export default function ImportPage() {
                 {[".csv", "Google Sheets", "Excel"].map((tag) => (
                   <span
                     key={tag}
-                    className="border border-border bg-muted/40 px-1.5 py-0.5 text-[10px] text-muted-foreground"
+                    className="rounded-xs border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] text-ink-2"
                   >
                     {tag}
                   </span>
                 ))}
               </div>
-              <span className="mt-auto flex items-center gap-1.5 text-xs font-medium text-orange-600 opacity-0 transition-opacity group-hover:opacity-100">
+              <span className="mt-auto flex items-center gap-1.5 text-xs font-medium text-brand-ink opacity-0 transition-opacity group-hover:opacity-100">
                 Upload CSV <ArrowRight className="h-3 w-3" />
               </span>
             </button>
@@ -498,18 +498,18 @@ export default function ImportPage() {
       {phase === "compose" && (
         <SheetSection innerClassName="space-y-6 py-6">
           <PhaseHeader
-            step={1}
+            step={2}
             title="Get the CSV from any LLM"
             body="Copy the prompt below. Open Claude, ChatGPT, or Gemini — disable web search / grounding / citations first — paste the prompt, and attach your /progress screenshots. The reply will be plain CSV text."
           />
 
-          <div className="flex items-center gap-2 border border-border bg-muted/20 p-3 text-xs">
-            <span className="text-muted-foreground">Go to your progress page:</span>
+          <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface-subtle/60 p-3 text-xs">
+            <span className="text-ink-2">Go to your progress page:</span>
             <a
               href="https://leetcode.com/progress/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-mono text-orange-600 underline underline-offset-2 hover:text-orange-700"
+              className="inline-flex items-center gap-1 font-mono font-medium text-brand-ink underline underline-offset-2 hover:text-brand"
             >
               leetcode.com/progress
               <ExternalLink className="h-3 w-3" />
@@ -532,38 +532,34 @@ export default function ImportPage() {
       {phase === "load" && (
         <SheetSection innerClassName="space-y-6 py-6">
           <PhaseHeader
-            step={2}
+            step={3}
             title={pathway === "upload" ? "Upload your CSV" : "Paste the CSV"}
             body={pathway === "upload"
               ? "Drop your .csv file here. We'll read the columns and let you map them in the next step."
               : "Paste the CSV text from your LLM below, or switch to file upload if you saved it."}
           />
 
-          <div className="inline-flex border border-border">
+          <div className="segmented-track inline-flex rounded-sm">
             <button
               type="button"
               onClick={() => switchInputMode("paste")}
               className={cn(
-                "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs transition-colors",
-                inputMode === "paste"
-                  ? "bg-orange-500 text-white"
-                  : "bg-background text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                "segmented-thumb inline-flex items-center gap-1.5 rounded-xs px-3 py-1.5 text-xs",
+                inputMode === "paste" ? "segmented-thumb-active" : "hover:text-ink-1"
               )}
             >
-              <ClipboardPaste className="h-3 w-3" />
+              <ClipboardPaste className="h-3.5 w-3.5" />
               Paste text
             </button>
             <button
               type="button"
               onClick={() => switchInputMode("file")}
               className={cn(
-                "inline-flex items-center gap-1.5 border-l border-border px-3 py-1.5 text-xs transition-colors",
-                inputMode === "file"
-                  ? "bg-orange-500 text-white"
-                  : "bg-background text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                "segmented-thumb inline-flex items-center gap-1.5 rounded-xs px-3 py-1.5 text-xs",
+                inputMode === "file" ? "segmented-thumb-active" : "hover:text-ink-1"
               )}
             >
-              <Upload className="h-3 w-3" />
+              <Upload className="h-3.5 w-3.5" />
               Upload file
             </button>
           </div>
@@ -575,18 +571,18 @@ export default function ImportPage() {
                 onChange={(e) => handlePastedChange(e.target.value)}
                 placeholder={`Paste the CSV text here.\n\nFirst line must be the header row, e.g.:\nProblem Name,Problem Link,Pattern,Idea,Solved Date`}
                 rows={12}
-                className="w-full resize-y border border-border bg-background p-3 font-mono text-[11px] leading-relaxed text-foreground outline-none focus:border-orange-500"
+                className="w-full resize-y rounded-md border border-border-strong bg-surface p-3.5 font-mono text-[11px] leading-relaxed text-ink-1 shadow-xs outline-none transition-[border-color,box-shadow] focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/25"
                 spellCheck={false}
               />
               <div className="flex items-center justify-between type-caption">
-                <span>
+                <span className="tabular-nums">
                   {pastedText.length.toLocaleString()} / {MAX_PASTE_CHARS.toLocaleString()} chars
                 </span>
                 {pastedText && (
                   <button
                     type="button"
                     onClick={() => handlePastedChange("")}
-                    className="text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                    className="text-ink-2 underline underline-offset-2 hover:text-ink-1"
                   >
                     Clear
                   </button>
@@ -594,15 +590,15 @@ export default function ImportPage() {
               </div>
             </div>
           ) : (
-            <label className="flex w-full cursor-pointer items-center justify-center gap-2 border border-dashed border-border bg-background px-5 py-8 text-xs text-foreground transition-colors hover:bg-muted/40">
-              <FileText className="h-4 w-4 text-muted-foreground" />
+            <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-border-strong bg-surface px-5 py-10 text-xs text-ink-1 shadow-xs transition-colors hover:bg-surface-hover">
+              <FileText className="h-4 w-4 text-ink-2" />
               <span>{file ? file.name : "Choose .csv or .xlsx file…"}</span>
               <input type="file" accept=".csv,.xlsx" onChange={handleFileChange} className="hidden" />
             </label>
           )}
 
           {hasInput && artefact && (
-            <div className="border border-warning/50 bg-warning/10 p-3 text-[11px] leading-relaxed text-warning">
+            <div className="rounded-md border border-warn-border bg-warn-tint p-3.5 text-[11px] leading-relaxed text-warn">
               <strong className="font-semibold">Your LLM injected citations or grounding.</strong>{" "}
               {artefact === "gemini" || artefact === "grounding"
                 ? "We can see Google-search grounding markers (utm_source=gemini) in the text."
@@ -630,7 +626,7 @@ export default function ImportPage() {
       {phase === "map" && inspection && (
         <SheetSection innerClassName="space-y-6 py-6">
           <PhaseHeader
-            step={3}
+            step={4}
             title="Map your columns"
             body="Keep your sheet the way it works for you. Columns that match ours are linked automatically; anything else becomes your own field, shown when you log and on each problem. Scheduling only uses our built-in fields."
           />
@@ -654,7 +650,7 @@ export default function ImportPage() {
       {phase === "review" && (
         <SheetSection innerClassName="space-y-6 py-6">
           <PhaseHeader
-            step={4}
+            step={5}
             title="Review the matches"
             body="We tried to match every row to our problem catalog. Here's what we found."
           />
@@ -679,7 +675,7 @@ export default function ImportPage() {
 
           {unresolvedDuplicateCount > 0 && (
             <div className="space-y-3">
-              <div className="flex items-center gap-2 text-xs font-medium text-warning">
+              <div className="flex items-center gap-2 text-xs font-medium text-warn">
                 <AlertTriangle className="h-4 w-4" />
                 <span>
                   {unresolvedDuplicateCount} duplicate group(s) in the CSV — resolve to continue
@@ -688,9 +684,9 @@ export default function ImportPage() {
 
               <div className="space-y-3">
                 {duplicateGroups.map((group, gIdx) => (
-                  <div key={group.groupId} className="space-y-3 border border-border bg-background p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
-                      <span className="text-xs font-semibold text-foreground">
+                  <div key={group.groupId} className="space-y-3 rounded-lg border border-border bg-surface p-4 shadow-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
+                      <span className="text-xs font-semibold text-ink-1">
                         Group {gIdx + 1}: {group.matchedProblemTitle || group.matchedKey}
                       </span>
                       {group.suggestedFixes.length === 0 && (
@@ -712,18 +708,18 @@ export default function ImportPage() {
                           <div
                             key={r.rowIndex}
                             className={cn(
-                              "space-y-2 p-3 text-xs",
-                              fix ? "bg-warning/5" : "bg-muted/20"
+                              "space-y-2 rounded-md border p-3 text-xs",
+                              fix ? "border-warn-border bg-warn-tint/50" : "border-border bg-surface-subtle/50"
                             )}
                           >
-                            <div className="flex items-center justify-between">
-                              <span className="font-semibold text-foreground">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-semibold text-ink-1">
                                 Row #{r.rowIndex}: {r.rawName}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleKeepRow(group.groupId, r.rowIndex)}
-                                className="text-[10px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                                className="shrink-0 text-[10px] text-ink-2 underline underline-offset-2 hover:text-ink-1"
                               >
                                 Keep only this
                               </button>
@@ -733,7 +729,7 @@ export default function ImportPage() {
                             )}
                             {fix && (
                               <div className="border-t border-border pt-2">
-                                <div className="mb-2 text-[11px] text-warning">{fix.reason}</div>
+                                <div className="mb-2 text-[11px] text-warn">{fix.reason}</div>
                                 <Button
                                   variant="secondary"
                                   size="sm"
@@ -758,11 +754,11 @@ export default function ImportPage() {
           )}
 
           {existingEntryConflictCount > 0 && (
-            <div className="space-y-3 border border-border bg-muted/20 p-4">
+            <div className="space-y-3 rounded-lg border border-border bg-surface p-4 shadow-xs">
               <div className="flex items-start gap-2">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
                 <div>
-                  <span className="block text-xs font-medium text-foreground">
+                  <span className="block text-xs font-medium text-ink-1">
                     {existingEntryConflictCount} row(s) already exist in your log
                   </span>
                   <span className="type-caption">
@@ -770,18 +766,18 @@ export default function ImportPage() {
                   </span>
                 </div>
               </div>
-              <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
                 <button
                   type="button"
                   onClick={() => setConflictStrategy("SKIP")}
                   className={cn(
-                    "flex flex-col items-start gap-1 border p-3 text-left text-xs transition-colors",
+                    "flex flex-col items-start gap-1 rounded-md border p-3 text-left text-xs transition-colors",
                     conflictStrategy === "SKIP"
-                      ? "border-orange-500 bg-orange-500/5"
-                      : "border-border bg-background hover:bg-muted/40"
+                      ? "border-brand-border bg-brand-tint/60"
+                      : "border-border bg-surface-subtle/40 hover:bg-surface-hover"
                   )}
                 >
-                  <span className="font-medium text-foreground">Skip existing</span>
+                  <span className="font-medium text-ink-1">Skip existing</span>
                   <span className="type-caption">
                     Keep your current notes and schedule. Only new problems get added.
                   </span>
@@ -790,13 +786,13 @@ export default function ImportPage() {
                   type="button"
                   onClick={() => setConflictStrategy("OVERWRITE")}
                   className={cn(
-                    "flex flex-col items-start gap-1 border p-3 text-left text-xs transition-colors",
+                    "flex flex-col items-start gap-1 rounded-md border p-3 text-left text-xs transition-colors",
                     conflictStrategy === "OVERWRITE"
-                      ? "border-orange-500 bg-orange-500/5"
-                      : "border-border bg-background hover:bg-muted/40"
+                      ? "border-brand-border bg-brand-tint/60"
+                      : "border-border bg-surface-subtle/40 hover:bg-surface-hover"
                   )}
                 >
-                  <span className="font-medium text-foreground">Overwrite with CSV</span>
+                  <span className="font-medium text-ink-1">Overwrite with CSV</span>
                   <span className="type-caption">
                     Replace notes, pattern, and status with what the CSV says.
                   </span>
@@ -809,12 +805,12 @@ export default function ImportPage() {
             <button
               type="button"
               onClick={() => setShowFullTable((v) => !v)}
-              className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+              className="text-xs text-ink-2 underline underline-offset-2 hover:text-ink-1"
             >
               {showFullTable ? "Hide" : "Show"} all {rows.length} rows
             </button>
             {reviewReady && (
-              <span className="flex items-center gap-1.5 text-xs text-easy">
+              <span className="flex items-center gap-1.5 text-xs font-medium text-positive">
                 <Check className="h-3.5 w-3.5" />
                 All rows ready
               </span>
@@ -822,18 +818,18 @@ export default function ImportPage() {
           </div>
 
           {showFullTable && (
-            <div className="overflow-hidden border border-border bg-background text-xs">
+            <div className="overflow-hidden rounded-lg border border-border bg-surface text-xs shadow-xs">
               <div className="max-h-[400px] overflow-y-auto">
                 <table className="w-full text-left">
-                  <thead className="sticky top-0 border-b border-border bg-muted/40 type-label text-muted-foreground">
+                  <thead className="sticky top-0 border-b border-border bg-surface-subtle/80 backdrop-blur-sm type-label text-ink-2">
                     <tr>
-                      <th className="px-3 py-2.5">#</th>
-                      <th className="px-3 py-2.5">Row</th>
-                      <th className="px-3 py-2.5">Diff</th>
-                      <th className="px-3 py-2.5">Pattern</th>
-                      <th className="px-3 py-2.5">Time</th>
-                      <th className="px-3 py-2.5">Matched to</th>
-                      <th className="px-3 py-2.5"></th>
+                      <th className="whitespace-nowrap px-3.5 py-2.5">#</th>
+                      <th className="whitespace-nowrap px-3.5 py-2.5">Row</th>
+                      <th className="whitespace-nowrap px-3.5 py-2.5">Diff</th>
+                      <th className="whitespace-nowrap px-3.5 py-2.5">Pattern</th>
+                      <th className="whitespace-nowrap px-3.5 py-2.5">Time</th>
+                      <th className="whitespace-nowrap px-3.5 py-2.5">Matched to</th>
+                      <th className="whitespace-nowrap px-3.5 py-2.5"></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -841,51 +837,51 @@ export default function ImportPage() {
                       <tr
                         key={row.rowIndex}
                         className={cn(
-                          "hover:bg-muted/30",
-                          row.isDuplicateInCSV && "bg-warning/10",
-                          row.alreadyExistsInDB && !row.isDuplicateInCSV && "bg-muted/30"
+                          "transition-colors hover:bg-surface-hover/50",
+                          row.isDuplicateInCSV && "bg-warn-tint/50",
+                          row.alreadyExistsInDB && !row.isDuplicateInCSV && "bg-surface-subtle/40"
                         )}
                       >
-                        <td className="px-3 py-2 tabular-nums text-muted-foreground">
+                        <td className="px-3.5 py-2 tabular-nums text-ink-3">
                           {row.rowIndex}
                         </td>
                         <td
-                          className="max-w-[220px] truncate px-3 py-2 font-medium text-foreground"
+                          className="max-w-[220px] truncate px-3.5 py-2 font-medium text-ink-1"
                           title={row.rawName}
                         >
                           {row.rawName}
                         </td>
-                        <td className="px-3 py-2">
+                        <td className="px-3.5 py-2">
                           {row.parsedDifficulty ? (
-                            <span className={cn("px-1.5 py-0.5 text-[10px]", formatDifficulty(row.parsedDifficulty).className)}>
+                            <span className={cn("inline-flex items-center px-1.5 py-0.5 text-[10px]", formatDifficulty(row.parsedDifficulty).className)}>
                               {formatDifficulty(row.parsedDifficulty).label}
                             </span>
                           ) : (
-                            <span className="text-muted-foreground/60">—</span>
+                            <span className="text-ink-3">—</span>
                           )}
                         </td>
-                        <td className="px-3 py-2">
+                        <td className="px-3.5 py-2">
                           {row.rawPattern ? (
                             <Badge variant="pattern">{row.rawPattern}</Badge>
                           ) : (
-                            <span className="text-muted-foreground/60">—</span>
+                            <span className="text-ink-3">—</span>
                           )}
                         </td>
-                        <td className="px-3 py-2 tabular-nums text-muted-foreground">
+                        <td className="px-3.5 py-2 tabular-nums text-ink-2">
                           {row.parsedMinutes != null ? `${row.parsedMinutes}m` : "—"}
                         </td>
                         <td
-                          className="max-w-[220px] truncate px-3 py-2 text-muted-foreground"
+                          className="max-w-[220px] truncate px-3.5 py-2 text-ink-2"
                           title={row.matchedTitle}
                         >
                           {row.matchedNumber != null ? `#${row.matchedNumber} ` : ""}
                           {row.matchedTitle}
                         </td>
-                        <td className="px-3 py-2">
+                        <td className="px-3.5 py-2">
                           <button
                             type="button"
                             onClick={() => setSelectedRowForDetail(row)}
-                            className="border border-border bg-background p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                            className="pressable rounded-xs border border-border bg-surface p-1 text-ink-2 transition-colors hover:bg-surface-hover hover:text-ink-1"
                             title="Inspect"
                           >
                             <Maximize2 className="h-3 w-3" />
@@ -922,14 +918,14 @@ export default function ImportPage() {
       {phase === "assign" && (
         <SheetSection innerClassName="space-y-6 py-6">
           <PhaseHeader
-            step={5}
+            step={6}
             title="How were they solved?"
             body="Screenshots don't say whether you needed a hint. Pick one bulk answer, or click through each row individually. This decides where each problem starts on the review curve."
           />
 
-          <div className="border-l-2 border-orange-500 bg-orange-500/5 p-3 text-[11px] leading-relaxed text-muted-foreground">
-            <strong className="font-medium text-foreground">Not sure?</strong> Pick{" "}
-            <span className="font-mono">All Solved (cold)</span>. If it turns out you actually
+          <div className="rounded-md border border-brand-border bg-brand-tint/60 p-3.5 text-[11px] leading-relaxed text-ink-2">
+            <strong className="font-semibold text-ink-1">Not sure?</strong> Pick{" "}
+            <span className="font-medium text-ink-1">All Solved (cold)</span>. If it turns out you actually
             needed a hint, the scheduler shortens the interval on your first review — no penalty
             for guessing conservatively.
           </div>
@@ -956,7 +952,7 @@ export default function ImportPage() {
       {phase === "confirm" && (
         <SheetSection innerClassName="space-y-6 py-6">
           <PhaseHeader
-            step={6}
+            step={7}
             title="Ready to commit"
             body="Last look before we write to your log."
           />
@@ -1023,17 +1019,17 @@ export default function ImportPage() {
       )}
 
       {selectedRowForDetail && (
-        <div className="ui-overlay fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm">
-          <div className="ui-modal w-full max-w-2xl space-y-4 border border-border bg-background p-5 shadow-lg">
+        <div className="ui-overlay fixed inset-0 z-50 flex items-center justify-center bg-canvas/75 p-4 backdrop-blur-sm">
+          <div className="ui-modal w-full max-w-2xl space-y-4 rounded-lg border border-border-strong bg-surface p-5 shadow-sheet">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
-                <span className="type-label">Row #{selectedRowForDetail.rowIndex}</span>
-                <h2 className="type-heading text-foreground">{selectedRowForDetail.rawName}</h2>
+                <span className="type-label tabular-nums">Row #{selectedRowForDetail.rowIndex}</span>
+                <h2 className="type-heading text-ink-1">{selectedRowForDetail.rawName}</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedRowForDetail(null)}
-                className="p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="rounded-xs p-1 text-ink-3 transition-colors hover:bg-surface-hover hover:text-ink-1"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1047,13 +1043,13 @@ export default function ImportPage() {
                     href={safeHref(selectedRowForDetail.rawLink)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-orange-600 underline underline-offset-2 hover:text-orange-700"
+                    className="flex items-center gap-1.5 font-medium text-brand-ink underline underline-offset-2 hover:text-brand"
                   >
                     {selectedRowForDetail.rawLink}
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 ) : (
-                  <span className="text-muted-foreground">
+                  <span className="text-ink-2">
                     {selectedRowForDetail.rawLink || "—"}
                   </span>
                 )}
@@ -1061,9 +1057,9 @@ export default function ImportPage() {
 
               <div>
                 <span className="mb-1 block type-label">Core idea</span>
-                <div className="max-h-48 overflow-y-auto whitespace-pre-wrap border border-border bg-muted/20 p-3 font-mono leading-relaxed text-foreground">
+                <div className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded-sm border border-border bg-surface-subtle/60 p-3 font-mono leading-relaxed text-ink-1">
                   {selectedRowForDetail.rawIdea || (
-                    <span className="font-sans italic text-muted-foreground">None</span>
+                    <span className="font-sans italic text-ink-3">None</span>
                   )}
                 </div>
               </div>
@@ -1095,12 +1091,12 @@ function PhaseHeader({
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2">
-        <span className="flex h-5 w-5 items-center justify-center border border-border bg-muted text-[10px] tabular-nums text-muted-foreground">
+        <span className="flex h-5 w-5 items-center justify-center rounded-xs border border-border-strong bg-surface-subtle text-[10px] font-medium tabular-nums text-ink-2">
           {step}
         </span>
-        <h2 className="type-heading text-foreground">{title}</h2>
+        <h2 className="type-heading text-ink-1">{title}</h2>
       </div>
-      <p className="max-w-3xl type-body text-muted-foreground">{body}</p>
+      <p className="max-w-3xl type-body text-ink-2">{body}</p>
     </div>
   );
 }
@@ -1132,7 +1128,7 @@ function PhaseNav({
       )}
       <div className="flex flex-col items-end gap-1">
         {primary.hint && (
-          <span className="text-[11px] text-muted-foreground">{primary.hint}</span>
+          <span className="text-[11px] text-ink-2">{primary.hint}</span>
         )}
         <Button
           variant="primary"
@@ -1163,9 +1159,9 @@ function SummaryCard({
   hint?: string;
 }) {
   return (
-    <div className="space-y-1 border border-border bg-muted/20 p-4">
-      <span className="type-label">{label}</span>
-      <div className="text-xl font-semibold tabular-nums text-foreground">{value}</div>
+    <div className="space-y-1 rounded-lg border border-border bg-surface p-4 shadow-xs">
+      <span className="type-label text-ink-3">{label}</span>
+      <div className="text-xl font-semibold tabular-nums text-ink-1">{value}</div>
       {hint && <span className="type-caption">{hint}</span>}
     </div>
   );

@@ -41,7 +41,7 @@ function StepHeading({ step, title, aside, children }: { step: number; title: st
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div>
         <h2 className="type-heading text-foreground">
-          <span className="mr-2 tabular-nums text-muted-foreground">{step}</span>
+          <span className="mr-2 tabular-nums text-ink-3">{step}</span>
           {title}
         </h2>
         {children && <p className="mt-1 type-caption">{children}</p>}
@@ -55,7 +55,7 @@ function ProblemLink({ problem, className }: { problem: ProblemRef; className?: 
   const href = safeHref(problem.url);
   const label = (
     <>
-      {problem.number != null && <span className="tabular-nums text-muted-foreground">{problem.number}.</span>} {problem.title}
+      {problem.number != null && <span className="tabular-nums text-ink-3">{problem.number}.</span>} {problem.title}
     </>
   );
   if (!href) return <span className={cn("font-medium text-foreground", className)}>{label}</span>;
@@ -64,7 +64,7 @@ function ProblemLink({ problem, className }: { problem: ProblemRef; className?: 
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn("inline-flex min-w-0 items-center gap-1 font-medium text-foreground hover:text-orange-600", className)}
+      className={cn("inline-flex min-w-0 items-center gap-1 font-medium text-foreground transition-colors hover:text-brand-ink", className)}
     >
       <span className="truncate">{label}</span>
       <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
@@ -110,20 +110,20 @@ function LookBack({ data }: { data: WeeklyReviewData["lookBack"] }) {
         <SpecCell label="New problems" value={data.newLogged} />
         <SpecCell
           label="Forgotten"
-          value={<span className={cn(data.forgotten > 0 && "text-hard")}>{data.forgotten}</span>}
+          value={<span className={cn(data.forgotten > 0 && "text-danger")}>{data.forgotten}</span>}
           subvalue="Rated Again this week"
         />
         <SpecCell
           label="Overdue now"
-          value={<span className={cn(data.overdueNow > 0 && "text-medium")}>{data.overdueNow}</span>}
+          value={<span className={cn(data.overdueNow > 0 && "text-warn")}>{data.overdueNow}</span>}
         />
       </SpecGrid>
       {rows.length > 0 && (
-        <dl className="divide-y divide-border border border-border bg-background text-xs">
+        <dl className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface text-xs shadow-xs">
           {rows.map(([term, value]) => (
-            <div key={term} className="grid gap-1 p-3 sm:grid-cols-[160px_1fr] sm:gap-4">
+            <div key={term} className="grid gap-1 p-3.5 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-4">
               <dt className="font-medium text-foreground">{term}</dt>
-              <dd className="min-w-0 text-muted-foreground">{value}</dd>
+              <dd className="min-w-0 text-ink-2">{value}</dd>
             </div>
           ))}
         </dl>
@@ -165,7 +165,7 @@ export function RecallCheckCard({
   const falseConfidence = result?.confidence === "CLEAR" && !result.recalled;
 
   return (
-    <div className={cn("space-y-3 p-4 sm:p-5", result && "bg-muted/20")}>
+    <div className={cn("space-y-3 p-5", result && "bg-surface-subtle/50")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Badge variant={diff.variant}>{diff.label}</Badge>
@@ -175,8 +175,8 @@ export function RecallCheckCard({
       </div>
 
       {!revealed ? (
-        <div className="space-y-2">
-          <p className="text-xs text-muted-foreground">Recall the approach and the trap. How much came back?</p>
+        <div className="space-y-2.5">
+          <p className="text-xs text-ink-2">Recall the approach and the trap. How much came back?</p>
           <div className="grid grid-cols-3 gap-2 sm:flex">
             {CONFIDENCE.map((c) => (
               <button
@@ -187,32 +187,32 @@ export function RecallCheckCard({
                   // Blank means nothing came to mind: no comparison to make, so it's a miss.
                   if (c.value === "BLANK") answer(false, c.value);
                 }}
-                className="pressable flex flex-col items-start border border-border bg-background px-3 py-1.5 text-left hover:border-orange-500 hover:bg-muted/40 sm:min-w-28"
+                className="pressable flex flex-col items-start rounded-sm border border-border-strong bg-surface px-3 py-2 text-left shadow-xs transition-colors hover:border-brand-border hover:bg-surface-hover sm:min-w-28"
               >
                 <span className="text-xs font-medium text-foreground">{c.label}</span>
-                <span className="text-[10px] text-muted-foreground">{c.hint}</span>
+                <span className="text-[11px] text-ink-2">{c.hint}</span>
               </button>
             ))}
           </div>
         </div>
       ) : (
         <>
-          <div className="space-y-2 border-l-2 border-border pl-3 text-xs">
+          <div className="space-y-2 border-l-2 border-border-strong pl-3.5 text-xs">
             {item.patterns.length > 0 && (
-              <div className="type-label text-muted-foreground">{item.patterns.join(" · ")}</div>
+              <div className="type-label text-ink-3">{item.patterns.join(" · ")}</div>
             )}
             <div>
-              <span className="type-label text-muted-foreground">Idea</span>
+              <span className="type-label text-ink-3">Idea</span>
               <p className="mt-0.5 whitespace-pre-wrap text-foreground">{item.idea || "No idea note."}</p>
             </div>
-            <div className={cn(falseConfidence && "border-l-2 border-destructive bg-destructive/5 -ml-[14px] pl-3 py-1.5")}>
-              <span className={cn("type-label", falseConfidence ? "text-destructive" : "text-muted-foreground")}>Trap</span>
+            <div className={cn(falseConfidence && "border-l-2 border-danger bg-danger-tint -ml-[16px] pl-3.5 py-1.5 rounded-r-xs")}>
+              <span className={cn("type-label", falseConfidence ? "text-danger" : "text-ink-3")}>Trap</span>
               <p className="mt-0.5 whitespace-pre-wrap font-mono text-foreground">{item.mistake || "No mistake note."}</p>
             </div>
           </div>
 
           {result ? (
-            <p className={cn("flex items-center gap-1.5 text-xs", result.recalled ? "text-easy" : falseConfidence ? "text-destructive" : "text-muted-foreground")}>
+            <p className={cn("flex items-center gap-1.5 text-xs", result.recalled ? "text-positive" : falseConfidence ? "text-danger" : "text-ink-2")}>
               {result.recalled ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
               {result.recalled
                 ? "Matched your notes. Schedule unchanged."
@@ -224,7 +224,7 @@ export function RecallCheckCard({
             </p>
           ) : confidence === "BLANK" ? (
             isPending ? (
-              <p className="text-xs text-muted-foreground">Saving…</p>
+              <p className="text-xs text-ink-2">Saving…</p>
             ) : (
               <Button variant="secondary" size="sm" onClick={() => answer(false)}>
                 Retry
@@ -232,7 +232,7 @@ export function RecallCheckCard({
             )
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs text-ink-2">
                 Compare with your notes above. Did your recall match?
               </span>
               <div className="flex gap-2">
@@ -245,7 +245,7 @@ export function RecallCheckCard({
               </div>
             </div>
           )}
-          {error && <p className="text-xs text-destructive">{error}</p>}
+          {error && <p className="text-xs text-danger">{error}</p>}
         </>
       )}
     </div>
@@ -274,25 +274,25 @@ function RecallCheck({
       </StepHeading>
 
       {items.length === 0 ? (
-        <div className="border border-border bg-muted/40 px-4 py-8 text-center">
-          <CircleCheck className="mx-auto mb-2 h-5 w-5 text-foreground" />
+        <div className="rounded-lg border border-border bg-surface-subtle/60 px-4 py-8 text-center">
+          <CircleCheck className="mx-auto mb-2 h-5 w-5 text-positive" />
           <p className="text-sm font-medium text-foreground">Nothing is slipping.</p>
           <p className="mt-1 type-caption">Every problem you&apos;ve reviewed is above your target recall.</p>
         </div>
       ) : (
         <>
-          <div className="divide-y divide-border border border-border bg-background">
+          <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
             {items.map((item) => (
               <RecallCheckCard key={item.entryId} item={item} onAnswered={onAnswered} />
             ))}
           </div>
           {answered.length === items.length && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-ink-2">
               Done.{" "}
               {certain.length > 0 ? (
                 <>
-                  You were certain on <span className="font-medium text-foreground tabular-nums">{certain.length}</span> and right on{" "}
-                  <span className="font-medium text-foreground tabular-nums">{certainRight}</span>.
+                  You were certain on <span className="font-medium tabular-nums text-foreground">{certain.length}</span> and right on{" "}
+                  <span className="font-medium tabular-nums text-foreground">{certainRight}</span>.
                 </>
               ) : (
                 "You weren't certain on any — that's honest, and the misses are marked to revisit tomorrow."
@@ -314,10 +314,10 @@ function ContestLine({ contest }: { contest: Contest }) {
     contest.startTime,
   );
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4">
+    <div className="flex flex-wrap items-center justify-between gap-2 p-4">
       <div className="min-w-0">
         <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
-          <Trophy className="h-3.5 w-3.5 text-orange-600" /> Cold-solve test
+          <Trophy className="h-3.5 w-3.5 text-brand-ink" /> Cold-solve test
         </div>
         <p className="type-caption">Unseen problems under a clock — the honest check.</p>
       </div>
@@ -325,9 +325,9 @@ function ContestLine({ contest }: { contest: Contest }) {
         href={contest.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 text-xs font-medium text-foreground hover:text-orange-600"
+        className="inline-flex items-center gap-1 text-xs font-medium text-foreground transition-colors hover:text-brand-ink"
       >
-        {contest.title} {when && <span className="font-normal text-muted-foreground">· {when}</span>}
+        {contest.title} {when && <span className="font-normal text-ink-2">· {when}</span>}
         <ExternalLink className="h-3 w-3 opacity-60" />
       </a>
     </div>
@@ -426,17 +426,17 @@ function Plan({
       </StepHeading>
 
       <div
-        className={cn("divide-y divide-border border border-border bg-background", isPending && "pointer-events-none")}
+        className={cn("divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-xs", isPending && "pointer-events-none opacity-60")}
         aria-busy={isPending || undefined}
       >
         {!editing && !committed && (
-          <p className="p-3 text-xs text-muted-foreground sm:p-4">No plan for this week.</p>
+          <p className="p-4 text-xs text-ink-2">No plan for this week.</p>
         )}
         {!editing && committed ? (
           <WeeklyPlanItems
             items={committed}
             renderProblem={(item, done) => (
-              <ProblemLink problem={item} className={cn("text-xs", done && "text-muted-foreground line-through")} />
+              <ProblemLink problem={item} className={cn("text-xs", done && "text-ink-3 line-through")} />
             )}
           />
         ) : editing && PLAN_ORDER.map((kind) => {
@@ -444,13 +444,13 @@ function Plan({
               const current = options[index[kind]];
               const isSkipped = skipped.has(kind);
               return (
-                <div key={kind} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+                <div key={kind} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className={cn("min-w-0 space-y-0.5", isSkipped && "opacity-50")}>
-                    <div className="type-label text-muted-foreground">{PLAN_COPY[kind].title}</div>
+                    <div className="type-label text-ink-3">{PLAN_COPY[kind].title}</div>
                     {current ? (
                       <ProblemLink problem={current} className="text-xs" />
                     ) : (
-                      <p className="text-xs text-muted-foreground">Nothing fits yet.</p>
+                      <p className="text-xs text-ink-2">Nothing fits yet.</p>
                     )}
                     <p className="type-caption">{PLAN_COPY[kind].why}</p>
                   </div>
@@ -477,7 +477,7 @@ function Plan({
         {contest && <ContestLine contest={contest} />}
       </div>
 
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && <p className="text-xs text-danger">{error}</p>}
 
       <div className="flex justify-end gap-2">
         {editing ? (
@@ -533,8 +533,8 @@ export function WeeklyReviewClient({ data, contests }: { data: WeeklyReviewData;
           )}
         </p>
         {!data.open && (
-          <div className="mt-4 flex items-start gap-2 border border-border bg-muted/40 px-4 py-3 text-xs text-foreground">
-            <CalendarClock className="mt-px h-4 w-4 shrink-0 text-muted-foreground" />
+          <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-border bg-surface-subtle/60 px-4 py-3 text-xs text-foreground">
+            <CalendarClock className="mt-px h-4 w-4 shrink-0 text-ink-3" />
             <span>
               The review opens on Sunday to plan the week ahead —{" "}
               <span className="font-medium">
@@ -545,8 +545,8 @@ export function WeeklyReviewClient({ data, contests }: { data: WeeklyReviewData;
           </div>
         )}
         {data.open && complete && (
-          <div className="mt-4 flex items-start gap-2 border border-easy/40 bg-easy/10 px-4 py-3 text-xs text-foreground">
-            <CircleCheck className="mt-px h-4 w-4 shrink-0 text-easy" />
+          <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-positive-border bg-positive-tint px-4 py-3 text-xs text-foreground">
+            <CircleCheck className="mt-px h-4 w-4 shrink-0 text-positive" />
             <span>
               <span className="font-medium">Review done for {weekLabel}.</span> The next one opens{" "}
               <span className="font-medium">

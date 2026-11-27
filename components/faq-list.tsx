@@ -1,72 +1,62 @@
 "use client";
 
 import React, { useState, useId } from "react";
-import { ChevronDown } from "lucide-react";
+import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-function FaqItem({
-  q,
-  a,
-  defaultOpen = false,
-}: {
-  q: string;
-  a: string;
-  defaultOpen?: boolean;
-}) {
-  const [isOpen, setIsOpen] = useState(defaultOpen);
-  const id = useId();
-  const panelId = `faq-panel-${id}`;
-  const buttonId = `faq-btn-${id}`;
-
-  return (
-    <div className="group">
-      <h3>
-        <button
-          type="button"
-          id={buttonId}
-          aria-expanded={isOpen}
-          aria-controls={panelId}
-          onClick={() => setIsOpen((prev) => !prev)}
-          className="flex w-full cursor-pointer items-center justify-between gap-4 p-4 text-left transition-colors duration-150 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:px-5 sm:py-4.5"
-        >
-          <span className="text-sm font-medium text-foreground">{q}</span>
-          <ChevronDown
-            className={cn(
-              "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-[260ms] ease-out motion-reduce:transition-none",
-              isOpen && "rotate-180 text-foreground"
-            )}
-            aria-hidden
-          />
-        </button>
-      </h3>
-      <div
-        id={panelId}
-        role="region"
-        aria-labelledby={buttonId}
-        className={cn(
-          "grid transition-[grid-template-rows,opacity] duration-[260ms] ease-out motion-reduce:transition-none",
-          isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-        )}
-      >
-        <div className="overflow-hidden">
-          <p className="px-4 pb-4 text-sm leading-relaxed text-muted-foreground sm:px-5 sm:pb-5">{a}</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/**
- * Expandable FAQ with smooth grid-template-rows height & opacity transitions.
- * Accessible with WAI-ARIA accordion semantics (aria-expanded, aria-controls, role="region").
- * Answers remain in the HTML DOM at all times so search engines and screen readers can index them.
- */
 export function FaqList({ items }: { items: Array<{ q: string; a: string }> }) {
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const baseId = useId();
+
   return (
-    <div className="divide-y divide-border border border-border bg-background">
-      {items.map(({ q, a }) => (
-        <FaqItem key={q} q={q} a={a} />
-      ))}
+    <div className="divide-y divide-border border-y border-border">
+      {items.map((item, idx) => {
+        const isOpen = openIndex === idx;
+        const panelId = `${baseId}-faq-panel-${idx}`;
+        const buttonId = `${baseId}-faq-button-${idx}`;
+
+        return (
+          <div key={item.q}>
+            <button
+              id={buttonId}
+              type="button"
+              onClick={() => setOpenIndex(isOpen ? null : idx)}
+              aria-expanded={isOpen}
+              aria-controls={panelId}
+              className="flex w-full items-center justify-between gap-4 py-5 text-left text-[15px] font-medium tracking-[-0.01em] text-ink-1 transition-colors duration-press ease-out hover:text-brand-ink"
+            >
+              <span>{item.q}</span>
+              <span
+                className={cn(
+                  "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-ink-3 transition-colors duration-modal ease-in-out-strong",
+                  isOpen && "bg-brand-tint text-brand-ink"
+                )}
+                aria-hidden="true"
+              >
+                <Plus
+                  className={cn(
+                    "h-3.5 w-3.5 transition-transform duration-modal ease-in-out-strong",
+                    isOpen && "rotate-45"
+                  )}
+                />
+              </span>
+            </button>
+            <div
+              id={panelId}
+              role="region"
+              aria-labelledby={buttonId}
+              className={cn(
+                "grid transition-all duration-modal ease-in-out-strong",
+                isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+              )}
+            >
+              <div className="overflow-hidden">
+                <p className="pb-5 pr-12 text-[14px] leading-[1.65] text-ink-2">{item.a}</p>
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

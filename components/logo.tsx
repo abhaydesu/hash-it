@@ -15,7 +15,7 @@ export function Logo({ className, ...props }: React.SVGProps<SVGSVGElement>) {
       <rect x="60" y="6" width="12" height="84" fill="currentColor" />
       <rect x="6" y="24" width="84" height="12" fill="currentColor" />
       <rect x="6" y="60" width="84" height="12" fill="currentColor" />
-      <rect x="36" y="36" width="24" height="24" fill="#F97316" />
+      <rect x="36" y="36" width="24" height="24" fill="#2667FF" />
     </svg>
   );
 }

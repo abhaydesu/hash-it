@@ -160,20 +160,23 @@ export function ColumnMapper({
 
   return (
     <div className="space-y-3">
-      <p className="type-caption tabular-numbers">
-        <span className="font-semibold text-foreground">{counts.matched}</span> match our fields ·{" "}
-        <span className="font-semibold text-foreground">{counts.fresh}</span> new ·{" "}
-        <span className="font-semibold text-foreground">{counts.ignored}</span> ignored
+      <p className="type-caption tabular-nums">
+        <span className="font-semibold text-ink-1">{counts.matched}</span>{" "}
+        <span>match our fields</span> ·{" "}
+        <span className="font-semibold text-ink-1">{counts.fresh}</span>{" "}
+        <span>new</span> ·{" "}
+        <span className="font-semibold text-ink-1">{counts.ignored}</span>{" "}
+        <span>ignored</span>
       </p>
 
-      <div className="overflow-x-auto border border-border">
+      <div className="overflow-x-auto rounded-lg border border-border bg-surface shadow-xs">
         <table className="w-full min-w-[640px] text-sm">
-          <thead className="bg-muted/40">
+          <thead className="bg-surface-subtle/60">
             <tr className="border-b border-border text-left">
-              <th className="type-label px-3 py-2 font-normal">Your column</th>
-              <th className="type-label px-3 py-2 font-normal">Sample values</th>
-              <th className="type-label px-3 py-2 font-normal">Import as</th>
-              <th className="type-label w-24 px-3 py-2 font-normal" />
+              <th className="whitespace-nowrap px-3.5 py-2.5 type-label text-ink-2">Your column</th>
+              <th className="whitespace-nowrap px-3.5 py-2.5 type-label text-ink-2">Sample values</th>
+              <th className="whitespace-nowrap px-3.5 py-2.5 type-label text-ink-2">Import as</th>
+              <th className="w-24 whitespace-nowrap px-3.5 py-2.5 type-label text-ink-2" />
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -182,25 +185,25 @@ export function ColumnMapper({
               const conflict =
                 choice.kind === "builtin" && claimedBuiltins.get(choice.key) !== col.header;
               return (
-                <tr key={col.header} className={cn(choice.kind === "ignore" && "text-muted-foreground")}>
-                  <td className="px-3 py-2.5 align-top">
-                    <div className="font-medium">{col.header}</div>
-                    <div className="type-caption tabular-numbers">
+                <tr key={col.header} className={cn("transition-colors hover:bg-surface-hover/50", choice.kind === "ignore" && "text-ink-3")}>
+                  <td className="px-3.5 py-2.5 align-top">
+                    <div className="font-medium text-ink-1">{col.header}</div>
+                    <div className="type-caption tabular-nums">
                       {col.filledCount}/{inspection.rowCount} filled
                     </div>
                   </td>
-                  <td className="max-w-[16rem] px-3 py-2.5 align-top">
-                    <div className="truncate font-mono text-xs text-muted-foreground" title={col.samples.join(" · ")}>
+                  <td className="max-w-[16rem] px-3.5 py-2.5 align-top">
+                    <div className="truncate font-mono text-xs text-ink-2" title={col.samples.join(" · ")}>
                       {col.samples.length ? col.samples.join(" · ") : "—"}
                     </div>
                   </td>
-                  <td className="px-3 py-2.5 align-top">
+                  <td className="px-3.5 py-2.5 align-top">
                     <div className="flex flex-col gap-1.5">
                       <select
                         aria-label={`Import ${col.header} as`}
                         value={encode(choice)}
                         onChange={(e) => pick(col.header, e.target.value)}
-                        className="h-8 w-full border border-border bg-background px-2 text-xs"
+                        className="h-[30px] w-full rounded-sm border border-border-strong bg-surface py-1.5 pl-2.5 pr-8 text-xs leading-4 text-ink-1 shadow-xs focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25"
                       >
                         <optgroup label="Our fields">
                           {BUILTIN_FIELDS.map((f) => {
@@ -235,7 +238,7 @@ export function ColumnMapper({
                             value={choice.label}
                             maxLength={60}
                             onChange={(e) => set(col.header, { ...choice, label: e.target.value })}
-                            className="h-8 min-w-0 flex-1 border border-border bg-background px-2 text-xs"
+                            className="h-[30px] min-w-0 flex-1 rounded-sm border border-border-strong bg-surface px-2.5 text-xs text-ink-1 shadow-xs focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25"
                             placeholder="Field name"
                           />
                           <select
@@ -252,7 +255,7 @@ export function ColumnMapper({
                                     : undefined,
                               });
                             }}
-                            className="h-8 border border-border bg-background px-2 text-xs"
+                            className="h-[30px] min-w-[120px] rounded-sm border border-border-strong bg-surface py-1.5 pl-2.5 pr-8 text-xs leading-4 text-ink-1 shadow-xs focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25"
                           >
                             {CUSTOM_FIELD_TYPES.map((t) => (
                               <option key={t} value={t}>
@@ -268,11 +271,11 @@ export function ColumnMapper({
                         </div>
                       ) : null}
                       {conflict && (
-                        <span className="text-xs text-warning">Another column already feeds this field.</span>
+                        <span className="text-xs text-warn">Another column already feeds this field.</span>
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2.5 align-top">
+                  <td className="px-3.5 py-2.5 align-top">
                     {choice.kind === "builtin" || choice.kind === "existing" ? (
                       <Badge variant="easy">Matches</Badge>
                     ) : choice.kind === "new" ? (

@@ -1,0 +1,48 @@
+/* Hash-It's look for every landing stage: the site's own tokens mapped onto
+   the kit's, so a demo reads as the product and follows the theme switch. */
+.hi-look .ss-stage {
+  --ss-font: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --ss-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --ss-canvas: var(--canvas);
+  --ss-surface: var(--surface);
+  --ss-raised: var(--surface);
+
+  --ss-text-strong: var(--ink-1);
+  --ss-text: var(--ink-2);
+  --ss-text-faint: var(--ink-3);
+  --ss-icon: var(--ink-2);
+  --ss-icon-faint: var(--ink-3);
+
+  --ss-line: var(--border);
+  --ss-line-faint: var(--border-subtle);
+
+  /* Blue is the signal colour, never the primary action */
+  --ss-accent: var(--accent);
+  --ss-accent-soft: var(--accent-tint);
+  --ss-accent-text: var(--accent-ink);
+
+  --ss-success: var(--positive);
+  --ss-success-soft: var(--positive-tint);
+  --ss-success-text: var(--positive);
+  --ss-warning: var(--warn);
+  --ss-warning-soft: var(--warn-tint);
+  --ss-warning-text: var(--warn);
+
+  --ss-radius-sm: 6px;
+  --ss-radius-md: 8px;
+  --ss-radius-lg: 10px;
+  --ss-radius-window: 14px;
+
+  /* The page is the ground: the dithered scene shows through */
+  background: transparent;
+}
+
+/* Primary actions are ink on this site */
+.hi-look .ss-button[data-variant="primary"] {
+  background: var(--ink-cta);
+  color: var(--ink-cta-fg);
+}
+.hi-look .ss-button[data-variant="primary"][data-hover] {
+  background: var(--ink-cta-hover);
+}

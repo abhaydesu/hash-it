@@ -8,7 +8,7 @@ import type { CustomFieldDef, CustomValue } from "@/lib/custom-fields";
 export type CustomDraft = Record<string, CustomValue | null>;
 
 const inputClass =
-  "h-9 w-full border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary";
+  "h-[34px] w-full rounded-sm border border-border-strong bg-surface px-3 text-sm text-foreground shadow-xs placeholder:text-ink-3 transition-[border-color,box-shadow] focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25";
 
 /** One input per user-defined field, matched to its type. */
 export function CustomFieldInputs({
@@ -32,17 +32,17 @@ export function CustomFieldInputs({
         const id = `cf-${f.id}`;
         return (
           <div key={f.id} className={cn("space-y-1.5", f.type === "text" && "sm:col-span-2")}>
-            <label htmlFor={id} className="block text-xs font-medium text-foreground">
+            <label htmlFor={id} className="block text-xs font-medium text-ink-2">
               {f.label}
             </label>
             {f.type === "boolean" ? (
-              <label className="flex h-9 cursor-pointer items-center gap-2 text-sm text-foreground">
+              <label className="flex h-[34px] cursor-pointer items-center gap-2 text-sm text-foreground">
                 <input
                   id={id}
                   type="checkbox"
                   checked={v === true}
                   onChange={(e) => set(f.id, e.target.checked ? true : null)}
-                  className="h-3.5 w-3.5 accent-orange-500"
+                  className="h-3.5 w-3.5 rounded-xs accent-brand"
                 />
                 Yes
               </label>

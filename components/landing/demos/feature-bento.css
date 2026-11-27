@@ -1,0 +1,371 @@
+/* The features bento. One frame for every tile (radius, padding, copy on
+   top); the variety lives inside. The grid recomposes by its own width. */
+.fb {
+  --pad: 24px;
+  --gap: 16px;
+  container-type: inline-size;
+
+  & .fb-grid {
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 440px 260px 330px 260px 300px;
+    grid-template-areas: "hero" "fsrs" "stuck" "fields" "contest";
+  }
+
+  /* A tablet: the hero across, then pairs */
+  @container (min-width: 640px) {
+    & .fb-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: 460px 330px 300px;
+      grid-template-areas: "hero hero" "fsrs stuck" "fields contest";
+    }
+  }
+
+  /* The page: hero and strip */
+  @container (min-width: 960px) {
+    & .fb-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: 460px 330px;
+      grid-template-areas: "hero hero fsrs" "stuck fields contest";
+    }
+  }
+
+  /* ── The tile ── */
+  & .fb-tile {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  & .fb-tile--hero { grid-area: hero; }
+  & .fb-tile--fsrs { grid-area: fsrs; }
+  & .fb-tile--stuck { grid-area: stuck; }
+  & .fb-tile--fields { grid-area: fields; }
+  & .fb-tile--contest { grid-area: contest; }
+
+  & .fb-ground {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Run-in copy: a bold lead and its gray continuation at one size */
+  & .fb-copy {
+    position: relative;
+    max-width: 380px;
+    margin: 0;
+    padding: var(--pad) var(--pad) 0;
+    font-size: 17px;
+    line-height: 1.45;
+    letter-spacing: -0.012em;
+    color: var(--ink-3);
+    text-wrap: pretty;
+  }
+  & .fb-copy b {
+    font-weight: 500;
+    color: var(--ink-1);
+  }
+  & .fb-tile--hero .fb-copy {
+    max-width: 520px;
+  }
+  /* On the painted dawn, the gray continuation needs the darker ink */
+  & .fb-tile--hero .fb-copy,
+  & .fb-tile--fields .fb-copy {
+    color: var(--ink-2);
+  }
+
+  /* ── Pictures: pinned to the tile's bottom, the tile owns the crop ── */
+  & .fb-picture {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+  }
+  & .fb-stage .ss-stage {
+    overflow: hidden;
+    background: transparent;
+  }
+
+  /* ── Practice ── */
+  & .fb-window {
+    position: absolute;
+    top: var(--pad);
+    left: var(--pad);
+    /* Corner bleed: past the right edge and the bottom */
+    width: calc(100% + var(--pad));
+    height: 420px;
+    box-shadow: var(--ss-shadow-hero);
+  }
+  & .fb-window .ss-window__body {
+    background: var(--ss-surface);
+  }
+  & .fb-practice {
+    /* Laid out to the visible width, so the crop cuts only the window's margin */
+    box-sizing: border-box;
+    padding: 16px 16px 0;
+  }
+  & .fb-patterns {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--ss-line);
+    box-shadow: 0 0 0 1px var(--ss-line);
+  }
+  & .fb-patterns[data-layout="compact"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  & .fb-pattern {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 12px 12px 12px;
+    background: var(--ss-surface);
+    transition: background-color 160ms ease, box-shadow 160ms ease;
+  }
+  & .fb-pattern[data-on] {
+    background: var(--accent-tint);
+    box-shadow: inset 0 0 0 1px var(--accent-border);
+  }
+  & .fb-family {
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--ss-text-faint);
+    white-space: nowrap;
+    transition: color 160ms ease;
+  }
+  & .fb-pattern[data-on] .fb-family {
+    color: var(--ss-accent-text);
+  }
+  & .fb-pattern-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: var(--ss-text-strong);
+    white-space: nowrap;
+  }
+  & .fb-count {
+    margin-top: 0;
+    font-size: 11.5px;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    color: var(--ss-text-faint);
+  }
+
+  & .fb-picked {
+    margin: 16px 0 8px;
+  }
+  & .fb-picked-name {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ss-text-strong);
+  }
+  & .fb-problems {
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px var(--ss-line);
+  }
+  & .fb-problem {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--ss-line-faint);
+  }
+  & .fb-problem:last-child {
+    border-bottom: 0;
+  }
+  & .fb-diff {
+    justify-self: start;
+  }
+  & .fb-problem-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ss-text-strong);
+    white-space: nowrap;
+  }
+  & .fb-num {
+    margin-right: 6px;
+    font-family: var(--ss-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ss-text-faint);
+  }
+
+  /* ── FSRS: one sentence in large type on the night scene ── */
+  & .fb-statement {
+    margin: 0;
+    padding: var(--pad) var(--pad) 0;
+    font-size: clamp(28px, 3vw, 34px);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--ink-1);
+  }
+  & .fb-statement-sub {
+    max-width: 300px;
+    margin: 12px 0 0;
+    padding: 0 var(--pad);
+    font-size: 17px;
+    line-height: 1.45;
+    letter-spacing: -0.012em;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  /* ── Stuck problems: the Stats card, pinned, running off the bottom ── */
+  & .fb-stuck {
+    position: absolute;
+    top: var(--pad);
+    left: var(--pad);
+    right: var(--pad);
+    border-radius: 12px;
+    background: var(--ss-surface);
+    box-shadow: 0 0 0 1px var(--ss-line), 0 10px 30px -14px rgba(15, 23, 42, 0.18);
+  }
+  & .fb-stuck-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 44px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--ss-line);
+  }
+  & .fb-stuck-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--danger);
+  }
+  & .fb-stuck-count {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--danger);
+  }
+  & .fb-stuck-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: 70px;
+    justify-content: center;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--ss-line-faint);
+  }
+  & .fb-stuck-badges {
+    display: flex;
+    gap: 6px;
+  }
+  & .fb-stuck-name {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ss-text-strong);
+    white-space: nowrap;
+  }
+
+  /* ── Custom fields: a collection bleeding off both sides ── */
+  & .fb-fields {
+    position: relative;
+    margin-top: var(--pad);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  }
+  & .fb-field-row {
+    display: flex;
+    gap: 10px;
+    width: max-content;
+  }
+  & .fb-field-row[data-row="0"] { margin-left: var(--pad); }
+  & .fb-field-row[data-row="1"] { margin-left: -36px; }
+  & .fb-field-row[data-row="2"] { margin-left: 4px; }
+  & .fb-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 9px;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--border-strong), 0 1px 2px rgba(15, 23, 42, 0.04);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  & .fb-field-key {
+    color: var(--ink-3);
+  }
+  & .fb-field-value {
+    font-weight: 500;
+    color: var(--ink-1);
+  }
+
+  /* ── Contest: the navbar, close up ── */
+  & .fb-navbar {
+    position: absolute;
+    top: 30px;
+    /* Runs well past both sides: a strip of the top bar, not a box */
+    left: -40px;
+    right: -40px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 92px;
+    padding: 0 calc(var(--pad) + 40px);
+    background: var(--ss-surface);
+    border-top: 1px solid var(--ss-line);
+    border-bottom: 1px solid var(--ss-line);
+  }
+  & .fb-nav-filler {
+    display: flex;
+    gap: 20px;
+    margin-right: auto;
+  }
+  & .fb-chip {
+    position: relative;
+    flex: none;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 54px;
+    padding: 0 18px;
+    border-radius: 12px;
+    background: var(--ss-surface);
+    box-shadow: inset 0 0 0 1px var(--border-strong), 0 1px 2px rgba(15, 23, 42, 0.05);
+    font-size: 20px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--ss-text-strong);
+  }
+  & .fb-chip svg {
+    color: var(--warn);
+  }
+  & .fb-tip {
+    position: absolute;
+    top: calc(100% + 12px);
+    /* Kept on screen the way a real tooltip shifts: on the tile's gutter */
+    left: calc(var(--pad) + 40px);
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--ink-1);
+    color: var(--canvas);
+    font-size: 15px;
+    line-height: 1.3;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.35);
+  }
+}

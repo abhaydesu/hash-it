@@ -8,9 +8,9 @@ import { CUSTOM_FIELD_TYPES, isSourceLabel, type CustomFieldDef, type CustomFiel
 import { cn } from "@/lib/utils";
 
 // Fixed height so the text input, select and buttons line up exactly.
-const controlClass = "h-8 shrink-0 whitespace-nowrap border px-2.5 text-xs";
+const controlClass = "h-[32px] shrink-0 whitespace-nowrap rounded-sm px-3 text-xs font-medium";
 const inputClass =
-  "h-8 w-full min-w-0 border border-border bg-background px-2 py-0 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring";
+  "h-[32px] w-full min-w-0 rounded-sm border border-border-strong bg-surface px-2.5 py-0 text-xs text-foreground shadow-xs placeholder:text-ink-3 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25";
 
 /**
  * Name + type → a new custom column. Used from the log form and the problems table.
@@ -55,8 +55,10 @@ export function AddFieldForm({
   return (
     <div
       className={cn(
-        "space-y-2.5 bg-background p-3",
-        variant === "inline" ? "border border-dashed border-border" : "border border-border shadow-lg",
+        "space-y-2.5 rounded-md p-3",
+        variant === "inline"
+          ? "border border-dashed border-border-strong bg-surface-subtle/50"
+          : "border border-border-strong bg-surface shadow-sheet",
         className,
       )}
     >
@@ -88,7 +90,7 @@ export function AddFieldForm({
           value={type}
           onChange={(e) => setType(e.target.value as CustomFieldType)}
           aria-label="New field type"
-          className={cn(inputClass, "w-28 shrink-0 pr-7")}
+          className={cn(inputClass, "w-28 shrink-0 py-1.5 leading-4 pr-7")}
         >
           {CUSTOM_FIELD_TYPES.map((t) => (
             <option key={t} value={t}>
@@ -97,11 +99,11 @@ export function AddFieldForm({
           ))}
         </select>
       </div>
-      {error && <p className="text-[11px] text-destructive">{error}</p>}
+      {error && <p className="text-[11px] text-danger">{error}</p>}
       <div className="flex items-center justify-between gap-3">
         <Link
           href="/settings#custom-fields"
-          className="truncate text-[11px] font-normal text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+          className="truncate text-[11px] font-normal text-ink-2 underline-offset-2 hover:text-foreground hover:underline"
         >
           Manage columns
         </Link>
@@ -109,7 +111,7 @@ export function AddFieldForm({
           <button
             type="button"
             onClick={onCancel}
-            className={cn(controlClass, "pressable border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground")}
+            className={cn(controlClass, "pressable btn-secondary")}
           >
             Cancel
           </button>
@@ -117,7 +119,7 @@ export function AddFieldForm({
             type="button"
             onClick={submit}
             disabled={isPending || !label.trim()}
-            className={cn(controlClass, "pressable border-primary bg-primary font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50")}
+            className={cn(controlClass, "pressable btn-primary disabled:opacity-50")}
           >
             {isPending ? "Adding…" : "Add field"}
           </button>

@@ -11,7 +11,7 @@ describe("Button", () => {
     render(<Button>Click me</Button>);
     const button = screen.getByRole("button", { name: "Click me" });
     expect(button).toBeInTheDocument();
-    expect(button.className).toContain("bg-orange-500"); // primary variant
+    expect(button.className).toContain("btn-primary"); // primary variant
   });
 
   it("applies variant classes", () => {

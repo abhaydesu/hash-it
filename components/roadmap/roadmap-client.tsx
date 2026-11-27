@@ -154,7 +154,7 @@ function LinkPicker({ links }: { links: RoadmapLink[] }) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="pressable inline-flex h-4 w-4 items-center justify-center text-muted-foreground transition-colors hover:text-orange-600"
+        className="pressable inline-flex h-5 w-5 items-center justify-center rounded-xs text-ink-3 transition-colors hover:bg-surface-subtle hover:text-brand-ink"
         aria-haspopup="menu"
         aria-expanded={open}
         title="Links"
@@ -164,7 +164,7 @@ function LinkPicker({ links }: { links: RoadmapLink[] }) {
 
       {open && (
         <div
-          className="ui-popover absolute right-0 top-full z-50 mt-1 w-36 border border-border bg-background p-1 text-xs shadow-md"
+          className="ui-popover absolute right-0 top-full z-50 mt-1 w-40 rounded-md border border-border-strong bg-surface p-1 text-xs shadow-sheet"
           role="menu"
         >
           {links.map((link) => (
@@ -174,7 +174,7 @@ function LinkPicker({ links }: { links: RoadmapLink[] }) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-1.5 px-2 py-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="flex items-center gap-1.5 rounded-xs px-2 py-1.5 text-ink-2 hover:bg-surface-subtle hover:text-foreground"
               role="menuitem"
             >
               {link.platform ? (
@@ -355,7 +355,7 @@ export function RoadmapClient({ initialPatterns }: { initialPatterns: RoadmapPat
       <SheetSection innerClassName="space-y-6 py-6">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-baseline">
           <div>
-            <div className="flex items-center gap-2 type-label text-muted-foreground">
+            <div className="flex items-center gap-2 type-label text-ink-3">
               <BookOpen className="h-3.5 w-3.5 text-foreground" />
               <span>Curriculum</span>
             </div>
@@ -365,21 +365,21 @@ export function RoadmapClient({ initialPatterns }: { initialPatterns: RoadmapPat
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-4 bg-muted/30 px-4 py-3">
+          <div className="flex shrink-0 items-center gap-4 rounded-md border border-border bg-surface px-4 py-3 shadow-xs">
             <div>
               <div className="type-label">Overall progress</div>
               <div className="mt-0.5 text-sm font-semibold tabular-nums text-foreground">
                 {totalCompleted}{" "}
-                <span className="font-normal text-muted-foreground">/ {totalItems}</span>
+                <span className="font-normal text-ink-2">/ {totalItems}</span>
               </div>
             </div>
             <div className="text-right">
               <div className="text-xs font-semibold tabular-nums text-foreground">
                 {completionPercentage}%
               </div>
-              <div className="mt-1 h-1.5 w-24 overflow-hidden bg-muted">
+              <div className="mt-1.5 h-1.5 w-24 overflow-hidden rounded-full bg-surface-subtle">
                 <div
-                  className="h-full origin-left bg-orange-500 transition-transform duration-modal ease-in-out-strong"
+                  className="h-full origin-left rounded-full bg-brand transition-transform duration-modal ease-in-out-strong"
                   style={{ transform: `scaleX(${completionPercentage / 100})` }}
                 />
               </div>
@@ -387,28 +387,26 @@ export function RoadmapClient({ initialPatterns }: { initialPatterns: RoadmapPat
           </div>
         </div>
 
-        <div className="flex flex-col items-stretch justify-between gap-3 pt-2 text-xs sm:flex-row sm:items-center">
+        <div className="flex flex-col items-stretch justify-between gap-3 pt-1 text-xs sm:flex-row sm:items-center">
           <div className="relative w-full max-w-md flex-1">
-            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-3" />
             <input
               type="text"
               placeholder="Search questions or patterns..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full border border-border bg-background py-1.5 pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+              className="h-[34px] w-full rounded-sm border border-border-strong bg-surface pl-8 pr-3 text-xs text-foreground shadow-xs placeholder:text-ink-3 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25"
             />
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <div className="flex items-center border border-border bg-background p-0.5">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <div className="segmented-track">
               <button
                 type="button"
                 onClick={() => setFilterSolved("ALL")}
                 className={cn(
-                  "px-2.5 py-1 text-xs font-medium tabular-nums transition-colors",
-                  filterSolved === "ALL"
-                    ? "bg-orange-500 font-semibold text-white"
-                    : "text-muted-foreground hover:text-foreground"
+                  "segmented-thumb tabular-nums",
+                  filterSolved === "ALL" && "segmented-thumb-active"
                 )}
               >
                 All ({totalItems})
@@ -417,10 +415,8 @@ export function RoadmapClient({ initialPatterns }: { initialPatterns: RoadmapPat
                 type="button"
                 onClick={() => setFilterSolved("UNSOLVED")}
                 className={cn(
-                  "px-2.5 py-1 text-xs font-medium tabular-nums transition-colors",
-                  filterSolved === "UNSOLVED"
-                    ? "bg-orange-500 font-semibold text-white"
-                    : "text-muted-foreground hover:text-foreground"
+                  "segmented-thumb tabular-nums",
+                  filterSolved === "UNSOLVED" && "segmented-thumb-active"
                 )}
               >
                 Unsolved ({totalItems - totalCompleted})
@@ -429,10 +425,8 @@ export function RoadmapClient({ initialPatterns }: { initialPatterns: RoadmapPat
                 type="button"
                 onClick={() => setFilterSolved("SOLVED")}
                 className={cn(
-                  "px-2.5 py-1 text-xs font-medium tabular-nums transition-colors",
-                  filterSolved === "SOLVED"
-                    ? "bg-orange-500 font-semibold text-white"
-                    : "text-muted-foreground hover:text-foreground"
+                  "segmented-thumb tabular-nums",
+                  filterSolved === "SOLVED" && "segmented-thumb-active"
                 )}
               >
                 Solved ({totalCompleted})
@@ -442,7 +436,7 @@ export function RoadmapClient({ initialPatterns }: { initialPatterns: RoadmapPat
             <button
               type="button"
               onClick={collapsedSectionIds.size === 0 ? collapseAll : expandAll}
-              className="flex items-center gap-1.5 border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="pressable btn-secondary flex h-[34px] items-center gap-1.5 whitespace-nowrap rounded-sm px-3 text-xs font-medium"
             >
               <ListCollapse className="h-3.5 w-3.5" />
               <span>{collapsedSectionIds.size === 0 ? "Collapse all" : "Expand all"}</span>
@@ -452,7 +446,7 @@ export function RoadmapClient({ initialPatterns }: { initialPatterns: RoadmapPat
       </SheetSection>
 
       <SheetSection innerClassName="py-6" last>
-        <div className="divide-y divide-border border border-border bg-background">
+        <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
           {filteredPatterns.map((section) => {
             const isCollapsed = collapsedSectionIds.has(section.id);
             const sectionTotal = section.items.length;
@@ -466,10 +460,10 @@ export function RoadmapClient({ initialPatterns }: { initialPatterns: RoadmapPat
                 <button
                   type="button"
                   onClick={() => toggleSection(section.id)}
-                  className="flex w-full items-center justify-between bg-muted/30 px-4 py-3 text-left transition-colors hover:bg-muted/60"
+                  className="flex w-full items-center justify-between bg-surface-subtle/60 px-4 py-3 text-left transition-colors hover:bg-surface-hover"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="shrink-0 text-muted-foreground">
+                    <div className="shrink-0 text-ink-3">
                       <ChevronRight
                         className={cn(
                           "h-4 w-4 transition-transform duration-popover ease-out",
@@ -477,20 +471,20 @@ export function RoadmapClient({ initialPatterns }: { initialPatterns: RoadmapPat
                         )}
                       />
                     </div>
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center bg-background text-[11px] font-medium tabular-nums text-foreground">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-xs border border-border bg-surface text-[11px] font-medium tabular-nums text-foreground">
                       {section.order}
                     </span>
                     <h2 className="truncate type-heading text-foreground">{displayName}</h2>
                   </div>
 
                   <div className="ml-4 flex shrink-0 items-center gap-3">
-                    <div className="text-xs tabular-nums text-muted-foreground">
+                    <div className="text-xs tabular-nums text-ink-2">
                       <span className="font-semibold text-foreground">{sectionSolved}</span> /{" "}
                       {sectionTotal} solved
                     </div>
-                    <div className="hidden h-1.5 w-16 overflow-hidden bg-muted sm:block">
+                    <div className="hidden h-1.5 w-16 overflow-hidden rounded-full bg-surface-subtle sm:block">
                       <div
-                        className="h-full origin-left bg-foreground transition-transform duration-modal ease-in-out-strong"
+                        className="h-full origin-left rounded-full bg-foreground transition-transform duration-modal ease-in-out-strong"
                         style={{ transform: `scaleX(${sectionPercentage / 100})` }}
                       />
                     </div>
@@ -498,7 +492,7 @@ export function RoadmapClient({ initialPatterns }: { initialPatterns: RoadmapPat
                 </button>
 
                 {!isCollapsed && (
-                  <div className="divide-y divide-border border-t border-border">
+                  <div className="divide-y divide-border-subtle border-t border-border">
                     {section.items.map((item, idx) => {
                       const parsed = parseRoadmapItemTitle(item.title);
                       const difficulty = item.difficulty ?? parsed.difficulty;
@@ -517,25 +511,25 @@ export function RoadmapClient({ initialPatterns }: { initialPatterns: RoadmapPat
                         <div
                           key={item.id}
                           className={cn(
-                            "flex flex-nowrap items-center gap-2 px-4 py-2.5 text-xs transition-colors hover:bg-muted/40",
-                            item.isSolved && "bg-muted/20"
+                            "flex flex-nowrap items-center gap-2 px-4 py-2.5 text-xs transition-colors hover:bg-surface-hover",
+                            item.isSolved && "bg-surface-subtle/40"
                           )}
                         >
                           <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                            <span className="w-5 shrink-0 text-right text-[11px] tabular-nums text-muted-foreground">
+                            <span className="w-5 shrink-0 text-right text-[11px] tabular-nums text-ink-3">
                               {idx + 1}.
                             </span>
 
                             <button
                               type="button"
                               onClick={() => handleToggleSolve(section.id, item)}
-                              className="shrink-0 text-muted-foreground transition-colors hover:text-foreground focus:outline-none"
+                              className="shrink-0 text-ink-3 transition-colors hover:text-foreground focus:outline-none"
                               aria-label={item.isSolved ? "Mark as unsolved" : "Mark as solved"}
                             >
                               {item.isSolved ? (
-                                <CheckCircle2 className="h-4 w-4 text-orange-500" />
+                                <CheckCircle2 className="h-4 w-4 text-positive" />
                               ) : (
-                                <Circle className="h-4 w-4 text-muted-foreground/60 hover:text-foreground" />
+                                <Circle className="h-4 w-4 text-ink-3/70 hover:text-foreground" />
                               )}
                             </button>
 
@@ -548,15 +542,15 @@ export function RoadmapClient({ initialPatterns }: { initialPatterns: RoadmapPat
                               className={cn(
                                 "min-w-0 max-w-[42vw] flex-1 cursor-pointer select-none truncate font-medium sm:max-w-none",
                                 item.isSolved
-                                  ? "text-muted-foreground line-through opacity-75 hover:text-orange-600"
-                                  : "text-foreground hover:text-orange-600"
+                                  ? "text-ink-3 line-through hover:text-brand-ink"
+                                  : "text-foreground hover:text-brand-ink"
                               )}
                             >
                               {parsed.title}
                             </span>
                           </div>
 
-                          <span className="w-9 shrink-0 text-right text-[11px] tabular-nums text-muted-foreground">
+                          <span className="w-10 shrink-0 text-right text-[11px] tabular-nums text-ink-3">
                             {item.canonicalProblemNumber ? `#${item.canonicalProblemNumber}` : ""}
                           </span>
 
@@ -573,7 +567,7 @@ export function RoadmapClient({ initialPatterns }: { initialPatterns: RoadmapPat
                                       ? "GeeksforGeeks"
                                       : "Link"
                                 }
-                                className="inline-flex items-center text-orange-600 transition-colors hover:text-orange-700"
+                                className="inline-flex items-center text-ink-2 transition-colors hover:text-brand-ink"
                               >
                                 {links[0].platform ? (
                                   <PlatformMark platform={links[0].platform} />
@@ -590,10 +584,10 @@ export function RoadmapClient({ initialPatterns }: { initialPatterns: RoadmapPat
                             {difficulty && (
                               <span
                                 className={cn(
-                                  "inline-block w-12 border px-1.5 py-0.5 text-center text-[10px] font-medium",
-                                  difficulty === "EASY" && "border-easy/50 bg-easy/20 text-easy",
-                                  difficulty === "MEDIUM" && "border-medium/50 bg-medium/20 text-medium",
-                                  difficulty === "HARD" && "border-hard/50 bg-hard/20 text-hard"
+                                  "inline-block w-12 rounded-xs border px-1.5 py-0.5 text-center text-[10px] font-medium",
+                                  difficulty === "EASY" && "border-positive-border bg-positive-tint text-positive",
+                                  difficulty === "MEDIUM" && "border-warn-border bg-warn-tint text-warn",
+                                  difficulty === "HARD" && "border-danger-border bg-danger-tint text-danger"
                                 )}
                               >
                                 {difficulty === "EASY"

@@ -98,15 +98,12 @@ export default async function AuthErrorPage({
     : "/auth/signin";
 
   return (
-    <div className="flex min-h-[calc(100dvh-3.5rem)] w-full flex-col justify-center bg-background font-sans text-foreground">
-      <SheetSection
-        className="before:pointer-events-none before:absolute before:left-1/2 before:top-0 before:z-20 before:w-screen before:-translate-x-1/2 before:border-t before:border-border before:content-['']"
-        flush
-      >
+    <div className="flex min-h-[calc(100dvh-3.5rem)] w-full flex-col justify-center bg-canvas font-sans text-ink-1">
+      <SheetSection flush last>
         <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-12 md:divide-x md:divide-y-0">
-          <div className="flex flex-col justify-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:px-8 md:col-span-7">
-            <div className="max-w-xl space-y-5">
-              <h1 className="text-3xl font-medium tracking-tight sm:text-5xl">{copy.title}</h1>
+          <div className="flex flex-col justify-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:px-10 md:col-span-7">
+            <div className="max-w-xl space-y-4">
+              <h1 className="type-display">{copy.title}</h1>
               <p className="type-body">{copy.detail}</p>
             </div>
 
@@ -117,29 +114,29 @@ export default async function AuthErrorPage({
             </SpecGrid>
           </div>
 
-          <div className="relative flex flex-col justify-center bg-dither-25 px-4 py-12 sm:px-6 sm:py-16 lg:px-8 md:col-span-5">
-            <div className="mx-auto w-full max-w-sm border border-border bg-background">
-              <div className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-2.5">
-                <span className="type-label text-muted-foreground">Error panel</span>
-                <span className="type-label text-orange-600">{key}</span>
+          <div className="relative flex flex-col justify-center bg-surface-subtle px-4 py-12 sm:px-6 sm:py-16 lg:px-8 md:col-span-5">
+            <div className="mx-auto w-full max-w-sm overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
+              <div className="flex items-center justify-between border-b border-border bg-surface-subtle/60 px-4 py-2.5">
+                <span className="type-label text-ink-2">Error panel</span>
+                <span className="type-label text-brand-ink">{key}</span>
               </div>
 
-              <div className="space-y-5 p-5 sm:p-6">
-                <div className="space-y-2 border border-destructive/40 bg-destructive/10 p-3.5">
-                  <p className="text-xs font-semibold text-destructive">{copy.title}</p>
-                  <p className="text-[11px] leading-relaxed text-destructive/80">{copy.detail}</p>
+              <div className="space-y-4 p-5 sm:p-6">
+                <div className="space-y-1.5 rounded-md border border-danger-border bg-danger-tint p-3.5">
+                  <p className="text-xs font-semibold text-danger">{copy.title}</p>
+                  <p className="text-[11px] leading-relaxed text-danger/90">{copy.detail}</p>
                 </div>
 
                 <Link
                   href={retryHref}
-                  className="pressable inline-flex h-10 w-full items-center justify-center gap-2 border border-orange-500 bg-orange-500 px-4 text-sm text-white hover:bg-orange-600"
+                  className="pressable btn-primary inline-flex h-10 w-full items-center justify-center gap-2 rounded-sm px-4 text-sm font-medium"
                 >
                   Back to sign-in
                 </Link>
 
                 <Link
                   href="/"
-                  className="pressable inline-flex h-10 w-full items-center justify-center gap-2 border border-border bg-background px-4 text-sm text-foreground hover:bg-muted/40"
+                  className="pressable btn-secondary inline-flex h-10 w-full items-center justify-center gap-2 rounded-sm px-4 text-sm font-medium"
                 >
                   Return home
                 </Link>

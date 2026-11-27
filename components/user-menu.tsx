@@ -52,10 +52,10 @@ export function UserMenu({ user }: UserMenuProps) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "pressable flex h-8 items-center gap-1 border px-1.5 text-xs",
+          "pressable flex h-8 items-center gap-1.5 rounded-sm border px-2 text-xs shadow-xs",
           open
-            ? "border-border bg-muted text-foreground"
-            : "border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted/50"
+            ? "border-border-strong bg-surface-subtle text-foreground"
+            : "border-border-strong bg-surface text-ink-2 hover:bg-surface-hover hover:text-foreground"
         )}
         title={user.email ?? "User"}
         aria-expanded={open}
@@ -70,10 +70,10 @@ export function UserMenu({ user }: UserMenuProps) {
             // Google's avatar host rate-limits (429) requests that carry a referrer.
             referrerPolicy="no-referrer"
             onError={() => setAvatarFailed(true)}
-            className="h-4 w-4 object-cover"
+            className="h-4 w-4 rounded-[3px] object-cover"
           />
         ) : (
-          <span className="flex h-4 w-4 items-center justify-center bg-muted text-[9px] font-semibold text-foreground">
+          <span className="flex h-4 w-4 items-center justify-center rounded-[3px] bg-surface-subtle text-[9px] font-semibold text-foreground">
             {initials}
           </span>
         )}
@@ -81,17 +81,20 @@ export function UserMenu({ user }: UserMenuProps) {
       </button>
 
       {open && (
-        <div className="ui-popover absolute right-0 top-full z-50 mt-1 w-52 border border-border bg-background p-1 text-xs shadow-md" role="menu">
+        <div
+          className="ui-popover absolute right-0 top-full z-50 mt-1.5 w-56 rounded-md border border-border-strong bg-surface p-1 text-xs shadow-sheet"
+          role="menu"
+        >
           <div className="border-b border-border px-3 py-2.5">
             <p className="truncate font-semibold text-foreground">{user.name ?? "User"}</p>
-            <p className="truncate text-muted-foreground">{user.email}</p>
+            <p className="truncate text-ink-2">{user.email}</p>
           </div>
 
-          <div className="p-1">
+          <div className="p-1 space-y-0.5">
             <Link
               href="/settings"
               onClick={() => setOpen(false)}
-              className="pressable flex w-full items-center gap-2 px-2.5 py-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="pressable flex w-full items-center gap-2 rounded-xs px-2.5 py-1.5 text-ink-2 hover:bg-surface-subtle hover:text-foreground"
               role="menuitem"
             >
               <Settings className="h-3.5 w-3.5" />
@@ -101,7 +104,7 @@ export function UserMenu({ user }: UserMenuProps) {
             <button
               type="button"
               onClick={() => signOut({ callbackUrl: "/auth/signin" })}
-              className="pressable flex w-full items-center gap-2 px-2.5 py-1.5 text-destructive hover:bg-destructive/10"
+              className="pressable flex w-full items-center gap-2 rounded-xs px-2.5 py-1.5 text-danger hover:bg-danger-tint"
               role="menuitem"
             >
               <LogOut className="h-3.5 w-3.5" />

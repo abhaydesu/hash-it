@@ -43,19 +43,19 @@ export function PromptCopyPanel() {
         value={prompt}
         rows={14}
         onFocus={(e) => e.currentTarget.select()}
-        className="w-full resize-y border border-border bg-muted/20 p-3 font-mono text-[11px] leading-relaxed text-foreground outline-none focus:border-orange-500"
+        className="w-full resize-y rounded-sm border border-border-strong bg-surface-subtle/60 p-3.5 font-mono text-[11px] leading-relaxed text-ink-1 shadow-xs outline-none transition-[border-color,box-shadow] focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/25"
         spellCheck={false}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
         <span className="type-caption">
           Expected CSV header —{" "}
-          <code className="break-all font-mono text-[11px] text-foreground">{CSV_HEADER}</code>
+          <code className="break-all font-mono text-[11px] text-ink-1">{CSV_HEADER}</code>
         </span>
         <button
           type="button"
           onClick={() => copy(CSV_HEADER, "header")}
-          className="text-[11px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
+          className="text-[11px] text-ink-2 underline underline-offset-2 hover:text-ink-1"
         >
           {copied === "header" ? "Copied" : "Copy header only"}
         </button>

@@ -34,7 +34,7 @@ export function WizardStepper({
   const maxIdx = ORDER[furthestReached];
 
   return (
-    <ol className="grid grid-cols-7 gap-0 border border-border bg-background">
+    <ol className="grid grid-cols-7 gap-0 overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
       {STEPS.map((step, idx) => {
         const isCurrent = idx === currentIdx;
         const isCompleted = idx < currentIdx;
@@ -48,8 +48,8 @@ export function WizardStepper({
               onClick={() => isReachable && onJump?.(step.id)}
               className={cn(
                 "group flex w-full flex-col items-center gap-1 px-2 py-2.5 text-left transition-colors sm:items-start sm:px-3",
-                isCurrent && "bg-orange-500/10",
-                !isCurrent && isReachable && "hover:bg-muted/40",
+                isCurrent && "bg-brand-tint/70",
+                !isCurrent && isReachable && "hover:bg-surface-hover",
                 !isReachable && "cursor-not-allowed opacity-50"
               )}
               aria-current={isCurrent ? "step" : undefined}
@@ -57,10 +57,10 @@ export function WizardStepper({
               <div className="flex items-center gap-1.5">
                 <span
                   className={cn(
-                    "flex h-4 w-4 items-center justify-center border text-[10px] tabular-nums",
-                    isCurrent && "border-orange-500 bg-orange-500 text-white",
-                    isCompleted && "border-easy bg-easy/10 text-easy",
-                    !isCurrent && !isCompleted && "border-border bg-muted text-muted-foreground"
+                    "flex h-4 w-4 items-center justify-center rounded-xs border text-[10px] font-medium tabular-nums",
+                    isCurrent && "border-brand bg-brand text-white",
+                    isCompleted && "border-positive-border bg-positive-tint text-positive",
+                    !isCurrent && !isCompleted && "border-border-strong bg-surface-subtle text-ink-3"
                   )}
                 >
                   {isCompleted ? <Check className="icon-pop h-2.5 w-2.5" /> : idx + 1}
@@ -68,7 +68,7 @@ export function WizardStepper({
                 <span
                   className={cn(
                     "type-label hidden sm:inline",
-                    isCurrent ? "text-foreground" : "text-muted-foreground"
+                    isCurrent ? "text-ink-1" : "text-ink-2"
                   )}
                 >
                   {step.label}

@@ -89,44 +89,46 @@ export function SettingsClient({
   };
 
   const inputClass =
-    "w-full border border-border bg-background px-3 py-2 text-sm text-foreground tabular-nums transition-colors focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500";
+    "h-[34px] w-full rounded-sm border border-border-strong bg-surface px-3 text-sm tabular-nums text-ink-1 shadow-xs transition-[border-color,box-shadow] focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25";
+
+  const labelClass = "block text-xs font-medium text-ink-2";
 
   return (
     <div>
       <SheetSection innerClassName="py-6">
-        <h1 className="type-title text-foreground">Settings</h1>
+        <h1 className="type-title text-ink-1">Settings</h1>
         <p className="mt-1 type-caption">
           Choose how many reviews you get each day and how soon problems come back.
         </p>
       </SheetSection>
 
-      <SheetSection innerClassName="space-y-6 py-6">
+      <SheetSection innerClassName="space-y-6 py-6" band="neutral">
         {message && (
           <div
-            className={`flex items-center gap-2 border p-4 text-xs ${
+            className={`flex items-center gap-2 rounded-lg border px-4 py-3 text-xs font-medium shadow-xs ${
               message.type === "success"
-                ? "border-easy bg-easy/10 text-easy"
-                : "border-destructive bg-destructive/10 text-destructive"
+                ? "border-positive-border bg-positive-tint text-positive"
+                : "border-danger-border bg-danger-tint text-danger"
             }`}
           >
             {message.type === "success" ? (
-              <CheckCircle2 className="h-4 w-4" />
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
             ) : (
-              <AlertCircle className="h-4 w-4" />
+              <AlertCircle className="h-4 w-4 shrink-0" />
             )}
             <span>{message.text}</span>
           </div>
         )}
 
         <form onSubmit={handleSave} className="space-y-6">
-          <div className="space-y-5 border border-border bg-background p-6">
-            <h2 className="type-heading border-b border-border pb-2 text-foreground">
+          <div className="space-y-5 rounded-lg border border-border bg-surface p-6 shadow-xs">
+            <h2 className="type-heading border-b border-border pb-3 text-ink-1">
               FSRS schedule parameters
             </h2>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="type-label block">Full re-solves per day</label>
+                <label className={labelClass}>Full re-solves per day</label>
                 <input
                   type="number"
                   min="1"
@@ -139,7 +141,7 @@ export function SettingsClient({
               </div>
 
               <div className="space-y-1.5">
-                <label className="type-label block">Minimum re-solves per day</label>
+                <label className={labelClass}>Minimum re-solves per day</label>
                 <input
                   type="number"
                   min="0"
@@ -154,7 +156,7 @@ export function SettingsClient({
               </div>
 
               <div className="space-y-1.5">
-                <label className="type-label block">Recall checks per day</label>
+                <label className={labelClass}>Recall checks per day</label>
                 <input
                   type="number"
                   min="1"
@@ -167,7 +169,7 @@ export function SettingsClient({
               </div>
 
               <div className="space-y-1.5">
-                <label className="type-label block">Desired retention target (0.7 – 0.95)</label>
+                <label className={labelClass}>Desired retention target (0.7 – 0.95)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -185,7 +187,7 @@ export function SettingsClient({
               </div>
             </div>
 
-            <div className="space-y-3 pt-2">
+            <div className="space-y-3 border-t border-border-subtle pt-4">
               <p className="type-caption">
                 How long a newly logged problem waits before its first review, set by how the solve went — longer
                 waits mean fewer reviews competing with new problems, and changing these does not move problems
@@ -201,7 +203,7 @@ export function SettingsClient({
                   ] as const
                 ).map(([label, value, setValue]) => (
                   <div key={label} className="space-y-1.5">
-                    <label className="type-label block">{label}</label>
+                    <label className={labelClass}>{label}</label>
                     <input
                       type="number"
                       min="1"
@@ -215,19 +217,19 @@ export function SettingsClient({
               </div>
             </div>
 
-            <div className="space-y-1.5 pt-2">
-              <label className="type-label block">User timezone</label>
+            <div className="space-y-1.5 border-t border-border-subtle pt-4">
+              <label className={labelClass}>User timezone</label>
               <input
                 type="text"
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}
-                className={`${inputClass} sm:w-1/2`}
+                className={`${inputClass} font-sans sm:w-1/2`}
               />
             </div>
           </div>
 
-          <div className="space-y-5 border border-border bg-background p-6">
-            <h2 className="type-heading border-b border-border pb-2 text-foreground">
+          <div className="space-y-5 rounded-lg border border-border bg-surface p-6 shadow-xs">
+            <h2 className="type-heading border-b border-border pb-3 text-ink-1">
               Rating derivation baselines (minutes)
             </h2>
             <p className="type-caption">
@@ -236,35 +238,35 @@ export function SettingsClient({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
-                <label className="type-label block text-easy">Easy baseline (m)</label>
+                <label className="block text-xs font-medium text-positive">Easy baseline (m)</label>
                 <input
                   type="number"
                   min="1"
                   value={easyBaseline}
                   onChange={(e) => setEasyBaseline(parseInt(e.target.value, 10) || 15)}
-                  className={`${inputClass} border-easy/50 focus:border-easy focus:ring-easy`}
+                  className={`${inputClass} border-positive-border focus-visible:border-positive focus-visible:ring-positive/25`}
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="type-label block text-medium">Medium baseline (m)</label>
+                <label className="block text-xs font-medium text-warn">Medium baseline (m)</label>
                 <input
                   type="number"
                   min="1"
                   value={mediumBaseline}
                   onChange={(e) => setMediumBaseline(parseInt(e.target.value, 10) || 30)}
-                  className={`${inputClass} border-medium/50 focus:border-medium focus:ring-medium`}
+                  className={`${inputClass} border-warn-border focus-visible:border-warn focus-visible:ring-warn/25`}
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="type-label block text-hard">Hard baseline (m)</label>
+                <label className="block text-xs font-medium text-danger">Hard baseline (m)</label>
                 <input
                   type="number"
                   min="1"
                   value={hardBaseline}
                   onChange={(e) => setHardBaseline(parseInt(e.target.value, 10) || 45)}
-                  className={`${inputClass} border-hard/50 focus:border-hard focus:ring-hard`}
+                  className={`${inputClass} border-danger-border focus-visible:border-danger focus-visible:ring-danger/25`}
                 />
               </div>
             </div>
@@ -280,9 +282,9 @@ export function SettingsClient({
       </SheetSection>
 
       <SheetSection innerClassName="space-y-4 py-6">
-        <div id="import" className="scroll-mt-28 space-y-1 border-b border-border pb-2">
-          <h2 className="flex items-center gap-2 type-heading text-foreground">
-            <FileUp className="h-4 w-4" /> Import problems
+        <div id="import" className="scroll-mt-28 space-y-1 border-b border-border pb-3">
+          <h2 className="flex items-center gap-2 type-heading text-ink-1">
+            <FileUp className="h-4 w-4 text-ink-2" /> Import problems
           </h2>
           <p className="type-caption">
             Add problems you&apos;ve already solved, from a LeetCode screenshot or your own spreadsheet.
@@ -291,16 +293,16 @@ export function SettingsClient({
         </div>
         <Link
           href="/import"
-          className="pressable inline-flex h-8 items-center border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
+          className="pressable btn-secondary inline-flex h-[34px] items-center rounded-sm px-3.5 text-[13px] font-medium"
         >
           Start an import
         </Link>
       </SheetSection>
 
       <SheetSection innerClassName="space-y-4 py-6">
-        <div id="custom-fields" className="scroll-mt-28 space-y-1 border-b border-border pb-2">
-          <h2 className="flex items-center gap-2 type-heading text-foreground">
-            <Columns3 className="h-4 w-4" /> Your fields
+        <div id="custom-fields" className="scroll-mt-28 space-y-1 border-b border-border pb-3">
+          <h2 className="flex items-center gap-2 type-heading text-ink-1">
+            <Columns3 className="h-4 w-4 text-ink-2" /> Your fields
           </h2>
           <p className="type-caption">
             Columns you track beyond ours. They show up when you log a problem and on each problem page.
@@ -311,11 +313,11 @@ export function SettingsClient({
       </SheetSection>
 
       <SheetSection innerClassName="space-y-4 py-6" last>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
-          <h2 className="flex items-center gap-2 type-heading text-foreground">
-            <Cpu className="h-4 w-4" /> FSRS parameter optimizer
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+          <h2 className="flex items-center gap-2 type-heading text-ink-1">
+            <Cpu className="h-4 w-4 text-ink-2" /> FSRS parameter optimizer
           </h2>
-          <span className="border border-border bg-muted/20 px-2 py-0.5 type-caption tabular-nums">
+          <span className="rounded-xs border border-border bg-surface-subtle px-2 py-0.5 text-[11px] tabular-nums text-ink-2">
             {attemptCount} / 1000 reviews
           </span>
         </div>
@@ -326,11 +328,11 @@ export function SettingsClient({
         </p>
 
         {fsrsParams.length > 0 ? (
-          <div className="space-y-1 border border-border bg-muted/20 p-3">
-            <span className="type-label text-foreground">
+          <div className="space-y-1 rounded-md border border-border bg-surface-subtle/60 p-3">
+            <span className="type-label text-ink-1">
               Custom FSRS parameters active ({fsrsParams.length} weights)
             </span>
-            <div className="truncate font-mono text-[10px] text-muted-foreground">
+            <div className="truncate font-mono text-[10px] tabular-nums text-ink-2">
               [{fsrsParams.map((n) => n.toFixed(3)).join(", ")}]
             </div>
           </div>
@@ -338,7 +340,7 @@ export function SettingsClient({
           <div className="type-caption">Default FSRS-6 parameters in use.</div>
         )}
 
-        <div className="pt-2">
+        <div className="pt-1">
           <Button
             variant="secondary"
             onClick={handleOptimize}
@@ -348,7 +350,7 @@ export function SettingsClient({
             {optimizing ? "Optimizing…" : "Optimize FSRS parameters"}
           </Button>
           {attemptCount < 1000 && (
-            <p className="mt-1.5 type-caption text-warning">
+            <p className="mt-2 type-caption text-ink-2">
               Requires 1,000+ logged review attempts to unlock optimization.
             </p>
           )}

@@ -69,28 +69,28 @@ export function EntryCustomFields({
       </div>
 
       {draft ? (
-        <div className="idea-preview border border-border p-4">
+        <div className="idea-preview rounded-lg border border-border bg-surface p-4 shadow-xs">
           <CustomFieldInputs fields={fields} values={draft} onChange={setDraft} />
         </div>
       ) : (
-        <dl className="grid grid-cols-1 gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+        <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border bg-border shadow-xs sm:grid-cols-2 lg:grid-cols-3">
           {fields.map((f) => {
             const text = formatCustomValue(f, values[f.id]);
             return (
-              <div key={f.id} className="bg-background p-3">
+              <div key={f.id} className="min-w-0 bg-surface p-3.5">
                 <dt className="type-label">{f.label}</dt>
                 <dd className="mt-1 whitespace-pre-wrap break-words text-sm text-foreground">
-                  {text || <span className="text-muted-foreground">—</span>}
+                  {text || <span className="text-ink-3">—</span>}
                 </dd>
               </div>
             );
           })}
         </dl>
       )}
-      {error && <p className="text-xs text-warning">{error}</p>}
+      {error && <p className="text-xs text-danger">{error}</p>}
       <p className="type-caption">
         Manage fields in{" "}
-        <Link href="/settings#custom-fields" className="text-orange-600 underline underline-offset-2 hover:text-orange-700">
+        <Link href="/settings#custom-fields" className="text-brand-ink underline underline-offset-2 hover:opacity-80">
           Settings
         </Link>
         .

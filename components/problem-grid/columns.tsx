@@ -103,7 +103,7 @@ function InlineMinutesCell({
           }}
           disabled={isSaving}
           autoFocus
-          className="w-full border border-border bg-background px-2 py-0.5 text-xs tabular-nums text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+          className="w-full rounded-xs border border-brand bg-surface px-2 py-0.5 text-xs tabular-nums text-foreground focus:outline-none focus:ring-2 focus:ring-brand/25"
         />
       </div>
     );
@@ -116,7 +116,7 @@ function InlineMinutesCell({
         broadcastEditStart(cellId.current);
         setIsEditing(true);
       }}
-      className="w-full text-left px-1.5 py-0.5 text-xs tabular-nums text-muted-foreground transition-colors hover:bg-muted/50"
+      className="w-full rounded-xs px-1.5 py-0.5 text-left text-xs tabular-nums text-ink-2 transition-colors hover:bg-surface-subtle"
     >
       {formatMinutes(initialValue)}
     </button>
@@ -139,7 +139,7 @@ function GridDeleteButton({ entryId }: { entryId: string }) {
 
   if (confirming) {
     return (
-      <div ref={rootRef} className="flex items-center gap-1">
+      <div ref={rootRef} className="flex items-center gap-1.5 whitespace-nowrap">
         <button
           type="button"
           onClick={() => {
@@ -148,14 +148,14 @@ function GridDeleteButton({ entryId }: { entryId: string }) {
             });
           }}
           disabled={isPending}
-          className="text-[10px] font-medium text-red-600 hover:text-red-700"
+          className="text-[11px] font-medium text-danger hover:underline"
         >
           {isPending ? "..." : "Yes"}
         </button>
         <button
           type="button"
           onClick={() => setConfirming(false)}
-          className="text-[10px] text-muted-foreground hover:text-foreground"
+          className="text-[11px] text-ink-2 hover:text-foreground"
         >
           No
         </button>
@@ -167,7 +167,7 @@ function GridDeleteButton({ entryId }: { entryId: string }) {
     <button
       type="button"
       onClick={() => setConfirming(true)}
-      className="p-0.5 text-muted-foreground transition-opacity hover:text-red-600 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus-visible:opacity-100 [@media(hover:hover)]:group-hover/row:opacity-100"
+      className="rounded-xs p-1 text-ink-3 transition-opacity hover:bg-danger-tint hover:text-danger [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus-visible:opacity-100 [@media(hover:hover)]:group-hover/row:opacity-100"
       title="Delete entry"
       aria-label="Delete entry"
     >
@@ -184,7 +184,7 @@ const baseColumns: ColumnDef<ProblemGridRow>[] = [
     cell: ({ row }) => {
       const num = row.original.number;
       return (
-        <span className="text-xs tabular-numbers text-muted-foreground">
+        <span className="text-xs tabular-nums text-ink-3">
           {num != null ? `#${num}` : "—"}
         </span>
       );
@@ -200,7 +200,7 @@ const baseColumns: ColumnDef<ProblemGridRow>[] = [
         <div className="flex max-w-[280px] items-center gap-2">
           <a
             href={`/problems/${item.id}`}
-            className="truncate font-medium text-foreground hover:underline"
+            className="truncate font-medium text-foreground hover:text-brand-ink hover:underline"
           >
             {item.title}
           </a>
@@ -209,7 +209,7 @@ const baseColumns: ColumnDef<ProblemGridRow>[] = [
               href={safeHref(item.url)}
               target="_blank"
               rel="noopener noreferrer"
-              className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
+              className="shrink-0 text-ink-3 transition-colors hover:text-foreground"
               title="Open on LeetCode"
             >
               <ExternalLink className="h-3 w-3" />
@@ -217,7 +217,7 @@ const baseColumns: ColumnDef<ProblemGridRow>[] = [
           )}
           {item.revisit && (
             <span
-              className="border border-hard/40 bg-hard/15 px-1 text-[10px] text-hard"
+              className="shrink-0 whitespace-nowrap rounded-xs border border-warn-border bg-warn-tint px-1.5 py-0.5 text-[10px] font-medium text-warn"
               title="Flagged for revisit"
             >
               rev
@@ -225,7 +225,7 @@ const baseColumns: ColumnDef<ProblemGridRow>[] = [
           )}
           {item.lapses >= 3 && (
             <span
-              className="border border-hard/40 bg-hard/15 px-1 text-[10px] text-hard"
+              className="shrink-0 whitespace-nowrap rounded-xs border border-danger-border bg-danger-tint px-1.5 py-0.5 text-[10px] font-medium text-danger"
               title="Leech problem (≥3 lapses)"
             >
               leech
@@ -242,7 +242,7 @@ const baseColumns: ColumnDef<ProblemGridRow>[] = [
     cell: ({ row }) => {
       const diff = formatDifficulty(row.original.difficulty);
       return (
-        <span className={cn("inline-block px-1.5 py-0.5 text-[10px] font-medium", diff.className)}>
+        <span className={cn("inline-block whitespace-nowrap px-1.5 py-0.5 text-[10.5px]", diff.className)}>
           {diff.label}
         </span>
       );
@@ -263,7 +263,7 @@ const baseColumns: ColumnDef<ProblemGridRow>[] = [
       return (
         <span
           className={cn(
-            "inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-medium",
+            "inline-flex items-center gap-1 whitespace-nowrap px-1.5 py-0.5 text-[11px] font-medium",
             status.className
           )}
         >
@@ -312,7 +312,7 @@ const baseColumns: ColumnDef<ProblemGridRow>[] = [
     cell: ({ row }) => {
       const d = new Date(row.original.firstSolvedAt);
       return (
-        <span className="text-[11px] tabular-numbers text-muted-foreground">
+        <span className="text-[11px] tabular-nums text-ink-2">
           {d.toLocaleDateString(undefined, { month: "short", day: "numeric" })}
         </span>
       );
@@ -324,14 +324,14 @@ const baseColumns: ColumnDef<ProblemGridRow>[] = [
     size: 96,
     cell: ({ row }) => {
       const dueStr = row.original.due;
-      if (!dueStr) return <span className="text-xs text-muted-foreground">—</span>;
+      if (!dueStr) return <span className="text-xs text-ink-3">—</span>;
       const due = new Date(dueStr);
       const isOverdue = due.getTime() <= Date.now();
       return (
         <span
           className={cn(
-            "text-[11px] tabular-numbers",
-            isOverdue ? "font-semibold text-hard" : "text-muted-foreground"
+            "text-[11px] tabular-nums",
+            isOverdue ? "font-semibold text-danger" : "text-ink-2"
           )}
         >
           {due.toLocaleDateString(undefined, { month: "short", day: "numeric" })}
@@ -399,7 +399,7 @@ function HeaderPopover({
           setAnchor({ top: r.bottom + 4, left });
         }}
         className={cn(
-          "pressable flex h-5 w-5 shrink-0 items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground",
+          "pressable flex h-5 w-5 shrink-0 items-center justify-center rounded-xs text-ink-3 hover:bg-surface-subtle hover:text-foreground",
           className,
         )}
         aria-label={label}

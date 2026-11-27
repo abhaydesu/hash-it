@@ -40,12 +40,12 @@ type Difficulty = "EASY" | "MEDIUM" | "HARD";
 
 /** One shape for every text control in the form, so sizes and focus never drift apart. */
 const controlClass =
-  "h-9 w-full border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary";
+  "h-[34px] w-full rounded-sm border border-border-strong bg-surface px-3 text-sm text-foreground shadow-xs placeholder:text-ink-3 transition-[border-color,box-shadow] focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25";
 const textareaClass =
-  "w-full resize-none overflow-hidden border border-border bg-background px-3 py-2 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary";
-const labelClass = "block text-xs font-medium text-foreground";
+  "w-full resize-none overflow-hidden rounded-sm border border-border-strong bg-surface px-3 py-2 text-sm leading-relaxed text-foreground shadow-xs placeholder:text-ink-3 transition-[border-color,box-shadow] focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25";
+const labelClass = "block text-xs font-medium text-ink-2";
 const ghostButtonClass =
-  "pressable h-9 border border-border bg-background px-3 text-sm text-muted-foreground hover:bg-muted/50 hover:text-foreground";
+  "pressable btn-secondary h-[34px] rounded-sm px-3 text-sm font-medium";
 
 const OUTCOMES: Array<{
   value: LoggedStatus;
@@ -140,6 +140,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
   const mistakeRef = useRef<HTMLTextAreaElement>(null);
   const manualModeRef = useRef(false);
   manualModeRef.current = manualMode;
+  const searchSeqRef = useRef(0);
 
   // The user's own columns, sources and review waits, refreshed each time the bar opens (they change in Settings/Import).
   useEffect(() => {
@@ -258,11 +259,13 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
   useEffect(() => {
     const trimmed = debouncedQuery.trim();
     if (!trimmed) {
+      searchSeqRef.current += 1;
       setResults([]);
       setIsSearching(false);
       return;
     }
 
+    const seq = ++searchSeqRef.current;
     const abortController = new AbortController();
     setIsSearching(true);
 
@@ -277,6 +280,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
         return res.json();
       })
       .then((data) => {
+        if (seq !== searchSeqRef.current) return;
         setResults(data.results || []);
         setActiveIndex(0);
         const enrichment = data.enrichment as
@@ -305,7 +309,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
         }
       })
       .finally(() => {
-        if (!abortController.signal.aborted) {
+        if (!abortController.signal.aborted && seq === searchSeqRef.current) {
           setIsSearching(false);
         }
       });
@@ -503,15 +507,15 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
   return (
     <>
       {toast && (
-        <div className="ui-toast fixed bottom-5 right-5 z-[60] flex items-center gap-3 border border-border bg-background px-4 py-2.5 shadow-2xl">
-          <div className="flex h-2 w-2 bg-easy" />
+        <div className="ui-toast fixed bottom-5 right-5 z-[60] flex items-center gap-3 rounded-md border border-border-strong bg-surface px-4 py-2.5 shadow-sheet">
+          <div className="h-2 w-2 rounded-full bg-positive" />
           <div className="text-sm text-foreground">
             Logged <span className="font-semibold">{toast.title}</span>
           </div>
           <button
             type="button"
             onClick={() => handleUndo(toast.id)}
-            className="pressable ml-2 border border-border bg-muted px-2 py-0.5 text-xs text-foreground hover:bg-muted/80"
+            className="pressable btn-secondary ml-2 rounded-xs px-2.5 py-0.5 text-xs font-medium"
           >
             Undo
           </button>
@@ -521,7 +525,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
       {isOpen && !inline && (
         <button
           type="button"
-          className="fixed inset-0 z-40 cursor-default bg-background/40"
+          className="ui-overlay fixed inset-0 z-40 cursor-default bg-black/35 backdrop-blur-[2px] dark:bg-black/60"
           aria-label="Dismiss command bar"
           onClick={() => setIsOpen(false)}
         />
@@ -533,7 +537,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
           aria-modal={inline ? undefined : true}
           aria-label="Log a problem"
           className={cn(
-            "w-full overscroll-contain border border-border bg-background shadow-2xl",
+            "w-full overscroll-contain overflow-hidden rounded-lg border border-border-strong bg-surface shadow-sheet",
             !inline && "max-h-[calc(100dvh-5rem)] overflow-y-auto",
             !inline && "fixed top-16 left-1/2 z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2",
             inline && "relative"
@@ -544,7 +548,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
             /* Step 1: find the problem */
             <div className="p-4">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -562,10 +566,10 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                   aria-label="Search problems"
                   className={cn(controlClass, "h-10 pl-9 pr-24")}
                 />
-                <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-ink-3">
                   {isLoading ? (
                     <span className="flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 animate-ping rounded-full bg-primary" />
+                      <span className="h-1.5 w-1.5 animate-ping rounded-full bg-brand" />
                       Searching
                     </span>
                   ) : (
@@ -581,7 +585,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                   id="problem-listbox"
                   role="listbox"
                   aria-label="Problems"
-                  className="mt-2 max-h-72 overflow-y-auto border border-border bg-background"
+                  className="mt-2.5 max-h-72 divide-y divide-border-subtle overflow-y-auto rounded-md border border-border bg-surface"
                 >
                   {results.map((prob, i) => {
                     const diff = formatDifficulty(prob.difficulty);
@@ -595,25 +599,25 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                         onClick={() => selectProblem(prob)}
                         onMouseEnter={() => setActiveIndex(i)}
                         className={cn(
-                          "flex cursor-pointer items-center gap-3 border-l-2 px-3 py-2.5 text-sm",
-                          i === activeIndex ? "border-l-primary bg-primary/10" : "border-l-transparent"
+                          "flex cursor-pointer items-center gap-3 border-l-2 px-3 py-2.5 text-sm transition-colors",
+                          i === activeIndex ? "border-l-brand bg-brand-tint" : "border-l-transparent"
                         )}
                       >
-                        <span className="w-10 shrink-0 text-right text-xs tabular-numbers text-muted-foreground">
+                        <span className="w-10 shrink-0 text-right text-xs tabular-nums text-ink-3">
                           {prob.number != null ? `#${prob.number}` : ""}
                         </span>
                         <span className="min-w-0 flex-1 truncate font-medium text-foreground">{prob.title}</span>
                         {prob.patterns.length > 0 && (
-                          <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">
+                          <span className="hidden shrink-0 text-xs text-ink-2 sm:inline">
                             {prob.patterns[0].name}
                           </span>
                         )}
                         {prob.logged && (
-                          <span className="shrink-0 border border-hint/40 bg-hint/10 px-1.5 py-0.5 text-[11px] text-hint">
+                          <span className="shrink-0 rounded-xs border border-brand-border bg-brand-tint px-1.5 py-0.5 text-[11px] font-medium text-brand-ink">
                             Logged
                           </span>
                         )}
-                        <span className={cn("shrink-0 border px-1.5 py-0.5 text-[11px]", diff.className)}>
+                        <span className={cn("shrink-0 px-1.5 py-0.5 text-[11px]", diff.className)}>
                           {diff.label}
                         </span>
                       </li>
@@ -627,27 +631,27 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                     onClick={startCustomProblem}
                     onMouseEnter={() => setActiveIndex(customRowIndex)}
                     className={cn(
-                      "flex cursor-pointer items-center gap-3 border-l-2 px-3 py-2.5 text-sm",
+                      "flex cursor-pointer items-center gap-3 border-l-2 px-3 py-2.5 text-sm transition-colors",
                       results.length > 0 && "border-t border-t-border",
-                      activeIndex === customRowIndex ? "border-l-primary bg-primary/10" : "border-l-transparent"
+                      activeIndex === customRowIndex ? "border-l-brand bg-brand-tint" : "border-l-transparent"
                     )}
                   >
                     {recognisedLink ? (
                       <>
-                        <span className="w-10 shrink-0 text-right text-xs font-semibold text-primary">GfG</span>
+                        <span className="w-10 shrink-0 text-right text-xs font-semibold text-brand-ink">GfG</span>
                         <span className="min-w-0 flex-1 truncate font-medium text-foreground">{manualTitle}</span>
-                        <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">{fetchedFrom}</span>
-                        <span className={cn("shrink-0 border px-1.5 py-0.5 text-[11px]", formatDifficulty(manualDifficulty).className)}>
+                        <span className="hidden shrink-0 text-xs text-ink-2 sm:inline">{fetchedFrom}</span>
+                        <span className={cn("shrink-0 px-1.5 py-0.5 text-[11px]", formatDifficulty(manualDifficulty).className)}>
                           {formatDifficulty(manualDifficulty).label}
                         </span>
                       </>
                     ) : (
                       <>
-                        <Plus className="h-4 w-4 shrink-0 text-primary" />
+                        <Plus className="h-4 w-4 shrink-0 text-brand-ink" />
                         <span className="min-w-0 flex-1 truncate text-foreground">
                           {isUrlQuery ? "Add this link as a custom problem" : <>Log &ldquo;{trimmedQuery}&rdquo; as a custom problem</>}
                         </span>
-                        {results.length === 0 && <span className="shrink-0 text-xs text-muted-foreground">Not in catalog</span>}
+                        {results.length === 0 && <span className="shrink-0 text-xs text-ink-3">Not in catalog</span>}
                       </>
                     )}
                   </li>
@@ -655,7 +659,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
               )}
 
               {showList && (
-                <p className="mt-2 hidden items-center gap-3 text-xs text-muted-foreground sm:flex">
+                <p className="mt-2.5 hidden items-center gap-3 text-xs text-ink-3 sm:flex">
                   <span className="inline-flex items-center gap-1"><span className="keycap">↑</span><span className="keycap">↓</span> move</span>
                   <span className="inline-flex items-center gap-1"><span className="keycap"><CornerDownLeft className="h-3 w-3" /></span> select</span>
                 </p>
@@ -668,27 +672,27 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                 {/* Problem */}
                 {display ? (
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 space-y-1">
+                    <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex min-w-0 items-center gap-2">
                         {display.number != null && (
-                          <span className="shrink-0 text-sm tabular-numbers text-muted-foreground">#{display.number}</span>
+                          <span className="shrink-0 text-sm tabular-nums text-ink-3">#{display.number}</span>
                         )}
-                        <h2 className="min-w-0 truncate text-base font-semibold text-foreground">{display.title}</h2>
+                        <h2 className="min-w-0 truncate text-base font-semibold tracking-tight text-foreground">{display.title}</h2>
                         {safeHref(display.url) && (
                           <a
                             href={safeHref(display.url)}
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label="Open problem"
-                            className="shrink-0 text-muted-foreground transition-colors hover:text-primary"
+                            className="shrink-0 text-ink-3 transition-colors hover:text-brand-ink"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
                           </a>
                         )}
                       </div>
-                      <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-2">
                         {displayDifficulty && display.difficulty && (
-                          <span className={cn("border px-1.5 py-0.5 text-[11px]", displayDifficulty.className)}>
+                          <span className={cn("px-1.5 py-0.5 text-[11px]", displayDifficulty.className)}>
                             {displayDifficulty.label}
                           </span>
                         )}
@@ -700,7 +704,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                       type="button"
                       onClick={resetForm}
                       aria-label="Choose a different problem"
-                      className="shrink-0 p-1 text-muted-foreground transition-colors hover:text-foreground"
+                      className="shrink-0 rounded-xs p-1 text-ink-3 transition-colors hover:bg-surface-subtle hover:text-foreground"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -708,17 +712,17 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                 ) : (
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-xs font-semibold uppercase tracking-wide text-primary">Custom problem</span>
+                      <span className="type-label text-brand-ink">Custom problem</span>
                       <button
                         type="button"
                         onClick={resetForm}
                         aria-label="Choose a different problem"
-                        className="p-1 text-muted-foreground transition-colors hover:text-foreground"
+                        className="rounded-xs p-1 text-ink-3 transition-colors hover:bg-surface-subtle hover:text-foreground"
                       >
                         <X className="h-4 w-4" />
                       </button>
                     </div>
-                    <div className="grid grid-cols-[1fr_8rem] gap-3">
+                    <div className="grid grid-cols-[minmax(0,1fr)_8.5rem] gap-3">
                       <div className="space-y-1.5">
                         <label htmlFor="manual-title" className={labelClass}>Title</label>
                         <input
@@ -735,7 +739,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                           id="manual-difficulty"
                           value={manualDifficulty}
                           onChange={(e) => setManualDifficulty(e.target.value as Difficulty)}
-                          className={controlClass}
+                          className={cn(controlClass, "py-1.5 leading-5 pr-8")}
                         >
                           <option value="EASY">Easy</option>
                           <option value="MEDIUM">Medium</option>
@@ -745,7 +749,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                     </div>
                     <div className="space-y-1.5">
                       <label htmlFor="manual-url" className={labelClass}>
-                        Link <span className="font-normal text-muted-foreground">optional</span>
+                        Link <span className="font-normal text-ink-3">optional</span>
                       </label>
                       <input
                         id="manual-url"
@@ -760,11 +764,11 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                 )}
 
                 {logged && (
-                  <div role="status" className="flex items-start gap-2.5 border border-hint/40 bg-hint/10 px-3 py-2.5">
-                    <History className="mt-0.5 h-4 w-4 shrink-0 text-hint" />
+                  <div role="status" className="flex items-start gap-2.5 rounded-md border border-brand-border bg-brand-tint px-3.5 py-2.5">
+                    <History className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" />
                     <div className="space-y-0.5 text-xs">
                       <p className="text-sm font-medium text-foreground">Already logged</p>
-                      <p className="text-muted-foreground">
+                      <p className="text-ink-2">
                         {OUTCOMES.find((o) => o.value === logged.status)?.label ?? "Logged"} {formatAgo(logged.lastAt)}
                         {logged.nextDue && <> · next review {formatDue(logged.nextDue)}</>}
                       </p>
@@ -773,7 +777,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                         <Link
                           href={`/problems/${logged.entryId}`}
                           onClick={resetForm}
-                          className="text-primary hover:underline"
+                          className="text-brand-ink hover:underline"
                         >
                           view / edit the existing log here
                         </Link>
@@ -798,33 +802,33 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                           aria-checked={selected}
                           onClick={() => setStatus(o.value)}
                           className={cn(
-                            "pressable flex h-10 items-center justify-center gap-1.5 whitespace-nowrap border px-2 text-sm",
+                            "pressable flex h-[38px] items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border px-2 text-xs font-medium",
                             selected
                               ? o.fill
-                              : "border-border bg-background text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                              : "border-border-strong bg-surface text-ink-2 shadow-xs hover:bg-surface-hover hover:text-foreground"
                           )}
                         >
                           <Icon className="h-3.5 w-3.5" />
                           <span>{o.label}</span>
-                          <kbd className="hidden text-[10px] opacity-70 sm:inline">{o.key}</kbd>
+                          <kbd className="hidden font-mono text-[10px] opacity-70 sm:inline">{o.key}</kbd>
                         </button>
                       );
                     })}
                   </div>
                   {reviewDays != null && (
-                    <p className="text-xs text-muted-foreground">
-                      First review in <span className="font-medium text-foreground">{reviewDays} days</span>
+                    <p className="text-xs text-ink-2">
+                      First review in <span className="font-medium tabular-nums text-foreground">{reviewDays} days</span>
                       {revisit ? " · full re-solve" : " · quick recall check"}
                     </p>
                   )}
                 </div>
 
                 {/* Time + flag */}
-                <div className="grid grid-cols-[8rem_1fr] items-end gap-3">
+                <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-end gap-3">
                   <div className="space-y-1.5">
                     <label htmlFor="log-minutes" className={labelClass}>
                       Time spent
-                      {status === "ATTEMPTED_FAILED" && <span className="ml-1.5 font-normal text-muted-foreground">optional</span>}
+                      {status === "ATTEMPTED_FAILED" && <span className="ml-1.5 font-normal text-ink-3">optional</span>}
                     </label>
                     <div className="relative">
                       <input
@@ -840,9 +844,13 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                         }}
                         placeholder="25"
                         aria-invalid={minutesError}
-                        className={cn(controlClass, "pr-10 tabular-numbers [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none", minutesError && "border-destructive focus:border-destructive focus:ring-destructive")}
+                        className={cn(
+                          controlClass,
+                          "pr-10 tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+                          minutesError && "border-danger focus-visible:border-danger focus-visible:ring-danger/25"
+                        )}
                       />
-                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">min</span>
+                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-ink-3">min</span>
                     </div>
                   </div>
                   <button
@@ -851,16 +859,16 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                     aria-checked={revisit}
                     onClick={() => setRevisit((v) => !v)}
                     className={cn(
-                      "pressable flex h-9 items-center gap-2 border px-3 text-sm",
+                      "pressable flex h-[34px] items-center gap-2 rounded-sm border px-3 text-sm transition-colors",
                       revisit
-                        ? "border-primary bg-primary/10 text-foreground"
-                        : "border-border bg-background text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                        ? "border-brand-border bg-brand-tint text-foreground"
+                        : "border-border-strong bg-surface text-ink-2 shadow-xs hover:bg-surface-hover hover:text-foreground"
                     )}
                   >
                     <span
                       className={cn(
-                        "flex h-4 w-4 items-center justify-center border",
-                        revisit ? "border-primary bg-primary text-primary-foreground" : "border-border"
+                        "flex h-4 w-4 items-center justify-center rounded-[4px] border",
+                        revisit ? "border-brand bg-brand text-white" : "border-border-strong bg-surface"
                       )}
                     >
                       {revisit && <Check className="h-3 w-3" />}
@@ -868,7 +876,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                     Revisit early
                   </button>
                   {minutesError && (
-                    <p role="alert" className="col-span-2 -mt-1 text-xs text-destructive">
+                    <p role="alert" className="col-span-2 -mt-1 text-xs text-danger">
                       Enter the minutes you spent, or pick &ldquo;Saw solution&rdquo;.
                     </p>
                   )}
@@ -916,8 +924,8 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
               </div>
 
               {/* Actions */}
-              <div className="sticky bottom-0 flex items-center justify-between gap-3 border-t border-border bg-muted/40 px-5 py-3">
-                <p className="hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
+              <div className="sticky bottom-0 flex items-center justify-between gap-3 border-t border-border bg-surface-subtle/90 px-5 py-3 backdrop-blur-sm">
+                <p className="hidden items-center gap-1 text-xs text-ink-3 sm:flex">
                   <span className="keycap">{modKey}</span>
                   <span className="keycap"><CornerDownLeft className="h-3 w-3" /></span>
                   <span className="ml-1">to save</span>
@@ -930,7 +938,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                     type="button"
                     disabled={isPending || !canSubmit}
                     onClick={handleSubmit}
-                    className="pressable h-9 border border-primary bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                    className="pressable btn-primary h-[34px] rounded-sm px-4 text-sm font-medium disabled:opacity-50"
                   >
                     {isPending ? "Saving…" : logged ? "Log new attempt" : "Log problem"}
                   </button>

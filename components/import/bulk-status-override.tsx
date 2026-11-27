@@ -72,43 +72,43 @@ export function BulkStatusOverride({
   return (
     <div className="space-y-4">
       <div>
-        <span className="block font-semibold text-foreground">Status assignment</span>
+        <span className="block font-semibold text-ink-1">Status assignment</span>
         <span className="type-caption">
           Decide how each imported row is marked before it enters the review schedule.
         </span>
       </div>
 
-      <div className="border border-border bg-muted/20 p-3 text-[11px] leading-relaxed text-muted-foreground">
-        <span className="block font-medium text-foreground">
+      <div className="rounded-md border border-border bg-surface-subtle/60 p-3.5 text-[11px] leading-relaxed text-ink-2">
+        <span className="mb-0.5 block font-medium text-ink-1">
           How this shapes your queue
         </span>
         Every import is spread over the next ~60 days so the queue doesn&apos;t flood. Within that
-        spread, <span className="font-mono">saw-solution</span> rows come up first,{" "}
-        <span className="font-mono">used-hint</span> next, and <span className="font-mono">cold</span>{" "}
+        spread, <span className="font-mono text-ink-1">saw-solution</span> rows come up first,{" "}
+        <span className="font-mono text-ink-1">used-hint</span> next, and <span className="font-mono text-ink-1">cold</span>{" "}
         rows sit at the back with the longest starting interval. Your choice below is the seed rating
         the scheduler uses for the first review.
       </div>
 
-      <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-4">
         {MODES.map((m) => (
           <button
             key={m.id}
             type="button"
             onClick={() => onModeChange(m.id)}
             className={cn(
-              "flex flex-col items-start gap-1.5 border p-3 text-left text-xs transition-colors",
+              "flex flex-col items-start gap-1.5 rounded-lg border p-3.5 text-left text-xs shadow-xs transition-[border-color,background-color]",
               mode === m.id
-                ? "border-orange-500 bg-orange-500/5 text-foreground"
-                : "border-border bg-background text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                ? "border-brand-border bg-brand-tint/60 text-ink-1"
+                : "border-border bg-surface text-ink-2 hover:bg-surface-hover hover:text-ink-1"
             )}
             aria-pressed={mode === m.id}
           >
-            <span className="font-medium text-foreground">{m.label}</span>
+            <span className="font-semibold text-ink-1">{m.label}</span>
             <span className="type-caption">{m.hint}</span>
             <span
               className={cn(
-                "mt-1 border-t border-border/70 pt-1.5 text-[10.5px] leading-snug",
-                mode === m.id ? "text-foreground/80" : "text-muted-foreground/80"
+                "mt-1 border-t border-border pt-1.5 text-[11px] leading-snug",
+                mode === m.id ? "text-ink-1/90" : "text-ink-2"
               )}
             >
               {m.effect}
@@ -120,42 +120,42 @@ export function BulkStatusOverride({
       {mode === "PER_ROW" && (
         <div className="space-y-3">
           {perRowSummary && (
-            <div className="flex flex-wrap items-center gap-3 border border-border bg-muted/20 px-3 py-2 text-[11px] text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-surface-subtle/60 px-3.5 py-2 text-[11px] tabular-nums text-ink-2">
               <span>
-                Classified: <span className="font-semibold text-foreground">{perRowSummary.total}</span>
+                Classified: <span className="font-semibold text-ink-1">{perRowSummary.total}</span>
               </span>
-              <span className="text-easy">Solved cold {perRowSummary.cold}</span>
-              <span className="text-warning">Used hint {perRowSummary.help}</span>
-              <span className="text-destructive">Saw solution {perRowSummary.failed}</span>
+              <span className="text-positive">Solved cold {perRowSummary.cold}</span>
+              <span className="text-warn">Used hint {perRowSummary.help}</span>
+              <span className="text-danger">Saw solution {perRowSummary.failed}</span>
             </div>
           )}
 
-          <div className="max-h-[420px] overflow-y-auto border border-border bg-background">
+          <div className="max-h-[420px] overflow-y-auto rounded-lg border border-border bg-surface shadow-xs">
             <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 z-10 border-b border-border bg-muted/40 type-label text-muted-foreground">
+              <thead className="sticky top-0 z-10 border-b border-border bg-surface-subtle/80 backdrop-blur-sm type-label text-ink-2">
                 <tr>
-                  <th className="px-3 py-2">#</th>
-                  <th className="px-3 py-2">Problem</th>
-                  <th className="px-3 py-2 text-right">Mark as</th>
+                  <th className="whitespace-nowrap px-3.5 py-2.5">#</th>
+                  <th className="whitespace-nowrap px-3.5 py-2.5">Problem</th>
+                  <th className="whitespace-nowrap px-3.5 py-2.5 text-right">Mark as</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {rows.map((row) => {
                   const current = perRow[row.rowIndex] ?? row.parsedStatus;
                   return (
-                    <tr key={row.rowIndex} className="hover:bg-muted/30">
-                      <td className="px-3 py-2 tabular-nums text-muted-foreground">{row.rowIndex}</td>
+                    <tr key={row.rowIndex} className="transition-colors hover:bg-surface-hover/50">
+                      <td className="px-3.5 py-2 tabular-nums text-ink-3">{row.rowIndex}</td>
                       <td
-                        className="max-w-[320px] truncate px-3 py-2 font-medium text-foreground"
+                        className="max-w-[320px] truncate px-3.5 py-2 font-medium text-ink-1"
                         title={row.matchedTitle || row.rawName}
                       >
                         {row.matchedNumber != null && (
-                          <span className="mr-1 text-muted-foreground">#{row.matchedNumber}</span>
+                          <span className="mr-1 tabular-nums text-ink-3">#{row.matchedNumber}</span>
                         )}
                         {row.matchedTitle || row.rawName}
                       </td>
-                      <td className="px-3 py-2">
-                        <div className="flex items-center justify-end gap-1">
+                      <td className="px-3.5 py-2">
+                        <div className="flex items-center justify-end gap-1 whitespace-nowrap">
                           <StatusButton
                             active={current === SolveStatus.SOLVED_UNAIDED}
                             onClick={() => onPerRowChange(row.rowIndex, SolveStatus.SOLVED_UNAIDED)}
@@ -184,7 +184,7 @@ export function BulkStatusOverride({
                 })}
                 {rows.length === 0 && (
                   <tr>
-                    <td colSpan={3} className="px-3 py-6 text-center text-muted-foreground">
+                    <td colSpan={3} className="px-3.5 py-6 text-center text-ink-3">
                       <Minus className="mx-auto mb-1 h-4 w-4" />
                       No rows to classify.
                     </td>
@@ -214,10 +214,10 @@ function StatusButton({
 }) {
   const toneClass =
     tone === "good"
-      ? "border-easy/60 bg-easy/10 text-easy"
+      ? "border-positive-border bg-positive-tint text-positive"
       : tone === "warn"
-        ? "border-warning/60 bg-warning/10 text-warning"
-        : "border-destructive/60 bg-destructive/10 text-destructive";
+        ? "border-warn-border bg-warn-tint text-warn"
+        : "border-danger-border bg-danger-tint text-danger";
 
   return (
     <button
@@ -225,10 +225,10 @@ function StatusButton({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "inline-flex items-center gap-1 border px-2 py-1 text-[11px] font-medium transition-colors",
+        "pressable inline-flex items-center gap-1 whitespace-nowrap rounded-xs border px-2 py-1 text-[11px] font-medium transition-colors",
         active
           ? toneClass
-          : "border-border bg-background text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+          : "border-border bg-surface text-ink-2 hover:bg-surface-hover hover:text-ink-1"
       )}
     >
       {icon}

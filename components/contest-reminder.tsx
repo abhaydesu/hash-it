@@ -39,17 +39,17 @@ export function ContestReminder({ contests, className }: { contests: Contest[]; 
       title={label}
       aria-label={label}
       className={cn(
-        "pressable flex h-8 items-center gap-1.5 border px-2 text-xs transition-colors",
+        "pressable flex h-8 items-center gap-1.5 rounded-sm border px-2.5 text-xs transition-colors shadow-xs",
         live
-          ? "border-orange-500 bg-orange-50 text-orange-700 dark:bg-orange-500/10 dark:text-orange-400"
-          : "border-border bg-background text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+          ? "border-brand-border bg-brand-tint text-brand-ink"
+          : "border-border-strong bg-surface text-ink-2 hover:bg-surface-hover hover:text-foreground",
         className,
       )}
     >
       {live ? (
         <span className="relative flex h-2 w-2" aria-hidden>
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-500 opacity-60 motion-reduce:animate-none" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-orange-500" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-60 motion-reduce:animate-none" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-brand" />
         </span>
       ) : (
         <Trophy className="h-3.5 w-3.5 shrink-0" aria-hidden />

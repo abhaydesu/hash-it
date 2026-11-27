@@ -2,7 +2,15 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "ghost" | "outcome-good" | "outcome-hard" | "outcome-again" | "outcome-failed";
+  variant?:
+    | "primary"
+    | "ink"
+    | "secondary"
+    | "ghost"
+    | "outcome-good"
+    | "outcome-hard"
+    | "outcome-again"
+    | "outcome-failed";
   size?: "sm" | "md" | "lg";
 }
 
@@ -12,20 +20,20 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          "pressable inline-flex items-center justify-center gap-1.5 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40",
+          "pressable inline-flex items-center justify-center gap-1.5 whitespace-nowrap font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-40",
           {
-            "h-8 px-3 text-xs": size === "sm",
-            "h-9 px-4 text-sm": size === "md",
-            "h-10 px-5 text-sm": size === "lg",
+            "h-[30px] rounded-sm px-3 text-xs": size === "sm",
+            "h-[34px] rounded-sm px-3.5 text-[13px]": size === "md",
+            "h-10 rounded-sm px-5 text-sm": size === "lg",
           },
           {
-            "bg-orange-500 text-white hover:bg-orange-600 dark:bg-orange-500 dark:text-background dark:hover:bg-orange-400":
-              variant === "primary",
-            "border border-border bg-background text-foreground hover:bg-muted": variant === "secondary",
-            "text-foreground hover:bg-muted": variant === "ghost",
+            "btn-primary": variant === "primary",
+            "btn-ink": variant === "ink",
+            "btn-secondary": variant === "secondary",
+            "btn-ghost": variant === "ghost",
             "outcome-fill-good": variant === "outcome-good",
             "outcome-fill-hint": variant === "outcome-hard",
-            "border border-hard/50 bg-background text-hard hover:bg-hard/10": variant === "outcome-again",
+            "border border-danger-border bg-surface text-danger hover:bg-danger-tint": variant === "outcome-again",
             "outcome-fill-failed": variant === "outcome-failed",
           },
           className

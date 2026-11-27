@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-/** One fact: label above, value below. No rounded corners. */
+/** One fact: label above, value below. Uses tabular numerals. */
 export function SpecCell({
   label,
   value,
@@ -16,19 +16,19 @@ export function SpecCell({
   children?: React.ReactNode;
 }) {
   return (
-    <div className={cn("flex flex-col justify-between bg-background p-3 sm:p-4", className)}>
+    <div className={cn("flex min-w-0 flex-col justify-between bg-surface px-4 py-3.5 sm:px-5 sm:py-4", className)}>
       <div className="type-label">{label}</div>
-      <div className="mt-1.5 text-xl sm:text-2xl font-semibold tracking-tight text-foreground tabular-numbers">
+      <div className="mt-1.5 text-xl sm:text-[22px] font-semibold tracking-[-0.02em] text-foreground tabular-nums">
         {value ?? children}
       </div>
       {subvalue != null && subvalue !== false && (
-        <div className="mt-1 text-xs text-muted-foreground">{subvalue}</div>
+        <div className="mt-1 text-xs text-ink-2">{subvalue}</div>
       )}
     </div>
   );
 }
 
-/** Grid of SpecCells — outer border owns the edge; gap-px draws hairlines between cells. */
+/** Continuous bordered grid of SpecCells — gap-px draws crisp 1px hairline dividers between cells. */
 export function SpecGrid({
   children,
   columns = 4,
@@ -46,13 +46,19 @@ export function SpecGrid({
   }[columns];
 
   return (
-    <div className={cn("grid gap-px border border-border bg-border", colClass, className)}>
+    <div
+      className={cn(
+        "grid gap-px overflow-hidden rounded-lg border border-border bg-border shadow-xs",
+        colClass,
+        className
+      )}
+    >
       {children}
     </div>
   );
 }
 
-/** Technical-drawing caption. Accent on the fig mark. */
+/** Technical-drawing caption. */
 export function FigureCaption({
   fig,
   title,
@@ -64,7 +70,7 @@ export function FigureCaption({
 }) {
   return (
     <p className={cn("mt-2.5 text-center type-caption", className)}>
-      <span className="font-semibold text-orange-600 dark:text-orange-400">Fig. {fig}.</span>{" "}
+      <span className="font-semibold text-brand-ink">Fig. {fig}.</span>{" "}
       <span>{title}</span>
     </p>
   );

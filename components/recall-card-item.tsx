@@ -1,10 +1,10 @@
 "use client";
-import React from 'react';
+import React from "react";
 
 import { useState } from "react";
 import { Brain } from "lucide-react";
 import { recordRecallAttempt } from "@/app/actions/entry-actions";
-import { safeHref } from "@/lib/utils";
+import { cn, safeHref } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 interface RecallCardItemProps {
@@ -16,10 +16,11 @@ interface RecallCardItemProps {
     idea?: string | null;
     retryTomorrow?: boolean;
   };
+  grouped?: boolean;
   onComplete: () => void;
 }
 
-export function RecallCardItem({ item, onComplete }: RecallCardItemProps) {
+export function RecallCardItem({ item, grouped = false, onComplete }: RecallCardItemProps) {
   const [approach, setApproach] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -52,12 +53,12 @@ export function RecallCardItem({ item, onComplete }: RecallCardItemProps) {
   const href = safeHref(item.url) || `/problems/${item.entryId}`;
 
   return (
-    <article className="border border-border bg-background">
-      <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3">
+    <article className={cn("bg-surface", !grouped && "overflow-hidden rounded-lg border border-border shadow-xs")}>
+      <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-5 py-3.5">
         <div className="min-w-0">
-          <div className="type-label mb-1 flex items-center gap-2 tabular-numbers">
+          <div className="type-label mb-1 flex items-center gap-2 tabular-nums">
             {item.number != null && <span>#{item.number}</span>}
-            <span className="inline-flex items-center gap-1 text-foreground">
+            <span className="inline-flex items-center gap-1 text-brand-ink">
               <Brain className="h-3 w-3" /> Quick recall
             </span>
           </div>
@@ -65,14 +66,14 @@ export function RecallCardItem({ item, onComplete }: RecallCardItemProps) {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="type-heading text-foreground hover:text-orange-600 transition-colors"
+            className="type-heading text-foreground transition-colors hover:text-brand-ink"
           >
             {item.title}
           </a>
         </div>
       </div>
 
-      <div className="space-y-4 p-4 sm:p-5">
+      <div className="space-y-4 p-5">
         {!submitted ? (
           <form onSubmit={handleSubmitApproach} className="space-y-3">
             <label className="type-label block">Write the approach from memory</label>
@@ -81,22 +82,22 @@ export function RecallCardItem({ item, onComplete }: RecallCardItemProps) {
               onChange={(e) => setApproach(e.target.value)}
               rows={4}
               placeholder="Key idea, structure, edge cases…"
-              className="w-full border border-border bg-background p-3 text-sm font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-orange-500 resize-y"
+              className="w-full resize-y rounded-sm border border-border-strong bg-surface p-3 text-sm font-mono text-foreground shadow-xs placeholder:font-sans placeholder:text-ink-3 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25"
             />
-            <Button type="submit" variant="primary" size="sm" disabled={!approach.trim()}>
+            <Button type="submit" variant="ink" size="sm" disabled={!approach.trim()}>
               Check against notes
             </Button>
           </form>
         ) : (
           <div className="idea-preview space-y-4">
-            <div className="grid grid-cols-1 gap-px border border-border bg-border sm:grid-cols-2">
-              <div className="bg-background">
-                <div className="type-label border-b border-border bg-muted/30 px-3 py-1.5">You wrote</div>
-                <div className="p-3 text-sm font-mono whitespace-pre-wrap">{approach}</div>
+            <div className="grid grid-cols-1 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2">
+              <div className="min-w-0 bg-surface">
+                <div className="type-label border-b border-border bg-surface-subtle px-3 py-2">You wrote</div>
+                <div className="p-3.5 text-sm font-mono whitespace-pre-wrap text-foreground">{approach}</div>
               </div>
-              <div className="bg-background">
-                <div className="type-label border-b border-border bg-muted/30 px-3 py-1.5">Your notes</div>
-                <div className="p-3 text-sm font-mono whitespace-pre-wrap text-muted-foreground">
+              <div className="min-w-0 bg-surface">
+                <div className="type-label border-b border-border bg-surface-subtle px-3 py-2">Your notes</div>
+                <div className="p-3.5 text-sm font-mono whitespace-pre-wrap text-ink-2">
                   {item.idea || "No idea notes logged."}
                 </div>
               </div>
@@ -109,7 +110,7 @@ export function RecallCardItem({ item, onComplete }: RecallCardItemProps) {
                 size="sm"
                 disabled={isSubmitting}
                 onClick={() => handleRate("GOOD")}
-                className={rating === "GOOD" ? "ring-2 ring-orange-500 disabled:opacity-100" : undefined}
+                className={rating === "GOOD" ? "ring-2 ring-brand ring-offset-2 ring-offset-surface disabled:opacity-100" : undefined}
               >
                 Matched
               </Button>
@@ -119,7 +120,7 @@ export function RecallCardItem({ item, onComplete }: RecallCardItemProps) {
                 size="sm"
                 disabled={isSubmitting}
                 onClick={() => handleRate("HARD")}
-                className={rating === "HARD" ? "ring-2 ring-orange-500 disabled:opacity-100" : undefined}
+                className={rating === "HARD" ? "ring-2 ring-brand ring-offset-2 ring-offset-surface disabled:opacity-100" : undefined}
               >
                 Close
               </Button>
@@ -129,7 +130,7 @@ export function RecallCardItem({ item, onComplete }: RecallCardItemProps) {
                 size="sm"
                 disabled={isSubmitting}
                 onClick={() => handleRate("AGAIN")}
-                className={rating === "AGAIN" ? "ring-2 ring-orange-500 disabled:opacity-100" : undefined}
+                className={rating === "AGAIN" ? "ring-2 ring-brand ring-offset-2 ring-offset-surface disabled:opacity-100" : undefined}
               >
                 Blank
               </Button>

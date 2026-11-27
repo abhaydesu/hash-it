@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 
@@ -24,43 +23,22 @@ export function ThemeToggle({ className }: { className?: string }) {
   const animTimer = React.useRef<number | undefined>(undefined);
   const maskId = `theme-bite-${React.useId().replace(/[^\w-]/g, "")}`;
 
-  const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const next = resolvedTheme === "dark" ? "light" : "dark";
+  const toggle = () => {
     const root = document.documentElement;
-    const apply = () => {
-      // Opt this switch into the icon morph; page loads stay static.
-      root.setAttribute("data-theme-anim", "");
-      window.clearTimeout(animTimer.current);
-      animTimer.current = window.setTimeout(() => root.removeAttribute("data-theme-anim"), 700);
-      flushSync(() => setTheme(next));
-    };
-
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!document.startViewTransition || reduceMotion) {
-      apply();
-      return;
-    }
-
-    // The new theme spreads out in a circle from the button, reaching the
-    // farthest corner of the viewport.
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
-    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-
-    const transition = document.startViewTransition(apply);
-    transition.ready.then(() => {
-      document.documentElement.animate(
-        {
-          clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`],
-        },
-        {
-          duration: 520,
-          easing: "cubic-bezier(0.65, 0, 0.35, 1)",
-          pseudoElement: "::view-transition-new(root)",
-        }
-      );
-    });
+    const isCurrentlyDark =
+      resolvedTheme != null
+        ? resolvedTheme === "dark"
+        : root.dataset.theme === "dark" || root.classList.contains("dark");
+    const next = isCurrentlyDark ? "light" : "dark";
+    // Opt this switch into the icon morph; page loads stay static.
+    root.setAttribute("data-theme-anim", "");
+    window.clearTimeout(animTimer.current);
+    animTimer.current = window.setTimeout(() => root.removeAttribute("data-theme-anim"), 700);
+    root.dataset.theme = next;
+    root.classList.toggle("dark", next === "dark");
+    root.classList.toggle("light", next === "light");
+    root.style.colorScheme = next;
+    setTheme(next);
   };
 
   return (
@@ -68,7 +46,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       onClick={toggle}
       className={cn(
-        "pressable relative inline-flex items-center justify-center border border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+        "pressable btn-secondary relative inline-flex items-center justify-center rounded-sm text-ink-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
         className
       )}
       title="Toggle theme"

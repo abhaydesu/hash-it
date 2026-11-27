@@ -18,15 +18,15 @@ export default function Error({
   return (
     <SheetSection innerClassName="flex min-h-[50vh] flex-col items-center justify-center gap-4 py-16 text-center" last>
       <div className="flex flex-col items-center gap-2">
-        <AlertCircle className="h-10 w-10 text-destructive" />
-        <h2 className="type-heading text-foreground">Something went wrong</h2>
-        <p className="max-w-md type-body text-muted-foreground">
+        <AlertCircle className="h-10 w-10 text-danger" />
+        <h2 className="type-heading text-ink-1">Something went wrong</h2>
+        <p className="max-w-md type-body text-ink-2">
           An unexpected error occurred while rendering this page.
         </p>
       </div>
       <button
         onClick={() => reset()}
-        className="pressable border border-orange-500 bg-orange-500 px-4 py-2 text-sm font-medium text-white hover:bg-orange-600"
+        className="pressable btn-primary rounded-sm px-4 py-2 text-sm font-medium"
       >
         Try again
       </button>

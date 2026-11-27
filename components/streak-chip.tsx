@@ -17,11 +17,11 @@ export function StreakChip({ current, todayDone }: { current: number; todayDone:
       title={label}
       aria-label={label}
       className={cn(
-        "pressable flex h-8 items-center gap-1.5 border border-border bg-background px-2 text-xs hover:bg-muted/50",
-        lit ? "text-foreground" : "text-muted-foreground"
+        "pressable btn-secondary flex h-8 items-center gap-1.5 rounded-sm px-2.5 text-xs",
+        lit ? "text-foreground" : "text-ink-2"
       )}
     >
-      <StreakFlame lit={lit} className={lit ? undefined : "text-muted-foreground"} />
+      <StreakFlame lit={lit} className={lit ? undefined : "text-ink-3"} />
       <span className="font-medium tabular-nums">{current}</span>
     </Link>
   );

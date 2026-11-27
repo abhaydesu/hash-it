@@ -68,24 +68,24 @@ export interface TodayData {
 function MonthlyTile({ status, lastMock }: { status: MonthlyStatus; lastMock: TodayData["lastMock"] }) {
   const locked = status.state === "locked";
   return (
-    <div className="flex flex-col justify-between bg-background p-4 sm:p-5">
+    <div className="flex min-w-0 flex-col justify-between bg-surface p-5">
       <div>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="type-heading text-foreground">Monthly mock</h2>
           {lastMock ? (
             <span className="type-caption tabular-nums">
               Last: {lastMock.solved}/{lastMock.total} cold
             </span>
           ) : (
-            <Clock3 className="h-4 w-4 text-muted-foreground" />
+            <Clock3 className="h-4 w-4 text-ink-3" />
           )}
         </div>
         <p className="mt-2 type-caption leading-relaxed">
           Five blind problems, timed. No labels, no hints. Opens on the last day of each month.
         </p>
       </div>
-      <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-3 type-caption">
-        <span className={cn(status.state === "open" && status.overdue && "font-medium text-medium")}>
+      <div className="mt-4 flex items-center justify-between gap-3 border-t border-border-subtle pt-3 type-caption">
+        <span className={cn(status.state === "open" && status.overdue && "font-medium text-warn")}>
           {status.state === "locked" ? (
             <>
               Opens <Countdown to={status.opensAt} showDate={false} />
@@ -96,7 +96,7 @@ function MonthlyTile({ status, lastMock }: { status: MonthlyStatus; lastMock: To
             "Ready"
           )}
         </span>
-        <Link href="/review/monthly" className="link-arrow font-medium text-orange-600 hover:text-orange-700">
+        <Link href="/review/monthly" className="link-arrow font-medium text-brand-ink hover:underline">
           {locked ? "View" : "Start mock"} <ArrowRight className="h-3 w-3" />
         </Link>
       </div>
@@ -118,9 +118,9 @@ function WeeklyTile({
   const done =
     items?.filter((i) => i.done || (i.entryId != null && extraDoneIds?.has(i.entryId))).length ?? 0;
   return (
-    <div className="flex flex-col justify-between bg-background p-4 sm:p-5">
+    <div className="flex min-w-0 flex-col justify-between bg-surface p-5">
       <div>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="type-heading text-foreground">
             {items ? (plan.upcoming ? "Next week's plan" : "This week's plan") : "Weekly review"}
           </h2>
@@ -129,19 +129,19 @@ function WeeklyTile({
               {done} / {items.length}
             </span>
           ) : (
-            <CalendarRange className="h-4 w-4 text-muted-foreground" />
+            <CalendarRange className="h-4 w-4 text-ink-3" />
           )}
         </div>
         {items ? (
-          <div className="mt-2 space-y-1.5">
+          <div className="mt-2.5 space-y-1.5">
             <WeeklyPlanItems
               items={items}
               compact
               extraDoneIds={extraDoneIds}
               onReviewed={onReviewed}
               renderProblem={(i, isDone) => (
-                <span className={cn("min-w-0 flex-1 truncate", isDone ? "text-muted-foreground line-through" : "text-foreground")}>
-                  {i.number != null && <span className="tabular-nums text-muted-foreground">{i.number}. </span>}
+                <span className={cn("min-w-0 flex-1 truncate", isDone ? "text-ink-3 line-through" : "text-foreground")}>
+                  {i.number != null && <span className="tabular-nums text-ink-3">{i.number}. </span>}
                   {i.title}
                 </span>
               )}
@@ -153,7 +153,7 @@ function WeeklyTile({
           </p>
         )}
       </div>
-      <div className="mt-4 flex items-center justify-between border-t border-border pt-3 type-caption">
+      <div className="mt-4 flex items-center justify-between border-t border-border-subtle pt-3 type-caption">
         <span>
           {plan.reviewOpen && !plan.reviewDone ? (
             "Open now"
@@ -163,7 +163,7 @@ function WeeklyTile({
             </>
           )}
         </span>
-        <Link href="/review/weekly" className="link-arrow font-medium text-orange-600 hover:text-orange-700">
+        <Link href="/review/weekly" className="link-arrow font-medium text-brand-ink hover:underline">
           {plan.reviewOpen && !plan.reviewDone ? "Start review" : "Open review"} <ArrowRight className="h-3 w-3" />
         </Link>
       </div>
@@ -173,15 +173,15 @@ function WeeklyTile({
 
 const COLLAPSE_MS = 300;
 
-/** Loud call-out for a day the weekly/monthly review replaces the daily queue. */
+/** Call-out for a day the weekly/monthly review replaces the daily queue. */
 function ReviewDayBanner({ day, weeklyDone }: { day: ReviewDay; weeklyDone: boolean }) {
   const parts = [
     day.weekly && { key: "weekly", label: "Weekly review", href: "/review/weekly", done: weeklyDone },
     day.monthly && { key: "monthly", label: "Monthly mock", href: "/review/monthly", done: false },
   ].filter((p): p is { key: string; label: string; href: string; done: boolean } => !!p);
   return (
-    <SheetSection className="sheet-section-alert" innerClassName="py-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <SheetSection innerClassName="py-4">
+      <div className="flex flex-col gap-4 rounded-lg border border-brand-border bg-brand-tint p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="type-heading text-foreground">
             Review day: {parts.map((p) => p.label.toLowerCase()).join(" + ")}
@@ -195,7 +195,7 @@ function ReviewDayBanner({ day, weeklyDone }: { day: ReviewDay; weeklyDone: bool
             <Link
               key={p.key}
               href={p.href}
-              className="pressable inline-flex h-8 items-center gap-1 bg-orange-600 px-3 text-xs font-medium text-white hover:bg-orange-700"
+              className="pressable btn-primary inline-flex h-[32px] items-center gap-1.5 rounded-sm px-3 text-xs font-medium"
             >
               {p.done ? `${p.label} (done)` : `Start ${p.label.toLowerCase()}`} <ArrowRight className="h-3 w-3" />
             </Link>
@@ -239,7 +239,7 @@ export function TodayClient({ data }: { data: TodayData }) {
 
   return (
     <div>
-      <SheetSection innerClassName="flex flex-col gap-3 py-6 sm:flex-row sm:items-baseline sm:justify-between">
+      <SheetSection innerClassName="flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="type-title text-foreground">{data.greeting}</h1>
           <p className="mt-1 type-caption">
@@ -248,7 +248,7 @@ export function TodayClient({ data }: { data: TodayData }) {
         </div>
         <Link
           href="/problems"
-          className="pressable inline-flex h-8 items-center self-start border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
+          className="pressable btn-secondary inline-flex h-[34px] items-center self-start rounded-sm px-3.5 text-xs font-medium sm:self-auto"
         >
           Review catalogue
         </Link>
@@ -275,23 +275,23 @@ export function TodayClient({ data }: { data: TodayData }) {
       {overdueCount > 20 && !overdueDismissed && (
         <SheetSection innerClassName="py-3">
           <div className="collapsible" data-leaving={overdueLeaving || undefined}>
-          <div className="flex items-start justify-between gap-3 border border-warning/40 bg-background px-4 py-3 text-sm text-warning">
-            <p>
-              <span className="font-semibold tabular-numbers">{overdueCount} cards overdue.</span> Up to three
-              overdue full solves are offered as quick recall each day. A miss returns to the solve queue tomorrow.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setOverdueLeaving(true);
-                window.setTimeout(() => setOverdueDismissed(true), COLLAPSE_MS);
-              }}
-              className="pressable shrink-0 p-1 hover:bg-muted"
-              aria-label="Dismiss"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
+            <div className="flex items-start justify-between gap-3 rounded-lg border border-warn-border bg-warn-tint px-4 py-3 text-sm text-warn">
+              <p>
+                <span className="font-semibold tabular-nums">{overdueCount} cards overdue.</span> Up to three
+                overdue full solves are offered as quick recall each day. A miss returns to the solve queue tomorrow.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setOverdueLeaving(true);
+                  window.setTimeout(() => setOverdueDismissed(true), COLLAPSE_MS);
+                }}
+                className="pressable shrink-0 rounded-xs p-1 hover:bg-surface-subtle"
+                aria-label="Dismiss"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </SheetSection>
       )}
@@ -299,19 +299,19 @@ export function TodayClient({ data }: { data: TodayData }) {
       <SheetSection innerClassName="space-y-4 py-6">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
           <h2 className="type-heading text-foreground">Review queue</h2>
-          <p className="type-caption tabular-numbers">
-            <span className="font-semibold text-foreground">{recallCount}</span> quick recall and{" "}
-            <span className="font-semibold text-foreground">{resolveCount}</span> full re-solve, about{" "}
-            {estimateMinutes} min.
+          <p className="type-caption tabular-nums">
+            <span className="font-semibold text-foreground">{recallCount}</span> quick recall ·{" "}
+            <span className="font-semibold text-foreground">{resolveCount}</span> full re-solve · ~
+            {estimateMinutes} min
           </p>
         </div>
 
         {activeQueue.length === 0 ? (
-          <div className="idea-preview border border-border bg-muted/40 px-4 py-10 text-center">
+          <div className="idea-preview rounded-lg border border-border bg-surface-subtle/60 px-6 py-10 text-center">
             <p className="text-sm font-medium text-foreground">
               {isReviewDay ? "No daily queue today." : finished ? "Done for today." : "Nothing due today."}
             </p>
-            <p className="mt-1 type-caption">
+            <p className="mt-1.5 type-caption">
               {isReviewDay
                 ? "Do the review above instead; your daily cards resume tomorrow."
                 : finished
@@ -320,19 +320,18 @@ export function TodayClient({ data }: { data: TodayData }) {
             </p>
           </div>
         ) : (
-          <div className="stagger-in">
+          <div className="stagger-in divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
             {activeQueue.map((item) => (
               <div
                 key={item.entryId}
                 className="collapsible"
                 data-leaving={leavingIds.has(item.entryId) || undefined}
               >
-                {/* Spacing lives inside the collapsing row so the gap closes with it. */}
-                <div className="pb-3">
+                <div>
                   {item.lane === "RECALL" ? (
-                    <RecallCardItem item={item} onComplete={() => handleCardComplete(item.entryId)} />
+                    <RecallCardItem item={item} grouped onComplete={() => handleCardComplete(item.entryId)} />
                   ) : (
-                    <ReviewCardItem item={item} onComplete={() => handleCardComplete(item.entryId)} />
+                    <ReviewCardItem item={item} grouped onComplete={() => handleCardComplete(item.entryId)} />
                   )}
                 </div>
               </div>
@@ -342,7 +341,7 @@ export function TodayClient({ data }: { data: TodayData }) {
       </SheetSection>
 
       <SheetSection innerClassName="py-6" band="none" last>
-        <div className="grid grid-cols-1 divide-y divide-border border border-border md:grid-cols-2 md:divide-x md:divide-y-0">
+        <div className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-xs md:grid-cols-2 md:divide-x md:divide-y-0">
           <WeeklyTile plan={data.weeklyPlan} extraDoneIds={completedIds} onReviewed={handleCardComplete} />
 
           <MonthlyTile status={data.monthlyStatus} lastMock={data.lastMock} />

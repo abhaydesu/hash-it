@@ -1,39 +1,53 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { REVIEW_DAYS, retentionAt, retentionWithoutReview } from "@/lib/retention-curve";
 
-const DRAW_SECONDS = 2.4;
-const REVIEW_XS = [64, 84, 126, 202, 340];
+const DRAW_SECONDS = 1.4;
+const CURVE_DAYS = 60;
+// Plot space in viewBox units.
+const W = 800;
+const H = 232;
+const L = 36;
+const R = 780;
+const T = 18;
+const B = 222;
+
+const xAt = (day: number) => L + (day / CURVE_DAYS) * (R - L);
+const yAt = (r: number) => T + (1 - r) * (B - T);
+
+function sampledPath(fn: (day: number) => number): string {
+  const parts: string[] = [];
+  for (let i = 0; i <= CURVE_DAYS * 4; i++) {
+    const day = i / 4;
+    // Draw each review as a vertical reset: end the dip, then jump to the top.
+    if (fn === retentionAt && i > 0 && (REVIEW_DAYS as readonly number[]).includes(day)) {
+      parts.push(`L ${xAt(day).toFixed(1)},${yAt(retentionAt(day - 0.001)).toFixed(1)}`);
+    }
+    parts.push(`${i === 0 ? "M" : "L"} ${xAt(day).toFixed(1)},${yAt(fn(day)).toFixed(1)}`);
+  }
+  return parts.join(" ");
+}
+
+const SPACED_PATH = sampledPath(retentionAt);
+const SINGLE_PATH = sampledPath(retentionWithoutReview);
+const SPACED_AREA = `${SPACED_PATH} L ${R},${B} L ${L},${B} Z`;
+const GRID = [1, 0.75, 0.5, 0.25, 0];
 
 export function ForgettingCurveGraph() {
-  const ref = useRef<SVGSVGElement>(null);
-  const pathRef = useRef<SVGPathElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
-  const [dotDelays, setDotDelays] = useState<number[]>([]);
-
-  // Time each dot to the moment the line reaches its review peak, so dots
-  // pop in sync with the draw instead of on a fixed stagger.
-  useEffect(() => {
-    const path = pathRef.current;
-    if (!path) return;
-    const total = path.getTotalLength();
-    const steps = 600;
-    setDotDelays(
-      REVIEW_XS.map((cx) => {
-        for (let i = 0; i <= steps; i++) {
-          const pt = path.getPointAtLength((i / steps) * total);
-          if (pt.x >= cx - 0.5 && pt.y <= 11) return (i / steps) * DRAW_SECONDS;
-        }
-        return 0;
-      })
-    );
-  }, []);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setVisible(true); observer.disconnect(); } },
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
       { threshold: 0.3 }
     );
     observer.observe(el);
@@ -41,80 +55,124 @@ export function ForgettingCurveGraph() {
   }, []);
 
   return (
-    <svg
-      ref={ref}
-      viewBox="0 0 480 240"
-      className="w-full"
-      role="img"
-      aria-label="Forgetting curve graph showing how spaced repetition maintains recall over time"
-    >
-      <line x1="50" y1="10" x2="50" y2="190" stroke="hsl(var(--border))" strokeWidth="1" />
-      <line x1="50" y1="190" x2="465" y2="190" stroke="hsl(var(--border))" strokeWidth="1" />
+    <div className="rounded-[16px] border border-border bg-surface p-5 shadow-xs sm:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-ink-2">
+        <div className="flex flex-wrap items-center gap-5">
+          <span className="inline-flex items-center gap-2 font-medium text-ink-1">
+            <span className="h-0.5 w-4 rounded-full bg-brand" aria-hidden="true" />
+            With spaced reviews
+          </span>
+          <span className="inline-flex items-center gap-2 text-ink-3">
+            <span className="w-4 border-t border-dashed border-ink-3" aria-hidden="true" />
+            Solved once, never revisited
+          </span>
+        </div>
+        <span className="text-ink-3">Recall over the first 60 days</span>
+      </div>
 
-      <line x1="50" y1="55" x2="465" y2="55" stroke="hsl(var(--border))" strokeWidth="0.5" strokeDasharray="3,4" />
-      <line x1="50" y1="100" x2="465" y2="100" stroke="hsl(var(--border))" strokeWidth="0.5" strokeDasharray="3,4" />
-      <line x1="50" y1="145" x2="465" y2="145" stroke="hsl(var(--border))" strokeWidth="0.5" strokeDasharray="3,4" />
+      <div ref={ref} className="mt-6 flex items-stretch gap-3">
+        <div className="relative hidden w-9 shrink-0 text-right text-[11px] tabular-nums text-ink-3 sm:block" aria-hidden="true">
+          {GRID.map((g) => (
+            <span key={g} className="absolute right-0 -translate-y-1/2" style={{ top: `${(yAt(g) / H) * 100}%` }}>
+              {Math.round(g * 100)}%
+            </span>
+          ))}
+        </div>
 
-      <text x="44" y="15" textAnchor="end" fill="hsl(var(--muted-foreground))" fontSize="9">100%</text>
-      <text x="44" y="103" textAnchor="end" fill="hsl(var(--muted-foreground))" fontSize="9">50%</text>
-      <text x="44" y="194" textAnchor="end" fill="hsl(var(--muted-foreground))" fontSize="9">0%</text>
+        <div className="min-w-0 flex-1">
+          <div className="relative">
+            <svg
+              viewBox={`0 0 ${W} ${H}`}
+              className="h-auto w-full overflow-visible"
+              role="img"
+              aria-label="Forgetting curve: without review, recall falls below 20% within a month; with reviews on days 3, 9, 24 and 46 it stays above 58%."
+            >
+              {GRID.map((g) => (
+                <line
+                  key={g}
+                  x1={L}
+                  x2={R}
+                  y1={yAt(g)}
+                  y2={yAt(g)}
+                  stroke="var(--border)"
+                  strokeWidth="1"
+                  strokeDasharray={g === 1 || g === 0 ? undefined : "2 5"}
+                />
+              ))}
 
-      <text x="50" y="206" textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="9">0</text>
-      <text x="188" y="206" textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="9">20</text>
-      <text x="326" y="206" textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="9">40</text>
-      <text x="465" y="206" textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="9">60d</text>
+              <defs>
+                <linearGradient id="spaced-fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.14" />
+                  <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path
+                d={SPACED_AREA}
+                fill="url(#spaced-fill)"
+                className={visible ? "transition-opacity duration-700" : "opacity-0"}
+              />
+              <path
+                d={SINGLE_PATH}
+                fill="none"
+                stroke="var(--ink-3)"
+                strokeWidth="1.5"
+                strokeDasharray="4 5"
+                opacity="0.7"
+              />
 
-      {/* Without review — smooth decay (gray dashed) */}
-      <path
-        d="M50,10 C80,10 110,80 160,130 S300,178 465,185"
-        fill="none"
-        stroke="hsl(var(--muted-foreground))"
-        strokeWidth="1.5"
-        strokeDasharray="5,4"
-        opacity="0.45"
-      />
+              <path
+                d={SPACED_PATH}
+                fill="none"
+                stroke="var(--accent)"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                pathLength={1}
+                className={visible ? "forgetting-curve-draw" : ""}
+                style={{ strokeDasharray: 1, strokeDashoffset: 1, animationDuration: `${DRAW_SECONDS}s` }}
+              />
 
-      {/* With review — smooth curves (orange solid) */}
-      <path
-        d="M50,10 Q57,45 64,72 L64,10 Q74,50 84,78 L84,10 Q105,55 126,85 L126,10 Q164,48 202,75 L202,10 Q271,42 340,65 L340,10 Q402,32 465,50"
-        fill="none"
-        stroke="hsl(var(--orange-500))"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        ref={pathRef}
-        pathLength={1}
-        className={visible ? "forgetting-curve-draw" : ""}
-        style={{
-          strokeDasharray: 1,
-          strokeDashoffset: 1,
-          animationDuration: `${DRAW_SECONDS}s`,
-        }}
-      />
+              {REVIEW_DAYS.slice(1).map((day) => (
+                <g
+                  key={day}
+                  className={visible ? "forgetting-dot-pop" : ""}
+                  style={{
+                    opacity: 0,
+                    animationDelay: visible ? `${(day / CURVE_DAYS) * DRAW_SECONDS}s` : undefined,
+                  }}
+                >
+                  <circle cx={xAt(day)} cy={yAt(1)} r="4" fill="var(--accent)" stroke="var(--surface)" strokeWidth="2" />
+                </g>
+              ))}
+            </svg>
+          </div>
 
-      {/* Review dots */}
-      {REVIEW_XS.map((cx, i) => (
-        <circle
-          key={cx}
-          cx={cx}
-          cy="10"
-          r="3"
-          fill="hsl(var(--orange-500))"
-          className={visible ? "forgetting-dot-pop" : ""}
-          style={{
-            opacity: 0,
-            animationDelay: visible ? `${dotDelays[i] ?? 0}s` : undefined,
-          }}
-        />
-      ))}
+          <div className="relative mt-2 h-4 text-[11px] tabular-nums text-ink-3">
+            {[0, 15, 30, 45, 60].map((day) => (
+              <span
+                key={day}
+                className="absolute -translate-x-1/2 whitespace-nowrap"
+                style={{ left: `${(xAt(day) / W) * 100}%` }}
+              >
+                Day {day}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
 
-      {/* Legend */}
-      <line x1="50" y1="226" x2="65" y2="226" stroke="hsl(var(--muted-foreground))" strokeWidth="1.5" strokeDasharray="4,3" opacity="0.5" />
-      <text x="70" y="229" fill="hsl(var(--muted-foreground))" fontSize="9">Without review</text>
-
-      <line x1="195" y1="226" x2="210" y2="226" stroke="hsl(var(--orange-500))" strokeWidth="2" />
-      <circle cx="203" cy="226" r="2.5" fill="hsl(var(--orange-500))" />
-      <text x="216" y="229" fill="hsl(var(--muted-foreground))" fontSize="9">With spaced review</text>
-    </svg>
+      <dl className="mt-8 grid grid-cols-1 gap-6 border-t border-border pt-6 text-[13.5px] leading-relaxed sm:grid-cols-3">
+        {[
+          { term: "Day 0 · first solve", copy: "Without a schedule, the details of a solved problem start fading the same day." },
+          { term: "Day 3 · first check-in", copy: "A 90-second recall locks the core idea back in before you have to re-learn it." },
+          { term: "Day 24+ · long-term", copy: "Each review stretches the next gap from days to weeks, so the daily queue stays short." },
+        ].map((pt) => (
+          <div key={pt.term}>
+            <dt className="font-medium text-ink-1">{pt.term}</dt>
+            <dd className="mt-1.5 text-ink-2">{pt.copy}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }

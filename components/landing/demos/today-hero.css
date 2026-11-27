@@ -1,0 +1,301 @@
+/* The landing hero. Stage with gutters on a coloured ground: the dithered
+   scene around it is the gutter, so the window fills the stage's width, sits
+   on its top and runs a fifth of its height past the bottom. */
+.th {
+  & .ss-stage {
+    overflow: hidden;
+  }
+
+  .th-window {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 960px;
+    height: 640px;
+    box-shadow: var(--ss-shadow-hero);
+  }
+  & .ss-stage[data-layout="compact"] .th-window {
+    width: 320px;
+    height: 600px;
+  }
+
+  .th-window .ss-window__body {
+    background: var(--ss-canvas);
+  }
+
+  .th-app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  /* ── The app's own navbar ── */
+  .th-nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex: none;
+    height: 48px;
+    padding: 0 20px;
+    background: var(--ss-surface);
+    border-bottom: 1px solid var(--ss-line);
+  }
+  .th-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ss-text-strong);
+  }
+  .th-logo {
+    width: 18px;
+    height: 18px;
+    color: var(--ss-text-strong);
+  }
+  .th-tabs {
+    display: flex;
+    gap: 4px;
+  }
+  .th-tab {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--ss-text);
+  }
+  .th-tab[data-on] {
+    background: var(--surface-subtle);
+    color: var(--ss-text-strong);
+    font-weight: 500;
+  }
+  .th-streak {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--ss-text-strong);
+  }
+  .th-streak svg {
+    color: var(--warn);
+  }
+
+  /* ── The Today page ── */
+  .th-main {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 720px;
+    margin: 0 auto;
+    padding-top: 28px;
+  }
+  & .ss-stage[data-layout="compact"] .th-main {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    gap: 12px;
+  }
+
+  .th-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+  .th-title {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--ss-text-strong);
+  }
+  .th-sub {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ss-text);
+  }
+  .th-count {
+    font-weight: 600;
+    color: var(--ss-text-strong);
+  }
+  & .ss-stage[data-layout="compact"] .th-title { font-size: 20px; }
+  & .ss-stage[data-layout="compact"] .th-sub { font-size: 12px; }
+
+  /* The focal card: the one problem due for a recall */
+  .th-card {
+    border-radius: 12px;
+    background: var(--ss-surface);
+    box-shadow: 0 0 0 1px var(--ss-line), 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+  }
+  .th-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 18px 14px;
+    border-bottom: 1px solid var(--ss-line-faint);
+  }
+  .th-card-who {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .th-card-title {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: var(--ss-text-strong);
+  }
+  .th-num {
+    margin-right: 8px;
+    font-family: var(--ss-mono);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ss-text-faint);
+  }
+  .th-meta {
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--ss-text-faint);
+  }
+  .th-lane {
+    flex: none;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  .th-card-body {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 18px 18px;
+  }
+  .th-card-body .ss-field__label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ss-text);
+  }
+
+  .th-note {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 12px;
+    padding: 11px 12px 12px;
+    border-radius: 8px;
+    background: var(--surface-subtle);
+  }
+  .th-note-label {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ss-text);
+  }
+  .th-note-code {
+    font-family: var(--ss-mono);
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ss-text-strong);
+  }
+
+  .th-footer {
+    margin-top: 14px;
+  }
+  .th-rate {
+    display: flex;
+    gap: 8px;
+  }
+
+  /* The rest of the queue, quieter */
+  .th-list {
+    border-radius: 12px;
+    background: var(--ss-surface);
+    box-shadow: 0 0 0 1px var(--ss-line);
+  }
+  .th-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--ss-line-faint);
+  }
+  .th-row:last-child { border-bottom: 0; }
+  .th-row-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ss-text-strong);
+  }
+
+  & .ss-stage[data-layout="compact"] .th-card-head,
+  & .ss-stage[data-layout="compact"] .th-card-body,
+  & .ss-stage[data-layout="compact"] .th-row {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  & .ss-stage[data-layout="compact"] .th-card-head {
+    flex-direction: column;
+    gap: 10px;
+  }
+  & .ss-stage[data-layout="compact"] .th-card-title { font-size: 14px; }
+  & .ss-stage[data-layout="compact"] .th-row-title { font-size: 13px; }
+}
+
+/* The page under the nav scrolls; the window's foot is off the stage, so
+   only the top edge ever softens */
+.th .th-scroll {
+  flex: 1;
+  min-height: 0;
+}
+.th .th-tail {
+  flex: none;
+  height: 220px;
+}
+.th .th-main {
+  will-change: transform;
+  transition: opacity 200ms ease, transform 320ms cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+/* A reload: the body fades out, and the fresh page rises 8px into place */
+.th .th-main[data-swap] {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 120ms ease, transform 0s 120ms;
+}
+
+/* Compact: on a phone the browser goes; the recall cards themselves are the
+   hero, standing on the scene and scrolling under the stage's edges */
+.th .th-compact {
+  position: absolute;
+  inset: 0;
+}
+
+/* The chosen rating holds its pressed look in its own colour; the others step back */
+.th .th-rate .ss-button {
+  transition: background-color 160ms ease, color 160ms ease, opacity 200ms ease, box-shadow 160ms ease;
+}
+.th .th-rate[data-chosen="matched"] [data-option="matched"] {
+  background: var(--ss-success-soft);
+  color: var(--ss-success-text);
+  box-shadow: inset 0 0 0 1px var(--positive-border);
+}
+.th .th-rate[data-chosen="close"] [data-option="close"] {
+  background: var(--ss-warning-soft);
+  color: var(--ss-warning-text);
+  box-shadow: inset 0 0 0 1px var(--warn-border);
+}
+.th .th-rate[data-chosen="matched"] .ss-button:not([data-option="matched"]),
+.th .th-rate[data-chosen="close"] .ss-button:not([data-option="close"]) {
+  opacity: 0.45;
+}
+.th .ss-stage[data-layout="compact"] .th-main[data-swap] {
+  transition: opacity 280ms ease, transform 0s 280ms;
+}
+.th .ss-stage[data-layout="compact"] .th-main {
+  transition: opacity 360ms ease, transform 420ms cubic-bezier(0.25, 0.8, 0.25, 1);
+}

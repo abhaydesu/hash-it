@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
@@ -74,27 +74,37 @@ export default async function ProblemDetailPage({
 
   return (
     <div>
-      <SheetSection innerClassName="py-4">
+      <SheetSection innerClassName="py-3.5">
         <Link
           href="/problems"
-          className="inline-flex items-center gap-1.5 type-caption text-muted-foreground transition-colors hover:text-orange-600"
+          className="inline-flex items-center gap-1.5 type-caption text-ink-2 transition-colors hover:text-brand-ink"
         >
           <ArrowLeft className="h-3 w-3" /> Back to problem grid
         </Link>
       </SheetSection>
 
-      <SheetSection innerClassName="space-y-3 py-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 type-label text-muted-foreground">
-              {p.number != null && <span className="tabular-nums">#{p.number}</span>}
-              <span>{p.platform}</span>
-              {card && isLeech(card) && <Badge variant="status-failed">Leech (≥3 lapses)</Badge>}
+      <SheetSection innerClassName="space-y-4 py-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2 type-label tabular-nums text-ink-3">
+              {p.number != null && <span>#{p.number}</span>}
+              <span>
+                {p.platform === "LEETCODE"
+                  ? "LeetCode"
+                  : p.platform === "GFG"
+                    ? "GeeksforGeeks"
+                    : p.platform}
+              </span>
+              {card && isLeech(card) && (
+                <Badge variant="status-failed" className="font-sans normal-case tracking-normal">
+                  Leech (≥3 lapses)
+                </Badge>
+              )}
             </div>
-            <h1 className="mt-1 type-title text-foreground">{p.title}</h1>
+            <h1 className="mt-1.5 type-title text-foreground">{p.title}</h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <ScheduleReviewToggle entryId={entry.id} initialScheduled={Boolean(card)} />
             <Badge variant={diff.variant} className="px-2.5 py-1 text-xs">
               {diff.label}
@@ -104,7 +114,7 @@ export default async function ProblemDetailPage({
                 href={safeHref(p.url)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs text-foreground transition-colors hover:border-orange-500 hover:text-orange-600"
+                className="pressable btn-secondary inline-flex h-[30px] items-center gap-1.5 rounded-sm px-2.5 text-xs font-medium"
               >
                 <span>Solve</span>
                 <ExternalLink className="h-3 w-3" />
@@ -114,10 +124,10 @@ export default async function ProblemDetailPage({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 pt-1">
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
           {p.patterns.map((pp) => (
             <Badge key={pp.patternId} variant="pattern" className="gap-1">
-              <Sparkles className="h-3 w-3" />
+              <Sparkles className="h-3 w-3 text-brand-ink" />
               {pp.pattern.name} ({pp.pattern.family})
             </Badge>
           ))}
@@ -130,20 +140,20 @@ export default async function ProblemDetailPage({
       </SheetSection>
 
       <SheetSection innerClassName="grid grid-cols-1 gap-6 py-6 md:grid-cols-2">
-        <div className="space-y-2">
+        <div className="min-w-0 space-y-2">
           <h2 className="type-label">Core idea / intuition</h2>
-          <div className="min-h-[120px] whitespace-pre-wrap border border-border bg-muted/20 p-3 font-mono text-xs leading-relaxed text-foreground">
+          <div className="min-h-[120px] whitespace-pre-wrap rounded-md border border-border bg-surface-subtle/70 p-4 font-mono text-[13px] leading-relaxed text-foreground">
             {entry.idea || (
-              <span className="font-sans italic text-muted-foreground">No notes recorded yet.</span>
+              <span className="font-sans italic text-ink-3">No notes recorded yet.</span>
             )}
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div className="min-w-0 space-y-2">
           <h2 className="type-label">What I did wrong / trap</h2>
-          <div className="min-h-[120px] whitespace-pre-wrap border border-border bg-muted/20 p-3 font-mono text-xs leading-relaxed text-foreground">
+          <div className="min-h-[120px] whitespace-pre-wrap rounded-md border border-border bg-surface-subtle/70 p-4 font-mono text-[13px] leading-relaxed text-foreground">
             {entry.mistake || (
-              <span className="font-sans italic text-muted-foreground">
+              <span className="font-sans italic text-ink-3">
                 No mistakes logged. Clean solve!
               </span>
             )}
@@ -186,24 +196,24 @@ export default async function ProblemDetailPage({
         <h2 className="type-heading text-foreground">
           Attempt and review history ({entry.attempts.length})
         </h2>
-        <div className="divide-y divide-border border border-border bg-background text-xs">
+        <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface text-xs shadow-xs">
           {entry.attempts.map((att) => (
-            <div key={att.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 px-3">
+            <div key={att.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
               <div className="flex flex-wrap items-center gap-3">
                 <Badge variant="outline">{att.rating}</Badge>
-                <span className="tabular-nums text-muted-foreground">
+                <span className="tabular-nums text-ink-2">
                   {att.at.toLocaleDateString()} at{" "}
                   {att.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 </span>
                 {att.minutes && (
-                  <span className="tabular-nums text-muted-foreground">
+                  <span className="tabular-nums text-ink-2">
                     ({formatMinutes(att.minutes)})
                   </span>
                 )}
                 {att.usedHint && <Badge variant="status-help">Hint used</Badge>}
               </div>
               {att.note && (
-                <span className="max-w-sm truncate text-muted-foreground">{att.note}</span>
+                <span className="max-w-sm truncate text-ink-2">{att.note}</span>
               )}
             </div>
           ))}

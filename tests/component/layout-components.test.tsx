@@ -79,7 +79,8 @@ describe("SidebarNav", () => {
     render(<SidebarNav />);
     const activeLink = screen.getByRole("link", { name: "Problems" });
     // Check if it has the active styling
-    expect(activeLink.className).toContain("text-orange-700");
+    expect(activeLink).toHaveAttribute("aria-current", "page");
+    expect(activeLink.className).toContain("bg-surface");
   });
 });
 

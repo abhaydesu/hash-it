@@ -1,22 +1,23 @@
-/* Anatomy kit styles, themed to the site: light by default, dark under `.dark`. */
+/* Anatomy kit styles, themed to cool-slate neutrals & cobalt brand accent: light by default, dark under [data-theme="dark"] or .dark. */
 .iso{
-  --anatomy-card:hsl(50 8% 97%);--anatomy-text:hsl(30 6% 36%);--anatomy-strong:hsl(30 8% 12%);--anatomy-muted:hsl(30 6% 46%);
-  --anatomy-paper:hsl(50 8% 97%);--anatomy-face:#ffffff;--anatomy-top:#ffffff;
-  --anatomy-shade-0:hsl(40 6% 83%);--anatomy-shade-1:hsl(40 6% 88%);--anatomy-shade-2:hsl(45 7% 92%);--anatomy-shade-3:hsl(48 8% 95%);
-  --anatomy-lit-top:#ffffff;--anatomy-lit-shade:hsl(40 8% 93%);
-  --anatomy-hi:hsl(30 8% 14%);--anatomy-mid:hsl(30 5% 52%);--anatomy-lo:hsl(35 7% 72%);--anatomy-faint:hsl(35 8% 85%);--anatomy-lit:hsl(24 95% 48%);
-  --anatomy-halo:hsl(30 8% 45%);--anatomy-halo-opacity:.3;--anatomy-dot:hsl(30 8% 20%);
-  --anatomy-red:#e5484d;--anatomy-green:#30a46c;--anatomy-blue:#3e63dd;
+  --anatomy-card:#ffffff;--anatomy-text:#4d5563;--anatomy-strong:#141820;--anatomy-muted:#6b7485;
+  --anatomy-paper:#ffffff;--anatomy-face:#ffffff;--anatomy-top:#ffffff;
+  --anatomy-shade-0:#d7dde6;--anatomy-shade-1:#e2e7ef;--anatomy-shade-2:#edf0f5;--anatomy-shade-3:#f5f7fa;
+  --anatomy-lit-top:#ffffff;--anatomy-lit-shade:#edf2ff;
+  --anatomy-hi:#181d26;--anatomy-mid:#687283;--anatomy-lo:#aeb7c5;--anatomy-faint:#dce2ec;--anatomy-lit:#2667ff;
+  --anatomy-halo:#64748b;--anatomy-halo-opacity:.22;--anatomy-dot:#1f2733;
+  --anatomy-red:#dc2626;--anatomy-green:#16a34a;--anatomy-blue:#2667ff;
   --anatomy-weight:.6px;--anatomy-ease:cubic-bezier(.32,.72,0,1);
-  --anatomy-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --anatomy-mono:var(--font-geist-mono),ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
+html[data-theme="dark"] .iso,
 .dark .iso{
-  --anatomy-card:hsl(30 6% 8%);--anatomy-text:hsl(35 6% 62%);--anatomy-strong:hsl(40 8% 92%);--anatomy-muted:hsl(35 5% 46%);
-  --anatomy-paper:hsl(30 6% 8%);--anatomy-face:hsl(30 5% 13%);--anatomy-top:hsl(30 5% 12%);
-  --anatomy-shade-0:hsl(30 6% 5%);--anatomy-shade-1:hsl(30 6% 6.5%);--anatomy-shade-2:hsl(30 6% 8.5%);--anatomy-shade-3:hsl(30 6% 10%);
-  --anatomy-lit-top:hsl(30 5% 17%);--anatomy-lit-shade:hsl(30 5% 12%);
-  --anatomy-hi:hsl(40 8% 84%);--anatomy-mid:hsl(35 5% 42%);--anatomy-lo:hsl(30 5% 26%);--anatomy-faint:hsl(30 5% 17%);--anatomy-lit:hsl(24 95% 58%);
-  --anatomy-halo:hsl(30 6% 2%);--anatomy-halo-opacity:.9;--anatomy-dot:hsl(40 8% 88%);
+  --anatomy-card:#15171c;--anatomy-text:#b4bccb;--anatomy-strong:#eef1f6;--anatomy-muted:#7d8699;
+  --anatomy-paper:#15171c;--anatomy-face:#1c2028;--anatomy-top:#191c23;
+  --anatomy-shade-0:#0c0e12;--anatomy-shade-1:#111318;--anatomy-shade-2:#161920;--anatomy-shade-3:#1c2029;
+  --anatomy-lit-top:#222836;--anatomy-lit-shade:#182032;
+  --anatomy-hi:#e2e7f0;--anatomy-mid:#727c8f;--anatomy-lo:#363e4d;--anatomy-faint:#232833;--anatomy-lit:#5b8cff;
+  --anatomy-halo:#020408;--anatomy-halo-opacity:.85;--anatomy-dot:#eef1f6;
 }
 .iso-svg{display:block;width:100%;height:auto;overflow:visible}
 .iso-svg path,.iso-svg circle{vector-effect:non-scaling-stroke}
@@ -82,8 +83,8 @@
 .iso-plate-corners{position:absolute;inset:18px 20px;pointer-events:none}
 .iso-plate-corner{position:absolute;color:var(--anatomy-muted);font-family:var(--anatomy-mono);font-size:10.5px;line-height:1;letter-spacing:.04em;white-space:nowrap}
 .iso-plate-corner[data-corner="fig"]{top:0;left:0;color:var(--anatomy-text)}
-.iso-plate-corner[data-corner="title"]{top:0;right:0;text-transform:uppercase;letter-spacing:.1em}
-.iso-plate-corner[data-corner="hint"]{bottom:0;left:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="title"]{top:0;right:0;letter-spacing:.01em}
+.iso-plate-corner[data-corner="hint"]{bottom:0;left:0;letter-spacing:.01em}
 .iso-plate-corner[data-corner="readout"]{right:0;bottom:0;color:var(--anatomy-text);font-variant-numeric:tabular-nums}
 .iso-plate .iso-svg{margin:0 auto}
 .iso-legend{display:grid;gap:8px;margin-top:12px;color:var(--anatomy-muted);font-size:13px;line-height:1.55}

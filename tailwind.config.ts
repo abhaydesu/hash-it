@@ -1,5 +1,18 @@
 import type { Config } from "tailwindcss";
 
+function token(cssVar: string): string {
+  return (({ opacityValue }: { opacityValue?: string }) => {
+    if (opacityValue === undefined || opacityValue.startsWith("var(")) {
+      return `var(${cssVar})`;
+    }
+    const pct = Number(opacityValue);
+    if (!Number.isNaN(pct)) {
+      return `color-mix(in srgb, var(${cssVar}) ${Math.round(pct * 1000) / 10}%, transparent)`;
+    }
+    return `color-mix(in srgb, var(${cssVar}) calc(${opacityValue} * 100%), transparent)`;
+  }) as unknown as string;
+}
+
 const config: Config = {
   darkMode: ["class"],
   content: [
@@ -19,69 +32,109 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
+        canvas: token("--canvas"),
+        surface: {
+          DEFAULT: token("--surface"),
+          subtle: token("--surface-subtle"),
+          hover: token("--surface-hover"),
+          elevated: token("--surface-elevated"),
+        },
+        ink: {
+          1: token("--ink-1"),
+          2: token("--ink-2"),
+          3: token("--ink-3"),
+          cta: token("--ink-cta"),
+          "cta-fg": token("--ink-cta-fg"),
+          "cta-hover": token("--ink-cta-hover"),
+        },
+        brand: {
+          DEFAULT: token("--accent"),
+          ink: token("--accent-ink"),
+          tint: token("--accent-tint"),
+          border: token("--accent-border"),
+        },
+        positive: {
+          DEFAULT: token("--positive"),
+          tint: token("--positive-tint"),
+          border: token("--positive-border"),
+        },
+        warn: {
+          DEFAULT: token("--warn"),
+          tint: token("--warn-tint"),
+          border: token("--warn-border"),
+        },
+        danger: {
+          DEFAULT: token("--danger"),
+          tint: token("--danger-tint"),
+          border: token("--danger-border"),
+        },
+        background: token("--canvas"),
+        foreground: token("--ink-1"),
         card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
+          DEFAULT: token("--surface"),
+          foreground: token("--ink-1"),
         },
         popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
+          DEFAULT: token("--surface"),
+          foreground: token("--ink-1"),
         },
         primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
+          DEFAULT: token("--accent"),
+          foreground: "#ffffff",
         },
         secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
+          DEFAULT: token("--surface-subtle"),
+          foreground: token("--ink-1"),
         },
         muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
+          DEFAULT: token("--surface-subtle"),
+          foreground: token("--ink-2"),
         },
         accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
+          DEFAULT: token("--surface-hover"),
+          foreground: token("--ink-1"),
         },
         destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
+          DEFAULT: token("--danger"),
+          foreground: "#ffffff",
         },
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        easy: "hsl(var(--easy))",
-        medium: "hsl(var(--medium))",
-        hard: "hsl(var(--hard))",
-        hint: "hsl(var(--hint))",
-        warning: "hsl(var(--warning))",
-        recall: "hsl(var(--recall))",
-        orange: {
-          50: "hsl(var(--orange-50))",
-          100: "hsl(var(--orange-100))",
-          200: "hsl(var(--orange-200))",
-          300: "hsl(var(--orange-300))",
-          400: "hsl(var(--orange-400))",
-          500: "hsl(var(--orange-500))",
-          600: "hsl(var(--orange-600))",
-          700: "hsl(var(--orange-700))",
-          800: "hsl(var(--orange-800))",
-          900: "hsl(var(--orange-900))",
+        border: {
+          DEFAULT: token("--border"),
+          subtle: token("--border-subtle"),
+          strong: token("--border-strong"),
+          rail: token("--rail-border"),
         },
+        input: token("--border-strong"),
+        ring: token("--accent"),
+        easy: token("--positive"),
+        medium: token("--warn"),
+        hard: token("--danger"),
+        hint: token("--accent-ink"),
+        warning: token("--warn"),
+        recall: token("--accent-ink"),
       },
       fontFamily: {
-        sans: ["var(--font-manrope)", "ui-sans-serif", "system-ui", "sans-serif"],
-        mono: ["var(--font-ibm-plex-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"],
+        sans: ["var(--font-geist-sans, -apple-system)", "Inter", "-apple-system", "BlinkMacSystemFont", '"Segoe UI"', "sans-serif"],
+        mono: ["var(--font-geist-mono, ui-monospace)", '"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+      },
+      borderRadius: {
+        xs: "var(--radius-xs)",
+        sm: "var(--radius-sm)",
+        md: "var(--radius-md)",
+        lg: "var(--radius-lg)",
+      },
+      boxShadow: {
+        xs: "var(--shadow-xs)",
+        sm: "var(--shadow-sm)",
+        sheet: "var(--shadow-sheet)",
       },
       transitionTimingFunction: {
-        out: "cubic-bezier(0.23, 1, 0.32, 1)",
+        out: "cubic-bezier(0.16, 1, 0.3, 1)",
         "in-out-strong": "cubic-bezier(0.77, 0, 0.175, 1)",
         drawer: "cubic-bezier(0.32, 0.72, 0, 1)",
       },
       transitionDuration: {
-        press: "160ms",
+        press: "145ms",
         tooltip: "140ms",
         popover: "180ms",
         modal: "240ms",

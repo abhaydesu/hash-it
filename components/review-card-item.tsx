@@ -1,5 +1,5 @@
 "use client";
-import React from 'react';
+import React from "react";
 
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, AlertCircle, HelpCircle, Clock, Check } from "lucide-react";
@@ -26,10 +26,11 @@ interface ReviewQueueItem {
 
 interface ReviewCardItemProps {
   item: ReviewQueueItem;
+  grouped?: boolean;
   onComplete: () => void;
 }
 
-export function ReviewCardItem({ item, onComplete }: ReviewCardItemProps) {
+export function ReviewCardItem({ item, grouped = false, onComplete }: ReviewCardItemProps) {
   const [minutes, setMinutes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [minutesMissing, setMinutesMissing] = useState(false);
@@ -46,6 +47,7 @@ export function ReviewCardItem({ item, onComplete }: ReviewCardItemProps) {
     input.classList.add("shake");
     input.focus();
   }, [shakeCount]);
+
   const [result, setResult] = useState<{
     rating: string;
     nextDue: Date;
@@ -101,21 +103,21 @@ export function ReviewCardItem({ item, onComplete }: ReviewCardItemProps) {
     const daysUntil = Math.round((result.nextDue.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
     const diff = formatDifficulty(item.difficulty);
     return (
-      <article className="idea-preview border border-border bg-background p-4 sm:p-5">
+      <article className={cn("idea-preview bg-surface p-5", !grouped && "rounded-lg border border-border shadow-xs")}>
         <div className="flex items-center gap-2 type-heading text-foreground">
-          <Check className="icon-pop h-4 w-4 shrink-0 text-easy" />
+          <Check className="icon-pop h-4 w-4 shrink-0 text-positive" />
           {item.title}
         </div>
         <p className="mt-2 type-caption">
           Next review in{" "}
-          <span className="font-semibold text-foreground tabular-numbers">
+          <span className="font-semibold text-foreground tabular-nums">
             {daysUntil} day{daysUntil !== 1 ? "s" : ""}
           </span>
           {result.family ? `. Pattern family: ${result.family}` : ""}
           {result.difficulty ? `. Difficulty: ${result.difficulty}` : ""}.
         </p>
         {result.difficulty && (
-          <div className="mt-2">
+          <div className="mt-2.5">
             <Badge variant={diff.variant}>{diff.label}</Badge>
           </div>
         )}
@@ -125,14 +127,21 @@ export function ReviewCardItem({ item, onComplete }: ReviewCardItemProps) {
   }
 
   const href = safeHref(item.url) || `/problems/${item.entryId}`;
+  const diff = formatDifficulty(item.difficulty);
+  const platformName =
+    item.platform === "LEETCODE"
+      ? "LeetCode"
+      : item.platform === "GFG"
+        ? "GeeksforGeeks"
+        : item.platform;
 
   return (
-    <article className="border border-border bg-background">
-      <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3">
+    <article className={cn("bg-surface", !grouped && "overflow-hidden rounded-lg border border-border shadow-xs")}>
+      <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-5 py-3.5">
         <div className="min-w-0">
-          <div className="type-label mb-1 flex flex-wrap items-center gap-2 tabular-numbers">
+          <div className="type-label mb-1 flex flex-wrap items-center gap-2 tabular-nums">
             {item.number != null && <span>#{item.number}</span>}
-            <span>{item.platform === "LEETCODE" ? "LeetCode" : item.platform}</span>
+            <span>{platformName}</span>
             {item.lapses >= 3 && (
               <Badge variant="overdue" className="gap-1">
                 <AlertTriangle className="h-3 w-3" /> Stuck
@@ -143,33 +152,34 @@ export function ReviewCardItem({ item, onComplete }: ReviewCardItemProps) {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="type-heading text-foreground hover:text-orange-600 transition-colors"
+            className="type-heading text-foreground transition-colors hover:text-brand-ink"
           >
             {item.title}
           </a>
         </div>
+        {item.difficulty && <Badge variant={diff.variant}>{diff.label}</Badge>}
       </div>
 
-      <div className="space-y-4 p-4 sm:p-5">
+      <div className="space-y-4 p-5">
         {item.lapses >= 3 && item.mistake && (
-          <div className="border-l-2 border-warning bg-muted/30 px-3 py-2">
-            <div className="type-label mb-1 flex items-center gap-1.5 text-warning">
+          <div className="rounded-md border border-warn-border bg-warn-tint px-3.5 py-2.5">
+            <div className="type-label mb-1 flex items-center gap-1.5 text-warn">
               <AlertCircle className="h-3.5 w-3.5" /> Previous mistake
             </div>
-            <div className="text-sm font-mono whitespace-pre-wrap leading-relaxed text-foreground">
+            <div className="whitespace-pre-wrap font-mono text-xs leading-relaxed text-foreground">
               {item.mistake}
             </div>
           </div>
         )}
 
         <p className="type-caption">
-          Solve this problem on {item.platform === "LEETCODE" ? "LeetCode" : item.platform}, then record
+          Solve this problem on {platformName}, then record
           your outcome.
         </p>
 
         <div>
-          <div className="flex items-center gap-3">
-            <Clock className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <div className="flex items-center gap-2.5">
+            <Clock className="h-4 w-4 shrink-0 text-ink-3" />
             <input
               ref={minutesRef}
               type="number"
@@ -183,14 +193,14 @@ export function ReviewCardItem({ item, onComplete }: ReviewCardItemProps) {
               onAnimationEnd={(e) => e.currentTarget.classList.remove("shake")}
               aria-invalid={minutesMissing || undefined}
               className={cn(
-                "w-full max-w-xs border bg-background px-3 py-1.5 text-sm tabular-numbers text-foreground placeholder:text-muted-foreground transition-[border-color,box-shadow] duration-press ease focus:outline-none focus:ring-2 focus:ring-orange-500",
-                minutesMissing ? "border-warning" : "border-border"
+                "h-[34px] w-full max-w-xs rounded-sm border bg-surface px-3 text-sm tabular-nums text-foreground shadow-xs placeholder:text-ink-3 transition-[border-color,box-shadow] duration-press ease-out focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25",
+                minutesMissing ? "border-danger" : "border-border-strong"
               )}
               disabled={isSubmitting}
             />
           </div>
           {minutesMissing && (
-            <p className="idea-preview mt-1.5 pl-7 text-xs text-warning">
+            <p className="idea-preview mt-1.5 pl-6 text-xs text-danger">
               Enter minutes spent to mark as solved.
             </p>
           )}

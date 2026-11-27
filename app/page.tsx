@@ -1,23 +1,20 @@
-import React from 'react';
+import React from "react";
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
-import { SheetSection } from "@/components/ui/sheet-section";
-import { FigureCaption } from "@/components/ui/spec-sheet";
-import { PixelBlast } from "@/components/ui/pixel-blast";
 import { ForgettingCurveGraph } from "@/components/ui/forgetting-curve";
-import { HeroDemo } from "@/components/hero-demo";
-import { ShortcutKeycaps } from "@/components/ui/keycap-hint";
-import { ImportSources, ReviewCadences, PracticePatternsGrid } from "@/components/landing/landing-interactions";
-import { HairlineFigure } from "@/components/landing/hairline-figure";
-import { QueueFigure } from "@/components/figures/queue/figure";
+import { TodayHeroOnPage } from "@/components/landing/demos/today-hero";
+import { StepStill } from "@/components/landing/demos/step-stills";
+import { FeatureBento } from "@/components/landing/demos/feature-bento";
+import { ImportSources, ReviewCadences } from "@/components/landing/landing-interactions";
 import { JsonLd } from "@/components/json-ld";
 import { FaqList } from "@/components/faq-list";
+import { DitherScene } from "@/components/dither-scene";
 import { AUTHOR, GUIDE_PATH, LANDING_FAQ, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
-  // A page-level openGraph replaces the root one, so restate the fields it would drop.
   openGraph: { type: "website", url: "/", siteName: SITE_NAME, title: SITE_TITLE, description: SITE_DESCRIPTION },
 };
 
@@ -61,362 +58,205 @@ const STRUCTURED_DATA = [
   },
 ];
 
+const H2 = "text-balance text-[clamp(1.9rem,3.5vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.032em] text-ink-1";
+
+const STEPS = [
+  {
+    scene: "lilac",
+    still: "log",
+    day: "day 0",
+    lead: "Log it.",
+    copy: "Press ⌘K after you solve a problem. Save your time, the idea that cracked it, and what tripped you up.",
+  },
+  {
+    scene: "sky",
+    still: "recall",
+    day: "day 3",
+    lead: "Recall it.",
+    copy: "When it shows up in your daily queue, say the approach in plain English. You only re-code it if you've forgotten.",
+  },
+  {
+    scene: "meadow",
+    still: "gaps",
+    day: "day 9 onward",
+    lead: "Watch the gaps grow.",
+    copy: "A clean recall pushes it weeks away. Needing a hint brings it back in a few days.",
+  },
+] as const;
+
 // Signed-in visitors are redirected to /today by middleware, so this page is always the logged-out view.
 export default function HomePage() {
   return (
-    <div className="relative flex min-h-screen w-full justify-center bg-background font-sans text-foreground selection:bg-foreground selection:text-background">
-      <main className="min-h-screen w-full">
-        <JsonLd data={STRUCTURED_DATA} />
+    <div>
+      <JsonLd data={STRUCTURED_DATA} />
 
-        {/* ── Hero ── */}
-        <SheetSection className="relative" band="hero" flush>
-          <div className="relative z-10 flex max-w-3xl flex-col items-start px-6 py-20 sm:px-12 sm:py-32">
-            <p className="type-label mb-5 text-orange-600">DSA revision tracker · Spaced repetition</p>
-            <h1 className="idea-preview mb-6 text-3xl font-medium tracking-tight sm:text-5xl md:text-6xl">
-              Automate your DSA revision.
-            </h1>
-            <p className="mb-10 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Log each problem you solve. Hash-It schedules when to redo it, so your revision time
-              goes to the problems you&apos;re about to forget.
+      {/* ── Hero: headline, then the product standing in a dithered colour field ── */}
+      <section className="px-5 pt-20 sm:px-12 sm:pt-32">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
+          <h1 className="text-balance text-[clamp(2.5rem,5.4vw,4.4rem)] font-medium leading-[1.02] tracking-[-0.045em] text-ink-1 lg:col-span-7">
+            The DSA tracker that tells you what to <em className="accent">revise today.</em>
+          </h1>
+          <div className="lg:col-span-5 lg:pb-2">
+            <p className="max-w-[40ch] text-[16px] leading-[1.6] text-ink-2">
+              Log the problems you solve. Hash-It brings each one back right before you&apos;d forget it.
             </p>
-
-            <Link
-              href="/auth/signin"
-              className="pressable inline-flex items-center justify-center gap-2 border border-orange-500 bg-orange-500 px-7 py-3 text-sm font-medium text-white shadow-sm hover:bg-orange-600"
-            >
-              Get started
-            </Link>
-          </div>
-
-          <div className="relative border-t border-border bg-dither-25 px-6 py-10 sm:px-12 sm:py-16">
-            <div className="stagger-in mx-auto max-w-4xl">
-              <HeroDemo />
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link
+                href="/auth/signin"
+                className="pressable btn-ink link-arrow inline-flex h-10 items-center gap-2 rounded-sm px-5 text-sm font-medium"
+              >
+                <span>Start free with Google</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
           </div>
-        </SheetSection>
+        </div>
 
-        {/* ── Problem / Solution ── */}
-        <SheetSection band="stripe" flush>
-          <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
-            <div className="p-8 sm:p-12 lg:p-16">
-              <p className="type-label mb-3">The problem</p>
-              <h2 className="mb-4 text-xl font-medium tracking-tight">Tracking isn&apos;t revising</h2>
-              <p className="max-w-md text-base leading-relaxed text-muted-foreground">
-                I was already logging every problem I solved, and I still had no idea what to revise.
-                A list shows what you&apos;ve done. It can&apos;t show which problem from last month is
-                about to slip.
+        <div className="scene mt-16 px-4 pt-4 sm:mt-24 sm:px-24 sm:pt-24">
+          {/* Painted dawn landscape, anchored to the bottom so the meadow frames the window's base.
+              Light: a portrait version on phones, the wide one from sm up. Dark: the dusk painting. */}
+          <Image
+            src="/hero-scene-mobile.webp"
+            alt=""
+            fill
+            sizes="100vw"
+            className="-z-10 object-cover object-bottom sm:hidden dark:hidden"
+          />
+          <Image
+            src="/hero-scene.webp"
+            alt=""
+            fill
+            priority
+            sizes="(min-width: 1248px) 1152px, 100vw"
+            className="-z-10 hidden object-cover object-bottom sm:block dark:hidden"
+          />
+          <Image
+            src="/hero-scene-dark.webp"
+            alt=""
+            fill
+            sizes="(min-width: 1248px) 1152px, 100vw"
+            className="-z-10 hidden object-cover object-bottom dark:block"
+          />
+          <TodayHeroOnPage />
+        </div>
+      </section>
+
+      {/* ── The problem, stated plainly ── */}
+      <section className="landing-section">
+        <div className="mx-auto max-w-[760px] space-y-7 text-center text-[clamp(1.2rem,1.9vw,1.55rem)] leading-[1.45] tracking-[-0.018em] text-ink-3">
+          <p>
+            <span className="text-ink-1">You solved it once. In the interview, you blanked.</span> Solving a problem
+            once builds recognition, not recall. A week later the idea is mostly gone, and re-reading the editorial only
+            brings back the feeling that you knew it.
+          </p>
+          <p>
+            <span className="text-ink-1">Hash-It is a log that tells you what to revise.</span> Save each problem with the
+            idea that cracked it. Every day it picks the few that are about to slip.
+          </p>
+        </div>
+      </section>
+
+      {/* ── How it works: three coloured snapshots, one per moment ── */}
+      <section id="how-it-works" className="landing-section scroll-mt-14 pt-0 sm:pt-0">
+        <div className="mx-auto max-w-[640px] text-center">
+          <h2 className={H2}>Log a problem <em className="accent">in seconds.</em></h2>
+        </div>
+
+        <ol className="mt-16 grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-6">
+          {STEPS.map((step) => (
+            <li key={step.day}>
+              <div className="scene h-[300px]">
+                <DitherScene scene={step.scene} className="absolute inset-0 -z-10 h-full w-full" />
+                <StepStill step={step.still} />
+              </div>
+              <p className="mt-6 max-w-[38ch] text-[15px] leading-[1.6] text-ink-3">
+                <span className="font-medium text-ink-1">{step.lead}</span> {step.copy}
               </p>
-            </div>
-            <div className="bg-muted/5 p-8 sm:p-12 lg:p-16">
-              <p className="type-label mb-3 text-orange-600">The system</p>
-              <h2 className="mb-4 text-xl font-medium tracking-tight">Log once, revise on schedule</h2>
-              <p className="max-w-md text-base leading-relaxed text-muted-foreground">
-                Hit{" "}
-                <ShortcutKeycaps className="align-middle" />{" "}
-                to log a problem. Record the time, the core idea, and any mistakes. The next review
-                is scheduled automatically based on how you performed.
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* ── Why it works: a tinted band, centred, with the chart ── */}
+      <section id="retention" className="landing-section scroll-mt-14 pt-0 sm:pt-0">
+        <div className="mx-auto max-w-[620px] text-center">
+          <h2 className={H2}>Review right <em className="accent">before you forget.</em></h2>
+          <p className="mx-auto mt-5 max-w-[50ch] text-[15px] leading-[1.6] text-ink-2">
+            Each review resets the curve, and each reset makes the next drop slower. That&apos;s why the gaps can keep
+            growing.
+          </p>
+        </div>
+        <div className="mx-auto mt-14 max-w-[920px]">
+          <ForgettingCurveGraph />
+        </div>
+      </section>
+
+      {/* ── Routine: split, with the page's one dark panel ── */}
+      <section id="rhythms" className="landing-section scroll-mt-14 pt-0 sm:pt-0">
+        <ReviewCadences
+          intro={
+            <>
+              <h2 className={H2}>A day, a week, <em className="accent">a month.</em></h2>
+              <p className="mt-5 max-w-[42ch] text-[15px] leading-[1.6] text-ink-2">
+                Three habits, each short enough to keep.
               </p>
-            </div>
-          </div>
-        </SheetSection>
+            </>
+          }
+        />
+      </section>
 
-        {/* ── How it works ── */}
-        <SheetSection band="neutral" flush>
-          <header className="border-b border-border px-8 py-8 sm:px-12 sm:py-10">
-            <h2 className="text-2xl font-medium tracking-tight">How it works</h2>
-            <p className="mt-2 max-w-xl text-base leading-relaxed text-muted-foreground">
-              Solve, log, and redo it when it&apos;s due.
-            </p>
-          </header>
-
-          <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
-            <div className="divide-y divide-border stagger-in">
-              {/* Step 1 */}
-              <div className="space-y-3 p-8 sm:p-10 lg:p-12">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center border border-orange-500 text-[11px] font-semibold text-orange-600">
-                    1
-                  </span>
-                  <h3 className="text-base font-medium">Solve and log</h3>
-                </div>
-                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  Solve a problem on LeetCode. Log the time, the core insight, and what tripped you up.
-                </p>
-              </div>
-
-              {/* Step 2 */}
-              <div className="space-y-3 p-8 sm:p-10 lg:p-12">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center border border-orange-500 text-[11px] font-semibold text-orange-600">
-                    2
-                  </span>
-                  <h3 className="text-base font-medium">System schedules</h3>
-                </div>
-                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  FSRS estimates when you&apos;re likely to forget the problem and puts it in your queue that day. No manual scheduling.
-                </p>
-              </div>
-
-              {/* Step 3 */}
-              <div className="space-y-3 p-8 sm:p-10 lg:p-12">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center border border-orange-500 text-[11px] font-semibold text-orange-600">
-                    3
-                  </span>
-                  <h3 className="text-base font-medium">Re-solve and grow</h3>
-                </div>
-                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  Solve it cold and the gap before the next review grows, from days to weeks to months. Struggle and it comes back sooner.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-col justify-between bg-dither-25">
-              <div className="flex flex-1 items-center justify-center p-6 sm:p-10 lg:p-12">
-                <div className="w-full border border-border bg-background p-4 sm:p-6 shadow-xs">
-                  <QueueFigure />
-                </div>
-              </div>
-              <div className="border-t border-border px-8 py-4 sm:px-12">
-                <FigureCaption
-                  fig={1}
-                  title="Cards move through your queue and return at widening intervals."
-                  className="mt-0"
-                />
-              </div>
-            </div>
-          </div>
-        </SheetSection>
-
-        {/* ── Forgetting curve ── */}
-        <SheetSection band="stripe" flush>
-          <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-8 py-8 sm:px-12 sm:py-10">
-            <div>
-              <h2 className="text-2xl font-medium tracking-tight">
-                Spaced repetition, not guesswork
+      {/* ── Import ── */}
+      <section id="import" className="landing-section scroll-mt-14 pt-0 sm:pt-0">
+        <ImportSources
+          intro={
+            <>
+              <h2 className={H2}>
+                Bring what you&apos;ve <em className="accent">already solved.</em>
               </h2>
-              <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
-                FSRS estimates when you&apos;re likely to forget each problem. You re-solve those first and leave alone the ones you still remember.
+              <p className="mt-5 max-w-[44ch] text-[15px] leading-[1.6] text-ink-2">
+                A screenshot of your LeetCode progress page, a spreadsheet, or pasted CSV. Nothing to start from
+                scratch.
               </p>
-            </div>
-            <a
-              href="https://github.com/open-spaced-repetition/fsrs4anki"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 border-b border-orange-500 pb-0.5 text-xs text-orange-600 transition-colors hover:text-orange-700"
-            >
-              Read about FSRS
-              <ExternalLink className="h-3 w-3" />
-            </a>
-          </header>
+            </>
+          }
+        />
+      </section>
 
-          <div className="bg-dither-25 p-8 sm:p-12 lg:p-16">
-            <div className="mx-auto max-w-4xl border border-border bg-background p-6 sm:p-10 shadow-xs">
-              <ForgettingCurveGraph />
-            </div>
-          </div>
+      {/* ── Everything else: a bento of the features the sections above don't cover ── */}
+      <section id="features" className="landing-section scroll-mt-14 pt-0 sm:pt-0">
+        <div className="mx-auto max-w-[640px] text-center">
+          <h2 className={H2}>
+            More than <em className="accent">a queue.</em>
+          </h2>
+        </div>
+        <div className="mt-16">
+          <FeatureBento />
+        </div>
+      </section>
 
-          <div className="border-t border-border px-8 py-4 sm:px-12">
-            <FigureCaption
-              fig={2}
-              title="Without review, recall drops to near zero. Spaced reviews keep it high with widening intervals."
-              className="mt-0"
-            />
-          </div>
-        </SheetSection>
-
-        {/* ── Three cadences ── */}
-        <SheetSection band="neutral" flush>
-          <ReviewCadences />
-        </SheetSection>
-
-        {/* ── Entry example ── */}
-        <SheetSection band="stripe" flush>
-          <header className="border-b border-border px-8 py-8 sm:px-12 sm:py-10">
-            <h2 className="text-2xl font-medium tracking-tight">What an entry looks like</h2>
-            <p className="mt-2 max-w-xl text-base leading-relaxed text-muted-foreground">
-              Every logged problem records the core insight and the exact mistakes that cost you time.
+      {/* ── Questions ── */}
+      <section className="landing-section pt-0 sm:pt-0">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <div className="self-start lg:sticky lg:top-24 lg:col-span-4">
+            <h2 className="text-[clamp(1.7rem,3vw,2.25rem)] font-medium leading-[1.1] tracking-[-0.03em] text-ink-1">
+              Before you <em className="accent">start</em>
+            </h2>
+            <p className="mt-4 max-w-[32ch] text-[14px] leading-[1.6] text-ink-2">
+              The longer answers are in the{" "}
+              <Link
+                href={GUIDE_PATH}
+                className="font-medium text-ink-1 underline decoration-border-strong underline-offset-4 hover:decoration-ink-1"
+              >
+                spaced repetition guide
+              </Link>
+              .
             </p>
-          </header>
-
-          <div className="bg-dither-25 p-8 sm:p-12 lg:p-16">
-            <div className="mx-auto max-w-3xl divide-y divide-border border border-border bg-background text-sm shadow-xs">
-              <div className="p-6 sm:p-8">
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="text-base font-medium">#146. LRU Cache</span>
-                  <span className="border border-hard/35 px-2 py-0.5 text-[11px] text-hard">
-                    Hard
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-2 type-caption">
-                  <span className="border border-border px-2 py-1">Hash Table</span>
-                  <span className="border border-border px-2 py-1">Linked List</span>
-                  <span className="border border-border px-2 py-1">Design</span>
-                </div>
-              </div>
-              <div className="grid grid-cols-1 divide-y divide-border sm:grid-cols-[160px_1fr] sm:divide-x sm:divide-y-0">
-                <div className="bg-muted/5 px-6 py-5 type-label sm:px-8">Core idea</div>
-                <div className="px-6 py-5 leading-relaxed text-foreground sm:px-8">
-                  Keep a doubly linked list for the recent items, and a hash map pointing to the list
-                  nodes for O(1) access.
-                </div>
-              </div>
-              <div className="grid grid-cols-1 divide-y divide-border sm:grid-cols-[160px_1fr] sm:divide-x sm:divide-y-0">
-                <div className="bg-muted/5 px-6 py-5 type-label sm:px-8">Mistake log</div>
-                <div className="px-6 py-5 leading-relaxed text-foreground sm:px-8">
-                  <ul className="list-inside list-disc space-y-1.5">
-                    <li>Forgot to remove the tail when capacity is reached.</li>
-                    <li>Didn&apos;t update the hash map when moving a node to the head.</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
           </div>
-
-          <div className="border-t border-border px-8 py-4 sm:px-12">
-            <FigureCaption
-              fig={3}
-              title="Each entry captures the idea and mistakes, not just the solve."
-              className="mt-0"
-            />
-          </div>
-        </SheetSection>
-
-        {/* ── Practice preview ── */}
-        <SheetSection band="neutral" flush>
-          <header className="border-b border-border px-8 py-8 sm:px-12 sm:py-10">
-            <h2 className="text-2xl font-medium tracking-tight">Targeted practice by pattern</h2>
-            <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
-              Pick a pattern, get an easy&ndash;medium&ndash;hard set of problems you
-              haven&apos;t solved yet. Shuffle until you find ones that challenge you, then
-              log your attempt.
-            </p>
-          </header>
-
-          <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:divide-x md:divide-y-0">
-            <PracticePatternsGrid />
-            <div className="flex items-center justify-center bg-dither-25 p-6 sm:p-10 lg:p-12">
-              <div className="w-full border border-border bg-background p-3 sm:p-5 shadow-xs">
-                <HairlineFigure
-                  id="practice-patterns-iframe"
-                  page="hairline-practice-patterns.html"
-                  title="Interactive pattern practice field"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="border-t border-border px-8 py-4 sm:px-12">
-            <FigureCaption
-              fig={4}
-              title="Hover a pattern to inspect its cluster. Pick a pattern, get a graded problem set."
-              className="mt-0"
-            />
-          </div>
-        </SheetSection>
-
-        {/* ── LeetCode import ── */}
-        <SheetSection band="stripe" flush>
-          <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-8 py-8 sm:px-12 sm:py-10">
-            <div>
-              <h2 className="text-2xl font-medium tracking-tight">Bring your LeetCode history or DSA sheet</h2>
-              <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
-                Already solved a few hundred? Import them from a LeetCode screenshot, or upload the
-                DSA sheet you track in Excel or CSV. Reviews are spread over 60 days so day one
-                isn&apos;t a wall.
-              </p>
-            </div>
-            <Link
-              href="/auth/signin?callbackUrl=%2Fimport"
-              className="inline-flex items-center gap-1.5 border-b border-orange-500 pb-0.5 text-xs text-orange-600 transition-colors hover:text-orange-700"
-            >
-              Import your problems
-            </Link>
-          </header>
-          <ImportSources />
-        </SheetSection>
-
-        {/* ── Not Anki ── */}
-        <SheetSection flush>
-          <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
-            <div className="p-8 sm:p-12 lg:p-16">
-              <p className="type-label mb-3">Real practice</p>
-              <h2 className="mb-4 text-xl font-medium tracking-tight">Not a flashcard app</h2>
-              <p className="max-w-md text-base leading-relaxed text-muted-foreground">
-                Anki reviews text. Hash-It reviews problems. You re-solve from scratch, on the
-                real platform, under time pressure. The scheduling is the same science, and the
-                practice is real.
-              </p>
-            </div>
-            <div className="bg-muted/5 p-8 sm:p-12 lg:p-16">
-              <p className="type-label mb-3 text-orange-600">Adaptive retention</p>
-              <h2 className="mb-4 text-xl font-medium tracking-tight">Not a problem list</h2>
-              <p className="max-w-md text-base leading-relaxed text-muted-foreground">
-                NeetCode and Grind 75 tell you what to solve first. Hash-It tells you what to
-                solve again. Use any list to seed your log, and the schedule handles the revising.
-              </p>
-            </div>
-          </div>
-        </SheetSection>
-
-        {/* ── Closing CTA with PixelBlast frame ── */}
-        <SheetSection flush>
-          <div className="relative">
-            {/* PixelBlast border — all four sides */}
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-6 sm:h-8 overflow-hidden" aria-hidden="true">
-              <PixelBlast color="#f97316" pixelSize={4} />
-            </div>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-6 sm:h-8 overflow-hidden" aria-hidden="true">
-              <PixelBlast color="#f97316" pixelSize={4} />
-            </div>
-            <div className="pointer-events-none absolute inset-y-6 sm:inset-y-8 left-0 w-6 sm:w-8 overflow-hidden" aria-hidden="true">
-              <PixelBlast color="#f97316" pixelSize={4} />
-            </div>
-            <div className="pointer-events-none absolute inset-y-6 sm:inset-y-8 right-0 w-6 sm:w-8 overflow-hidden" aria-hidden="true">
-              <PixelBlast color="#f97316" pixelSize={4} />
-            </div>
-
-            <div className="px-6 py-20 text-center sm:py-28">
-              <div className="mx-auto max-w-xl space-y-7">
-                <h2 className="text-3xl font-medium tracking-tight sm:text-4xl">
-                  Your interview prep shouldn&apos;t rely on memory alone.
-                </h2>
-                <p className="text-base leading-relaxed text-muted-foreground">
-                  Start logging problems. The system handles the rest.
-                </p>
-                <Link
-                  href="/auth/signin"
-                  className="pressable inline-flex items-center justify-center gap-2 border border-orange-500 bg-orange-500 px-7 py-3 text-sm font-medium text-white shadow-sm hover:bg-orange-600"
-                >
-                  Get started
-                </Link>
-              </div>
-            </div>
-          </div>
-        </SheetSection>
-
-        {/* ── FAQ (mirrored in the FAQPage structured data above) ── */}
-        <SheetSection innerClassName="py-10 sm:py-14" band="neutral">
-          <div className="mx-auto max-w-2xl space-y-5">
-            <div className="space-y-2">
-              <h2 className="text-xl font-medium tracking-tight text-foreground">
-                Frequently asked questions about tracking DSA
-              </h2>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                New to spaced repetition for DSA? Read{" "}
-                <Link
-                  href={GUIDE_PATH}
-                  className="border-b border-orange-500 pb-0.5 text-orange-600 transition-colors hover:text-orange-700"
-                >
-                  how to remember DSA problems
-                </Link>
-                .
-              </p>
-            </div>
+          <div className="lg:col-span-8">
             <FaqList items={LANDING_FAQ} />
           </div>
-        </SheetSection>
-      </main>
+        </div>
+      </section>
     </div>
   );
 }

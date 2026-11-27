@@ -15,7 +15,7 @@ import {
 } from "@/lib/custom-fields";
 
 const inputClass =
-  "h-8 border border-border bg-background px-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring";
+  "h-[34px] rounded-sm border border-border-strong bg-surface px-2.5 text-xs text-ink-1 shadow-xs transition-[border-color,box-shadow] focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25";
 
 /** Settings section: the user's own columns (added via import or here). */
 export function CustomFieldsManager({ initialFields }: { initialFields?: CustomFieldDef[] } = {}) {
@@ -85,13 +85,13 @@ export function CustomFieldsManager({ initialFields }: { initialFields?: CustomF
   return (
     <div className="space-y-4">
       {fields.length === 0 ? (
-        <p className="border border-dashed border-border px-4 py-6 text-center type-caption">
+        <p className="rounded-lg border border-dashed border-border bg-surface-subtle/40 px-4 py-6 text-center type-caption">
           No custom fields yet. Import a sheet with your own columns, or add one below.
         </p>
       ) : (
-        <ul className="divide-y divide-border border border-border">
+        <ul className="overflow-hidden divide-y divide-border rounded-lg border border-border bg-surface shadow-xs">
           {fields.map((f, i) => (
-            <li key={f.id} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center">
+            <li key={f.id} className="flex flex-col gap-2.5 p-3.5 sm:flex-row sm:items-start">
               <input
                 aria-label="Field name"
                 value={f.label}
@@ -99,11 +99,15 @@ export function CustomFieldsManager({ initialFields }: { initialFields?: CustomF
                 onChange={(e) => update(i, { label: e.target.value })}
                 className={`${inputClass} min-w-0 flex-1`}
               />
-              <span className="type-label w-20 shrink-0" title={savedIds.has(f.id) ? "Type is fixed once saved" : undefined}>
+              <span
+                className="inline-flex h-[34px] w-20 shrink-0 items-center rounded-xs border border-border bg-surface-subtle px-2 type-label text-ink-2"
+                title={savedIds.has(f.id) ? "Type is fixed once saved" : undefined}
+              >
                 {TYPE_LABELS[f.type]}
               </span>
               {f.type === "select" && (
-                <input
+                <textarea
+                  rows={2}
                   aria-label={`${f.label} options`}
                   defaultValue={(f.options ?? []).join(", ")}
                   onBlur={(e) =>
@@ -119,16 +123,16 @@ export function CustomFieldsManager({ initialFields }: { initialFields?: CustomF
                     })
                   }
                   placeholder="Options, comma separated"
-                  className={`${inputClass} min-w-0 flex-1`}
+                  className="min-w-0 flex-1 resize-y rounded-sm border border-border-strong bg-surface px-2.5 py-1.5 text-xs leading-relaxed text-ink-1 shadow-xs transition-[border-color,box-shadow] focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25"
                 />
               )}
-              <div className="flex shrink-0 items-center gap-1">
+              <div className="flex h-[34px] shrink-0 items-center gap-1">
                 <button
                   type="button"
                   aria-label={`Move ${f.label} up`}
                   disabled={i === 0}
                   onClick={() => move(i, -1)}
-                  className="pressable p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30"
+                  className="pressable rounded-xs p-1.5 text-ink-3 hover:bg-surface-hover hover:text-ink-1 disabled:opacity-30"
                 >
                   <ArrowUp className="h-3.5 w-3.5" />
                 </button>
@@ -137,7 +141,7 @@ export function CustomFieldsManager({ initialFields }: { initialFields?: CustomF
                   aria-label={`Move ${f.label} down`}
                   disabled={i === fields.length - 1}
                   onClick={() => move(i, 1)}
-                  className="pressable p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30"
+                  className="pressable rounded-xs p-1.5 text-ink-3 hover:bg-surface-hover hover:text-ink-1 disabled:opacity-30"
                 >
                   <ArrowDown className="h-3.5 w-3.5" />
                 </button>
@@ -145,7 +149,7 @@ export function CustomFieldsManager({ initialFields }: { initialFields?: CustomF
                   type="button"
                   aria-label={`Delete ${f.label}`}
                   onClick={() => setFields((prev) => prev.filter((_, j) => j !== i))}
-                  className="pressable p-1.5 text-muted-foreground hover:bg-hard/10 hover:text-hard"
+                  className="pressable rounded-xs p-1.5 text-ink-3 hover:bg-danger-tint hover:text-danger"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -175,7 +179,7 @@ export function CustomFieldsManager({ initialFields }: { initialFields?: CustomF
             aria-label="New field type"
             value={newType}
             onChange={(e) => setNewType(e.target.value as CustomFieldType)}
-            className={inputClass}
+            className={`${inputClass} min-w-[140px] py-2 leading-4 pr-8`}
           >
             {CUSTOM_FIELD_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -183,7 +187,7 @@ export function CustomFieldsManager({ initialFields }: { initialFields?: CustomF
               </option>
             ))}
           </select>
-          <Button type="button" variant="secondary" size="sm" onClick={add} disabled={!newLabel.trim()}>
+          <Button type="button" variant="secondary" size="md" onClick={add} disabled={!newLabel.trim()}>
             <Plus className="h-3.5 w-3.5" /> Add
           </Button>
         </div>
@@ -205,7 +209,7 @@ export function CustomFieldsManager({ initialFields }: { initialFields?: CustomF
           )}
         </Button>
       </div>
-      {error && <p className="text-xs text-warning">{error}</p>}
+      {error && <p className="text-xs text-danger">{error}</p>}
     </div>
   );
 }

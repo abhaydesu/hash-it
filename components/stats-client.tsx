@@ -18,7 +18,7 @@ import type { AllStats, HeadlineStats, StatsSection, StreakStats } from "@/lib/s
 
 type SectionOf<K extends StatsSection["kind"]> = Extract<StatsSection, { kind: K }>;
 
-const DIFFICULTY_BAR: Record<string, string> = { EASY: "bg-easy", MEDIUM: "bg-medium", HARD: "bg-hard" };
+const DIFFICULTY_BAR: Record<string, string> = { EASY: "bg-positive", MEDIUM: "bg-warn", HARD: "bg-danger" };
 
 const GLOSSARY = [
   ["Re-solved without help", "Share of full re-solves from your queue rated Good or Easy. Recall checks are not counted."],
@@ -37,7 +37,7 @@ function Headline({ headline: h, streak }: { headline: HeadlineStats; streak: St
       <StreakBadge streak={streak} className="col-span-2 lg:col-span-1" />
       <SpecCell
         label="Re-solved without help"
-        value={h.totalAttempts > 0 ? <span className="text-easy">{(h.coldSolveRate * 100).toFixed(0)}%</span> : "–"}
+        value={h.totalAttempts > 0 ? <span className="text-positive">{(h.coldSolveRate * 100).toFixed(0)}%</span> : "–"}
         subvalue={`${h.coldSolveAttempts} of ${h.totalAttempts} re-solves`}
       />
       <SpecCell label="Problems practised" value={h.totalEntries} subvalue={`${h.totalCards} in review rotation`} />
@@ -50,11 +50,11 @@ function Headline({ headline: h, streak }: { headline: HeadlineStats; streak: St
         label="Typical solve time"
         value={
           <span className="flex items-baseline gap-1.5 tabular-nums">
-            <span className="text-easy">{minutes(h.medianMinutes.EASY)}</span>
-            <span className="font-normal text-muted-foreground/60">/</span>
-            <span className="text-medium">{minutes(h.medianMinutes.MEDIUM)}</span>
-            <span className="font-normal text-muted-foreground/60">/</span>
-            <span className="text-hard">{minutes(h.medianMinutes.HARD)}</span>
+            <span className="text-positive">{minutes(h.medianMinutes.EASY)}</span>
+            <span className="font-normal text-ink-3">/</span>
+            <span className="text-warn">{minutes(h.medianMinutes.MEDIUM)}</span>
+            <span className="font-normal text-ink-3">/</span>
+            <span className="text-danger">{minutes(h.medianMinutes.HARD)}</span>
           </span>
         }
         subvalue="Minutes · easy / med / hard"
@@ -76,13 +76,13 @@ function Activity({ activityMap }: { activityMap: Record<string, number> }) {
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="type-heading text-foreground">Practice activity</h2>
+          <h2 className="type-heading text-ink-1">Practice activity</h2>
           <span className="type-caption">Reviews logged per day</span>
         </div>
         <Select
           value={selectedYear}
           onChange={(e) => setSelectedYear(e.target.value)}
-          className="h-8 w-[140px] py-1 text-xs"
+          className="h-[30px] w-[148px] py-1.5 leading-4 text-xs"
           aria-label="Heatmap range"
         >
           <option value="last365">Last 365 days</option>
@@ -93,7 +93,7 @@ function Activity({ activityMap }: { activityMap: Record<string, number> }) {
           ))}
         </Select>
       </div>
-      <div className="overflow-x-auto border border-border bg-background p-4 sm:p-6">
+      <div className="overflow-x-auto rounded-lg border border-border bg-surface p-4 shadow-xs sm:p-6">
         <Heatmap data={activityMap} selectedYear={selectedYear} className="w-full" />
       </div>
     </>
@@ -105,7 +105,7 @@ function Activity({ activityMap }: { activityMap: Record<string, number> }) {
 function SectionHeading({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-2">
-      <h2 className="type-heading text-foreground">{children}</h2>
+      <h2 className="type-heading text-ink-1">{children}</h2>
       {aside && <span className="tabular-nums type-caption">{aside}</span>}
     </div>
   );
@@ -113,9 +113,12 @@ function SectionHeading({ children, aside }: { children: React.ReactNode; aside?
 
 function Bar({ fraction, className }: { fraction: number; className?: string }) {
   return (
-    <div className="h-1.5 w-full overflow-hidden bg-muted">
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle">
       <div
-        className={cn("h-full origin-left transition-transform duration-modal ease-in-out-strong", className ?? "bg-foreground/70")}
+        className={cn(
+          "h-full origin-left rounded-full transition-transform duration-modal ease-in-out-strong",
+          className ?? "bg-brand/80"
+        )}
         style={{ transform: `scaleX(${fraction})` }}
       />
     </div>
@@ -141,7 +144,7 @@ function Distribution({ section }: { section: SectionOf<"distribution"> }) {
                 {diff ? (
                   <Badge variant={diff.variant}>{diff.label}</Badge>
                 ) : (
-                  <span className="truncate font-medium text-foreground">{key}</span>
+                  <span className="truncate font-medium text-ink-1">{key}</span>
                 )}
                 <span className="shrink-0 tabular-nums type-caption">
                   {count} · {Math.round(fraction * 100)}%
@@ -179,7 +182,7 @@ function BooleanRatio({ section }: { section: SectionOf<"boolean_ratio"> }) {
     <div className="space-y-4">
       <SectionHeading aside={`${Math.round(fraction * 100)}% yes`}>{section.label}</SectionHeading>
       <div className="space-y-1.5">
-        <Bar fraction={fraction} className="bg-foreground/70" />
+        <Bar fraction={fraction} className="bg-brand" />
         <div className="flex items-center justify-between text-xs tabular-nums type-caption">
           <span>Yes · {trueCount}</span>
           <span>No · {falseCount}</span>
@@ -200,12 +203,14 @@ function KeywordCloud({ section }: { section: SectionOf<"keyword_cloud"> }) {
           <span
             key={kw.word}
             className={cn(
-              "inline-flex items-center gap-1.5 border border-border px-2 py-0.5 text-xs",
-              kw.count / top > 0.5 ? "bg-muted text-foreground" : "bg-background text-muted-foreground",
+              "inline-flex items-center gap-1.5 rounded-xs border px-2 py-0.5 text-xs",
+              kw.count / top > 0.5
+                ? "border-border-strong bg-surface-subtle text-ink-1"
+                : "border-border bg-surface text-ink-2",
             )}
           >
             <span className="font-medium">{kw.word}</span>
-            <span className="tabular-nums opacity-70">{kw.count}</span>
+            <span className="tabular-nums text-ink-3">{kw.count}</span>
           </span>
         ))}
       </div>
@@ -228,15 +233,15 @@ function LeechList({ section }: { section: SectionOf<"leech_list"> }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="flex items-center gap-2 type-heading text-destructive">
+        <h2 className="flex items-center gap-2 type-heading text-danger">
           <AlertTriangle className="h-4 w-4" /> {section.label}
         </h2>
-        <span className="tabular-nums type-caption text-destructive">
+        <span className="tabular-nums type-caption text-danger">
           {leechEntries.length} {leechEntries.length === 1 ? "problem" : "problems"}
         </span>
       </div>
 
-      <div className="divide-y divide-border border border-border bg-background">
+      <div className="overflow-hidden divide-y divide-border rounded-lg border border-border bg-surface shadow-xs">
         {leechEntries.map((leech) => {
           const diff = formatDifficulty(leech.difficulty);
           const href = safeHref(leech.url);
@@ -251,25 +256,25 @@ function LeechList({ section }: { section: SectionOf<"leech_list"> }) {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-1 font-medium text-foreground transition-colors hover:text-orange-600"
+                      className="flex items-center gap-1 font-medium text-ink-1 transition-colors hover:text-brand-ink"
                     >
                       {leech.title} <ExternalLink className="h-3 w-3 opacity-60" />
                     </a>
                   ) : (
-                    <span className="font-medium text-foreground">{leech.title}</span>
+                    <span className="font-medium text-ink-1">{leech.title}</span>
                   )}
                 </div>
                 <Link
                   href={`/problems/${leech.entryId}`}
-                  className="border border-border bg-background px-2.5 py-1 text-[11px] text-foreground transition-colors hover:bg-muted"
+                  className="btn-secondary inline-flex h-[30px] items-center rounded-sm px-2.5 text-xs font-medium"
                 >
                   View detail
                 </Link>
               </div>
 
               {leech.mistake && (
-                <div className="border-l-2 border-destructive bg-muted/30 p-2.5 text-xs text-foreground">
-                  <span className="mb-1 block type-label text-destructive">Mistake note</span>
+                <div className="rounded-sm border-l-2 border-danger bg-danger-tint/60 p-2.5 text-xs text-ink-1">
+                  <span className="mb-1 block type-label text-danger">Mistake note</span>
                   <div className="whitespace-pre-wrap font-mono leading-relaxed">{leech.mistake}</div>
                 </div>
               )}
@@ -339,7 +344,7 @@ export function StatsClient({ allStats, preferences }: { allStats: AllStats; pre
     <div>
       <SheetSection innerClassName="flex items-start justify-between gap-4 py-6">
         <div>
-          <h1 className="type-title text-foreground">Stats</h1>
+          <h1 className="type-title text-ink-1">Stats</h1>
           <p className="mt-1 type-caption">A summary of the problems you&apos;ve logged and how you&apos;ve done so far.</p>
         </div>
         {!isEmpty && (
@@ -387,7 +392,7 @@ export function StatsClient({ allStats, preferences }: { allStats: AllStats; pre
         {isEmpty && (
           <p className="type-caption">
             No problems logged yet.{" "}
-            <Link href="/import" className="text-foreground underline underline-offset-2 hover:text-orange-600">
+            <Link href="/import" className="font-medium text-brand-ink underline underline-offset-2 hover:text-brand">
               Import your history
             </Link>{" "}
             to see your stats fill in.
@@ -399,25 +404,34 @@ export function StatsClient({ allStats, preferences }: { allStats: AllStats; pre
         <>
           {rows.map((row) => (
             <SheetSection key={row.map((s) => s.sectionId).join("--")} innerClassName="py-6">
-              <div className={cn("grid grid-cols-1 gap-8", row.length === 2 && "md:grid-cols-2")}>
+              <div className={cn("grid grid-cols-1 gap-6", row.length === 2 && "md:grid-cols-2")}>
                 {row.map((s) => (
-                  <div key={s.sectionId}>{renderSection(s)}</div>
+                  <div
+                    key={s.sectionId}
+                    className={cn(
+                      "min-w-0",
+                      s.kind !== "leech_list" &&
+                        "rounded-lg border border-border bg-surface p-5 shadow-xs"
+                    )}
+                  >
+                    {renderSection(s)}
+                  </div>
                 ))}
               </div>
             </SheetSection>
           ))}
 
           <SheetSection innerClassName="py-6" last>
-            <details className="group border border-border bg-background text-xs">
-              <summary className="cursor-pointer list-none p-4 type-heading text-foreground marker:hidden">
-                <span className="mr-2 inline-block transition-transform group-open:rotate-90">›</span>
+            <details className="group overflow-hidden rounded-lg border border-border bg-surface text-xs shadow-xs">
+              <summary className="cursor-pointer list-none px-4 py-3.5 type-heading text-ink-1 transition-colors hover:bg-surface-hover/50 marker:hidden">
+                <span className="mr-2 inline-block text-ink-3 transition-transform group-open:rotate-90">›</span>
                 What these mean
               </summary>
               <dl className="divide-y divide-border border-t border-border">
                 {GLOSSARY.map(([term, definition]) => (
-                  <div key={term} className="grid gap-1 p-3 sm:grid-cols-[180px_1fr] sm:gap-4 sm:p-4">
-                    <dt className="font-medium text-foreground">{term}</dt>
-                    <dd className="text-muted-foreground">{definition}</dd>
+                  <div key={term} className="grid gap-1 p-3.5 sm:grid-cols-[190px_minmax(0,1fr)] sm:gap-4 sm:px-4">
+                    <dt className="font-medium text-ink-1">{term}</dt>
+                    <dd className="text-ink-2">{definition}</dd>
                   </div>
                 ))}
               </dl>

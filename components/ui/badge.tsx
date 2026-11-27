@@ -18,29 +18,28 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 /**
- * Quiet semantic badges. Difficulty uses coloured text + hairline, never large fills.
- * Orange is never a badge colour — it is reserved for interaction chrome.
+ * Quiet semantic badges. Difficulty uses restrained tint + translucent hairline.
  */
 function Badge({ className, variant = "default", ...props }: BadgeProps) {
   const styles: Record<NonNullable<BadgeProps["variant"]>, string> = {
-    default: "border border-border text-foreground",
-    outline: "border border-border text-foreground",
-    pattern: "border border-border bg-muted/40 text-muted-foreground",
-    flag: "border border-border text-foreground",
-    easy: "border border-easy/50 bg-easy/20 text-easy",
-    medium: "border border-medium/50 bg-medium/20 text-medium",
-    hard: "border border-hard/50 bg-hard/20 text-hard",
-    "status-unaided": "outcome-fill-good",
-    "status-help": "outcome-fill-hint",
-    "status-failed": "outcome-fill-failed",
-    overdue: "border border-warning/50 bg-warning/20 text-warning",
-    recall: "border border-recall/50 bg-recall/20 text-recall",
+    default: "border border-border bg-surface-subtle text-ink-2",
+    outline: "border border-border bg-surface text-ink-2",
+    pattern: "border border-border bg-surface-subtle text-ink-2",
+    flag: "border border-border-strong bg-surface text-foreground",
+    easy: "border border-positive-border bg-positive-tint text-easy",
+    medium: "border border-warn-border bg-warn-tint text-medium",
+    hard: "border border-danger-border bg-danger-tint text-hard",
+    "status-unaided": "border border-positive-border bg-positive-tint text-positive",
+    "status-help": "border border-brand-border bg-brand-tint text-brand-ink",
+    "status-failed": "border border-danger-border bg-danger-tint text-danger",
+    overdue: "border border-warn-border bg-warn-tint text-warning",
+    recall: "border border-brand-border bg-brand-tint text-recall",
   };
 
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 px-1.5 py-0.5 text-[11px] font-medium tracking-tight",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-xs px-2 py-0.5 text-[11px] font-medium tracking-tight",
         styles[variant],
         className
       )}

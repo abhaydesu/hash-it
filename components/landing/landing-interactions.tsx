@@ -1,538 +1,672 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
+import { Check, Sparkles, Timer } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { DitherScene, type SceneName } from "@/components/dither-scene";
 
-const cadences = ["Daily", "Weekly", "Monthly"] as const;
-type Cadence = (typeof cadences)[number];
+/* ── Shared: one surface whose content switches in place ───────────────────────────── */
 
-const queueItems = [
-  { number: 146, title: "LRU Cache", pattern: "Design", due: "Today" },
-  { number: 3, title: "Longest Substring Without Repeating Characters", pattern: "Sliding Window", due: "Today" },
-  { number: 200, title: "Number of Islands", pattern: "Graph", due: "Tomorrow" },
+/**
+ * One plate for several versions of a preview. The plate keeps its place and
+ * eases to the new content's height; the old content fades out before the new
+ * fades in, so two translucent versions never overlap. Chrome (border, fill,
+ * shadow) goes on the plate via className, never on the layers.
+ */
+function SwapPlate<K extends string>({
+  active,
+  layers,
+  className,
+}: {
+  active: K;
+  layers: Array<{ id: K; node: React.ReactNode }>;
+  className?: string;
+}) {
+  const refs = useRef<Partial<Record<K, HTMLDivElement | null>>>({});
+  const [height, setHeight] = useState<number | undefined>(undefined);
+
+  useLayoutEffect(() => {
+    const el = refs.current[active];
+    if (!el) return;
+    const measure = () => setHeight(el.offsetHeight);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [active]);
+
+  return (
+    <div className={cn("swap-plate", className)} style={{ height }}>
+      {layers.map((l) => (
+        <div
+          key={l.id}
+          ref={(el) => {
+            refs.current[l.id] = el;
+          }}
+          className="swap-plate-layer"
+          data-active={l.id === active}
+          aria-hidden={l.id !== active}
+          inert={l.id !== active}
+        >
+          {l.node}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ── 1. Review Cadence Switcher (Fixed Pill Bar + Plain-English Descriptions) ───────── */
+
+type CadenceId = "daily" | "weekly" | "monthly";
+
+const CADENCES: Array<{
+  id: CadenceId;
+  label: string;
+  headline: string;
+  description: string;
+}> = [
+  {
+    id: "daily",
+    label: "Daily queue",
+    headline: "15–20 min a day",
+    description:
+      "Clear what's due: 90-second recall checks for problems you still know, and full re-solves for the ones that slipped.",
+  },
+  {
+    id: "weekly",
+    label: "Weekly review",
+    headline: "10 min on Sunday",
+    description:
+      "Look back at what gave you trouble this week, then pick three problems to focus on next week.",
+  },
+  {
+    id: "monthly",
+    label: "Monthly mock",
+    headline: "90 min, once a month",
+    description:
+      "Five blind problems with the topic tags hidden until you submit, like a real interview.",
+  },
 ];
 
-function DailyPreview() {
-  return (
-    <div className="divide-y divide-border">
-      <div className="flex items-center justify-between px-4 py-3 sm:px-5">
-        <div>
-          <p className="text-sm font-medium">Due for review</p>
-          <p className="mt-1 text-xs text-muted-foreground">Your next problems, in order</p>
-        </div>
-        <span className="text-xs tabular-nums text-muted-foreground">2 today</span>
-      </div>
-      {queueItems.map((item) => (
-        <div key={item.number} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-5">
-          <div className="min-w-0">
-            <p className="truncate text-xs font-medium">#{item.number} · {item.title}</p>
-            <p className="mt-1 text-[11px] text-muted-foreground">{item.pattern}</p>
-          </div>
-          <span className="text-[11px] text-muted-foreground">{item.due}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function WeeklyPreview() {
-  const [revealed, setRevealed] = useState(false);
-  const [planned, setPlanned] = useState(false);
+function DailyPreviewStage() {
+  const [outcome, setOutcome] = useState<"cold" | "hint" | "saw">("cold");
+  const schedule =
+    outcome === "cold"
+      ? "Next review in 14 days"
+      : outcome === "hint"
+        ? "Next review in 4 days"
+        : "Re-queued tomorrow";
 
   return (
-    <div className="space-y-4 p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium">Weekly review</p>
-          <p className="mt-1 text-xs text-muted-foreground">Recall first, then check your notes</p>
-        </div>
-        <span className="text-xs text-muted-foreground">#146 · LRU Cache</span>
-      </div>
-      <div className="border border-border p-3 sm:p-4">
-        <p className="type-label">Core idea</p>
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          {revealed
-            ? "Use a hash map for O(1) lookup and a doubly linked list to keep the most recent item at the front."
-            : "Try to recall the approach before revealing your saved note."}
-        </p>
-        <button
-          type="button"
-          aria-pressed={revealed}
-          onClick={() => setRevealed((value) => !value)}
-          className="mt-3 border-b border-foreground/40 pb-0.5 text-[11px] text-foreground transition-colors hover:border-foreground"
-        >
-          {revealed ? "Hide note" : "Reveal note"}
-        </button>
-      </div>
-      <button
-        type="button"
-        aria-pressed={planned}
-        onClick={() => setPlanned((value) => !value)}
-        className={`flex w-full items-center gap-2 border px-3 py-2 text-left text-xs transition-colors ${planned ? "border-foreground text-foreground" : "border-border text-muted-foreground hover:text-foreground"}`}
-      >
-        <span className={`flex h-4 w-4 items-center justify-center border text-[10px] ${planned ? "border-foreground" : "border-border"}`} aria-hidden="true">
-          {planned ? "✓" : ""}
-        </span>
-        Add 3 problems to this week&apos;s plan
-      </button>
-    </div>
-  );
-}
-
-function MonthlyPreview() {
-  return (
-    <div className="divide-y divide-border">
-      <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-5">
-        <div>
-          <p className="text-sm font-medium">Monthly mock</p>
-          <p className="mt-1 text-xs text-muted-foreground">A timed set from your weaker patterns</p>
-        </div>
-        <span className="border border-border px-2 py-1 text-[11px] tabular-nums">90 min</span>
-      </div>
-      {[
-        ["01", "Problem 01", "Unrevealed"],
-        ["02", "Problem 02", "Unrevealed"],
-        ["03", "Problem 03", "Unrevealed"],
-        ["04", "Problem 04", "Unrevealed"],
-        ["05", "Problem 05", "Unrevealed"],
-      ].map(([number, pattern, state]) => (
-        <div key={number} className="flex items-center justify-between px-4 py-2.5 text-xs sm:px-5">
-          <span className="flex items-center gap-3">
-            <span className="type-label tabular-nums">{number}</span>
-            <span>{pattern}</span>
+    <div className="p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+        <div className="text-[14px] font-medium text-ink-1">
+          <span className="font-semibold">Today&apos;s queue</span>{" "}
+          <span className="text-ink-2">
+            updates every problem&apos;s next due date from your rating.
           </span>
-          <span className="text-[11px] text-muted-foreground">{state}</span>
         </div>
-      ))}
-    </div>
-  );
-}
-
-export function ReviewCadences() {
-  const [selected, setSelected] = useState<Cadence>("Daily");
-  const sectionRef = useRef<HTMLDivElement | null>(null);
-  const previewRef = useRef<HTMLDivElement | null>(null);
-  const blockRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const programmaticScrollUntilRef = useRef(0);
-
-  useEffect(() => {
-    let rafId = 0;
-
-    const updateActiveCadence = () => {
-      rafId = 0;
-      if (performance.now() < programmaticScrollUntilRef.current) return;
-
-      const isDesktop = window.innerWidth >= 768;
-
-      if (!isDesktop) {
-        const sectionEl = sectionRef.current;
-        if (!sectionEl) return;
-        const sectionRect = sectionEl.getBoundingClientRect();
-        // 56px matches the sticky top-14 navbar height; 440px is the mobile scroll track height
-        const scrolled = 56 - sectionRect.top;
-        if (scrolled < 146) {
-          setSelected("Daily");
-        } else if (scrolled < 293) {
-          setSelected("Weekly");
-        } else {
-          setSelected("Monthly");
-        }
-        return;
-      }
-
-      const previewEl = previewRef.current;
-      const blocks = blockRefs.current;
-      if (!previewEl || !blocks.length) return;
-
-      const previewRect = previewEl.getBoundingClientRect();
-      const targetY = (previewRect.top + previewRect.bottom) / 2;
-
-      let closestCadence: Cadence | null = null;
-      let minDistance = Infinity;
-
-      blocks.forEach((block, idx) => {
-        if (!block) return;
-        const rect = block.getBoundingClientRect();
-        const blockCenter = (rect.top + rect.bottom) / 2;
-        const distance = Math.abs(blockCenter - targetY);
-        if (distance < minDistance) {
-          minDistance = distance;
-          closestCadence = cadences[idx] ?? null;
-        }
-      });
-
-      if (closestCadence) {
-        setSelected(closestCadence);
-      }
-    };
-
-    const onScrollOrResize = () => {
-      if (rafId) return;
-      rafId = window.requestAnimationFrame(updateActiveCadence);
-    };
-
-    window.addEventListener("scroll", onScrollOrResize, { passive: true });
-    window.addEventListener("resize", onScrollOrResize, { passive: true });
-    updateActiveCadence();
-
-    return () => {
-      window.removeEventListener("scroll", onScrollOrResize);
-      window.removeEventListener("resize", onScrollOrResize);
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, []);
-
-  const handleScrollTo = (idx: number) => {
-    const cadence = cadences[idx];
-    if (cadence) setSelected(cadence);
-    programmaticScrollUntilRef.current = performance.now() + 650;
-
-    const sectionEl = sectionRef.current;
-    if (!sectionEl) return;
-
-    const sectionTop = sectionEl.getBoundingClientRect().top + window.scrollY;
-    const isDesktop = window.innerWidth >= 768;
-
-    if (!isDesktop) {
-      window.scrollTo({
-        top: sectionTop - 56 + idx * 220,
-        behavior: "smooth",
-      });
-      return;
-    }
-
-    const firstBlock = blockRefs.current[0];
-    const targetBlock = blockRefs.current[idx];
-
-    if (firstBlock && targetBlock) {
-      const delta = targetBlock.offsetTop - firstBlock.offsetTop;
-      // 56px matches the sticky top-14 navbar height
-      window.scrollTo({
-        top: sectionTop - 56 + delta,
-        behavior: "smooth",
-      });
-    } else {
-      targetBlock?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  };
-
-  const cadenceCopy = {
-    Daily: {
-      interval: "Every day",
-      title: "Re-solve what is due",
-      description: "Work through problems as they begin to fade. Your next reviews are already in order.",
-    },
-    Weekly: {
-      interval: "Every week",
-      title: "Recall, then review",
-      description: "Test what you remember before revealing your notes, then choose problems for the week ahead.",
-    },
-    Monthly: {
-      interval: "End of the month",
-      title: "Measure your progress",
-      description: "Take a timed, blind set drawn from your weaker patterns and compare your results over time.",
-    },
-  } satisfies Record<Cadence, { interval: string; title: string; description: string }>;
-
-  return (
-    <div ref={sectionRef} className="relative">
-      <div className="sticky top-14 z-20 pointer-events-none">
-        <header className="pointer-events-auto flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-6 py-5 sm:gap-6 sm:px-12 sm:py-6">
-          <h2 className="text-base font-medium tracking-tight sm:text-2xl">Three review cadences</h2>
-          <div className="flex items-center gap-1.5" role="group" aria-label="Choose a review cadence">
-            {cadences.map((cadence, idx) => (
-              <button
-                key={cadence}
-                type="button"
-                aria-pressed={selected === cadence}
-                onClick={() => handleScrollTo(idx)}
-                className={`border px-3 py-1.5 text-xs transition-colors motion-reduce:transition-none sm:px-4 ${
-                  selected === cadence
-                    ? "border-foreground bg-foreground text-background"
-                    : "border-border bg-background text-muted-foreground hover:bg-muted/30 hover:text-foreground"
-                }`}
-              >
-                {cadence}
-              </button>
-            ))}
-          </div>
-        </header>
-
-        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
-          <div className="pointer-events-auto border-b border-border bg-background bg-dither-25 p-6 sm:p-12 md:border-b-0 md:bg-transparent md:bg-none">
-            <div
-              ref={previewRef}
-              className="relative h-[280px] overflow-hidden border border-border bg-background shadow-xs"
-              aria-live="polite"
-            >
-              {cadences.map((cadence) => (
-                <div
-                  key={cadence}
-                  className="absolute inset-0 h-full w-full"
-                  style={{
-                    opacity: selected === cadence ? 1 : 0,
-                    transition: "opacity 500ms var(--ease-morph), transform 500ms var(--ease-morph)",
-                    transform: selected === cadence ? "scale(1)" : "scale(1.02)",
-                    pointerEvents: selected === cadence ? "auto" : "none",
-                  }}
-                >
-                  {cadence === "Daily" && <DailyPreview />}
-                  {cadence === "Weekly" && <WeeklyPreview />}
-                  {cadence === "Monthly" && <MonthlyPreview />}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Mobile-only cadence text panel inside the sticky stage */}
-          <div
-            className="pointer-events-auto relative h-[160px] overflow-hidden bg-background md:hidden"
-            aria-hidden="true"
-          >
-            {cadences.map((cadence) => (
-              <div
-                key={`mobile-text-${cadence}`}
-                className="absolute inset-0 flex flex-col justify-center space-y-2 px-8 py-5 sm:px-12"
-                style={{
-                  opacity: selected === cadence ? 1 : 0,
-                  transform: selected === cadence ? "translateY(0)" : "translateY(6px)",
-                  transition: "opacity 400ms var(--ease-morph), transform 400ms var(--ease-morph)",
-                  pointerEvents: selected === cadence ? "auto" : "none",
-                }}
-              >
-                <p className="type-label text-orange-600">{cadenceCopy[cadence].interval}</p>
-                <h3 className="text-base font-medium tracking-tight sm:text-lg">
-                  {cadenceCopy[cadence].title}
-                </h3>
-                <p className="max-w-sm text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                  {cadenceCopy[cadence].description}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="hidden md:block" aria-hidden="true" />
-        </div>
+        <span className="text-xs font-medium tabular-nums text-positive">
+          {schedule}
+        </span>
       </div>
 
-      {/* Mobile scroll track */}
-      <div className="h-[440px] md:hidden" aria-hidden="true" />
-
-      {/* Desktop 2-column scroll track */}
-      <div className="hidden md:-mt-[376px] md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:divide-x md:divide-border">
-        <div className="bg-dither-25" aria-hidden="true" />
-        <div className="flex flex-col px-8 py-10 sm:px-12 sm:py-12">
-          {cadences.map((cadence, idx) => (
-            <div
-              key={`text-${cadence}`}
-              data-cadence={cadence}
-              ref={(el) => {
-                blockRefs.current[idx] = el;
-              }}
-              className="flex min-h-[280px] flex-col justify-center space-y-3 py-8"
-              style={{
-                opacity: selected === cadence ? 1 : 0.35,
-                transition: "opacity 400ms var(--ease-morph)",
-              }}
-            >
-              <p className="type-label text-orange-600">{cadenceCopy[cadence].interval}</p>
-              <h3 className="text-xl font-medium tracking-tight">{cadenceCopy[cadence].title}</h3>
-              <p className="max-w-md text-base leading-relaxed text-muted-foreground">
-                {cadenceCopy[cadence].description}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const importSources = ["Screenshot", "Spreadsheet", "CSV"] as const;
-type ImportSource = (typeof importSources)[number];
-
-/** What the visitor actually does for each route. Screenshots go to the user's own LLM, not to us. */
-const importSteps: Record<ImportSource, string> = {
-  Screenshot:
-    "Screenshot your LeetCode progress page, give it to any LLM along with our prompt, and paste the CSV it returns.",
-  Spreadsheet: "Upload the Excel sheet you already track in. We read the first sheet and match the problems.",
-  CSV: "Upload or paste a CSV with a title or link for each problem. We match them and show a preview before anything is saved.",
-};
-
-function ScreenshotPreview() {
-  return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] h-full">
-      <div className="border border-border p-4">
-        <div className="flex items-center justify-between border-b border-border pb-2.5">
-          <span className="text-[11px] font-medium">LeetCode · Solved</span>
-          <span className="type-label">Progress</span>
-        </div>
-        <div className="mt-4 flex h-24 items-end gap-1 border-b border-border px-2">
-          {[20, 31, 25, 43, 35, 55, 47, 65, 53, 78, 60, 84].map((height, index) => (
-            <span key={index} className="flex-1 bg-foreground/15" style={{ height }} />
-          ))}
-        </div>
-        <p className="mt-2.5 text-[10px] text-muted-foreground">Accepted problems over time</p>
-      </div>
-      <div className="space-y-2.5 self-center">
-        <p className="type-label">Matched problems</p>
+      <div className="divide-y divide-border-subtle">
         {[
-          ["146", "LRU Cache"],
-          ["3", "Longest Substring…"],
-          ["200", "Number of Islands"],
-        ].map(([number, title]) => (
-          <div key={number} className="flex items-center gap-3 border-b border-border py-2.5 text-[11px]">
-            <span className="tabular-nums text-muted-foreground">#{number}</span>
-            <span className="truncate">{title}</span>
-            <span className="ml-auto text-muted-foreground">Matched</span>
+          {
+            number: 146,
+            title: "LRU Cache",
+            pattern: "Design",
+            lane: "Full re-solve",
+          },
+          {
+            number: 3,
+            title: "Longest Substring Without Repeating Characters",
+            pattern: "Sliding Window",
+            lane: "Quick recall · 2m",
+          },
+          {
+            number: 200,
+            title: "Number of Islands",
+            pattern: "Graph DFS",
+            lane: "Due in 2d",
+          },
+        ].map((item, idx) => (
+          <div
+            key={item.number}
+            className="flex flex-wrap items-center justify-between gap-3 py-3.5 text-[13px]"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="w-10 shrink-0 tabular-nums text-ink-3">
+                #{item.number}
+              </span>
+              <span
+                className={cn(
+                  "truncate font-medium",
+                  idx < 2 ? "text-ink-1" : "text-ink-2",
+                )}
+              >
+                {item.title}
+              </span>
+              <span className="hidden text-xs text-ink-3 sm:inline">
+                {item.pattern}
+              </span>
+            </div>
+            <span
+              className={cn(
+                "text-xs font-medium tabular-nums",
+                idx === 0 ? "text-brand-ink" : "text-ink-3",
+              )}
+            >
+              {item.lane}
+            </span>
           </div>
         ))}
       </div>
-    </div>
-  );
-}
 
-function SpreadsheetPreview() {
-  const rows = [
-    ["146", "LRU Cache", "Design"],
-    ["3", "Longest Substring", "Sliding Window"],
-    ["200", "Number of Islands", "Graph"],
-  ];
-  return (
-    <div className="overflow-x-auto h-full flex items-center">
-      <table className="w-full min-w-[430px] border-collapse text-left text-[11px]">
-        <thead>
-          <tr className="border-b border-border text-muted-foreground">
-            {["Problem", "Title", "Pattern", "Time"].map((heading) => (
-              <th key={heading} className="px-4 py-3 font-normal">{heading}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(([number, title, pattern], index) => (
-            <tr key={number} className="border-b border-border last:border-0">
-              <td className="px-4 py-3.5 tabular-nums text-muted-foreground">#{number}</td>
-              <td className="px-4 py-3.5">{title}</td>
-              <td className="px-4 py-3.5 text-muted-foreground">{pattern}</td>
-              <td className="px-4 py-3.5 text-muted-foreground">{["42m", "28m", "35m"][index]}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function CsvPreview() {
-  return (
-    <div className="overflow-x-auto p-6 sm:p-8 h-full flex flex-col justify-center">
-      <p className="mb-3.5 type-label">problems.csv</p>
-      <pre className="min-w-[430px] overflow-hidden text-[11px] leading-8 text-muted-foreground"><span className="text-foreground">number,title,pattern,time</span>{"\n146,LRU Cache,Design,42\n3,Longest Substring,Sliding Window,28\n200,Number of Islands,Graph,35"}</pre>
-    </div>
-  );
-}
-
-export function ImportSources() {
-  const [selected, setSelected] = useState<ImportSource>("Screenshot");
-  const [isHovered, setIsHovered] = useState(false);
-
-  useEffect(() => {
-    if (isHovered) return;
-    const interval = setInterval(() => {
-      setSelected((curr) => {
-        const idx = importSources.indexOf(curr);
-        return importSources[(idx + 1) % importSources.length];
-      });
-    }, 4000);
-    return () => clearInterval(interval);
-  }, [isHovered]);
-
-  return (
-    <div 
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-background px-8 py-4 sm:px-12">
-        <span className="type-label py-1">How to import</span>
-        <div className="flex items-center gap-2" role="group" aria-label="Choose an import source">
-          {importSources.map((source) => (
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
+        <span className="text-xs text-ink-3">Try rating #146:</span>
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              { id: "cold", label: "Solved cold", fill: "outcome-fill-good" },
+              { id: "hint", label: "Used hint", fill: "outcome-fill-hint" },
+              { id: "saw", label: "Saw solution", fill: "outcome-fill-failed" },
+            ] as const
+          ).map((btn) => (
             <button
-              key={source}
+              key={btn.id}
               type="button"
-              aria-pressed={selected === source}
-              onClick={() => setSelected(source)}
-              className={`border-b-2 px-3.5 py-2 text-xs transition-colors motion-reduce:transition-none ${selected === source ? "border-orange-500 text-foreground font-medium" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+              onClick={() => setOutcome(btn.id)}
+              className={cn(
+                "pressable flex h-[30px] items-center rounded-full border px-3.5 text-xs font-medium transition-colors",
+                outcome === btn.id
+                  ? btn.fill
+                  : "border-border-strong bg-surface text-ink-2 hover:text-ink-1",
+              )}
             >
-              {source}
+              {btn.label}
             </button>
           ))}
         </div>
       </div>
-      <div className="bg-dither-25 p-8 sm:p-12 lg:p-16">
-        <div className="relative min-h-64 overflow-hidden border border-border bg-background shadow-xs" aria-live="polite">
-          {importSources.map((source) => (
-            <div 
-              key={source} 
-              className="absolute inset-0 h-full w-full p-6 sm:p-8"
-              style={{ 
-                opacity: selected === source ? 1 : 0, 
-                transition: 'opacity 600ms var(--ease-morph), transform 600ms var(--ease-morph)',
-                transform: selected === source ? 'scale(1)' : 'scale(1.02)',
-                pointerEvents: selected === source ? 'auto' : 'none'
-              }}
-            >
-              {source === "Screenshot" && <ScreenshotPreview />}
-              {source === "Spreadsheet" && <SpreadsheetPreview />}
-              {source === "CSV" && <CsvPreview />}
-            </div>
-          ))}
+    </div>
+  );
+}
+
+function WeeklyPreviewStage() {
+  const [checked, setChecked] = useState<Record<number, boolean>>({
+    0: true,
+    1: true,
+    2: false,
+  });
+  const plan = [
+    { num: 56, title: "Merge Intervals", note: "Intervals" },
+    { num: 207, title: "Course Schedule", note: "Graph" },
+    { num: 139, title: "Word Break", note: "DP" },
+  ];
+  const doneCount = Object.values(checked).filter(Boolean).length;
+
+  return (
+    <div className="p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+        <div className="text-[14px] font-medium text-ink-1">
+          <span className="font-semibold">Next week&apos;s plan</span>{" "}
+          <span className="text-ink-2">
+            picked from this week&apos;s missed problems.
+          </span>
         </div>
-        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{importSteps[selected]}</p>
+        <span className="text-xs font-medium tabular-nums text-ink-2">
+          {doneCount} of 3 done
+        </span>
+      </div>
+
+      <div className="divide-y divide-border-subtle">
+        {plan.map((item, idx) => {
+          const isDone = !!checked[idx];
+          return (
+            <button
+              key={item.num}
+              type="button"
+              onClick={() => setChecked((c) => ({ ...c, [idx]: !isDone }))}
+              className="flex w-full items-center justify-between gap-3 py-3.5 text-left text-[13px] transition-colors hover:bg-surface-hover/50"
+            >
+              <span className="flex min-w-0 items-center gap-3">
+                <span
+                  className={cn(
+                    "flex h-4 w-4 shrink-0 items-center justify-center rounded-xs border transition-colors",
+                    isDone
+                      ? "border-brand bg-brand text-white"
+                      : "border-border-strong bg-surface",
+                  )}
+                >
+                  {isDone && <Check className="h-2.5 w-2.5" />}
+                </span>
+                <span
+                  className={cn(
+                    "truncate font-medium",
+                    isDone ? "text-ink-3 line-through" : "text-ink-1",
+                  )}
+                >
+                  <span className="tabular-nums text-ink-3">#{item.num}</span>{" "}
+                  {item.title}
+                </span>
+              </span>
+              <span className="shrink-0 text-xs text-ink-3">{item.note}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex items-center justify-between border-t border-border-subtle pt-4 text-xs text-ink-3">
+        <span>Needs extra focus: DP · Graphs</span>
+        <span className="tabular-nums text-warn">2 misses this week</span>
       </div>
     </div>
   );
 }
 
-export function PracticePatternsGrid() {
-  const patterns = [
-    { name: "Two Pointers", count: 18 },
-    { name: "Sliding Window", count: 12 },
-    { name: "Binary Search", count: 24 },
-    { name: "Dynamic Prog.", count: 42 },
-    { name: "BFS / DFS", count: 31 },
-    { name: "Backtracking", count: 15 },
-    { name: "Greedy", count: 22 },
-    { name: "Stack / Queue", count: 19 },
-  ];
-
-  const handleHover = (index: number) => {
-    const iframe = document.getElementById('practice-patterns-iframe') as HTMLIFrameElement;
-    if (iframe && iframe.contentWindow) {
-      iframe.contentWindow.postMessage({ hoverPattern: index }, '*');
-    }
-  };
+function MonthlyPreviewStage() {
+  const [submitted, setSubmitted] = useState(false);
 
   return (
-    <div className="grid h-full w-full grid-cols-2 gap-px bg-border sm:grid-cols-[1.12fr_1fr_1fr_1fr]">
-      {patterns.map((p, i) => {
-        const isLeftColMobile = i % 2 === 0;
-        const isLeftColSm = i % 4 === 0;
-        return (
-          <div
-            key={p.name}
-            onMouseEnter={() => handleHover(i)}
-            onMouseLeave={() => handleHover(-1)}
-            className={`flex min-h-36 flex-col justify-between bg-background py-6 pr-5 text-left transition-colors hover:bg-muted/15 ${
-              isLeftColMobile ? "pl-8" : "pl-5"
-            } ${isLeftColSm ? "sm:pl-12" : "sm:pl-5"}`}
-          >
-            <span className="type-label">Pattern</span>
-            <span className="text-sm font-medium text-foreground">{p.name}</span>
-            <span className="mt-3 text-xs tabular-nums text-muted-foreground">
-              {p.count} problems
-            </span>
-          </div>
-        );
-      })}
+    <div className="p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+        <div className="flex items-center gap-2 text-[14px] font-medium text-ink-1">
+          <Timer className="h-3.5 w-3.5 text-brand-ink" />
+          <span className="font-semibold">Five blind problems</span>
+          <span className="hidden text-ink-2 sm:inline">
+            — topic tags stay hidden.
+          </span>
+        </div>
+        <span className="text-xs font-medium tabular-nums text-ink-2">
+          68:14 remaining
+        </span>
+      </div>
+
+      <div className="space-y-2 py-4">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-xs tabular-nums text-ink-3">
+            Problem 2 of 5 · LC #146
+          </span>
+          <Badge variant={submitted ? "medium" : "outline"}>
+            {submitted ? "Medium · Design" : "Tags hidden"}
+          </Badge>
+        </div>
+        <div className="text-[16px] font-semibold tracking-tight text-ink-1">
+          LRU Cache
+        </div>
+        <p className="text-[13px] leading-relaxed text-ink-2">
+          Design a data structure supporting O(1) lookup and least-recently-used
+          eviction without hints or tags.
+        </p>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
+        <span className="text-xs text-ink-3">
+          {submitted
+            ? "Topics revealed after you submit."
+            : "2 problems to revisit + 3 fresh questions."}
+        </span>
+        <button
+          type="button"
+          onClick={() => setSubmitted((s) => !s)}
+          className="pressable btn-secondary h-[30px] rounded-full px-3.5 text-xs font-medium"
+        >
+          {submitted ? "Hide tags again" : "Simulate submit"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// Each routine gets its own time of day in the same landscape.
+const CADENCE_SCENE: Record<CadenceId, SceneName> = {
+  daily: "dawn",
+  weekly: "meadow",
+  monthly: "night",
+};
+
+/** Split section: the three routines as a list on the left, a live preview on a landscape panel. */
+export function ReviewCadences({ intro }: { intro?: React.ReactNode }) {
+  const [active, setActive] = useState<CadenceId>("daily");
+
+  return (
+    <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-14">
+      <div className="flex flex-col justify-center lg:col-span-5">
+        {intro}
+        <div
+          role="tablist"
+          aria-label="Review cadences"
+          aria-orientation="vertical"
+          className="mt-10 space-y-1"
+        >
+          {CADENCES.map((c) => {
+            const selected = active === c.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActive(c.id)}
+                className={cn(
+                  "block w-full rounded-md px-4 py-3.5 text-left transition-colors duration-press",
+                  selected
+                    ? "bg-surface shadow-xs ring-1 ring-border"
+                    : "hover:bg-surface-subtle",
+                )}
+              >
+                <span
+                  className={cn(
+                    "text-[15px] font-medium",
+                    selected ? "text-ink-1" : "text-ink-2",
+                  )}
+                >
+                  {c.label}
+                  <span className="ml-2 font-normal text-ink-3">
+                    {c.headline}
+                  </span>
+                </span>
+                <span
+                  className="disclose"
+                  data-open={selected}
+                  aria-hidden={!selected}
+                >
+                  <span>
+                    <span className="block pt-1.5 text-[14px] leading-[1.6] text-ink-2">
+                      {c.description}
+                    </span>
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="scene flex items-center justify-center p-5 sm:p-10 lg:col-span-7">
+        {/* All three scenes and previews stay mounted, so each preview keeps its own state. The new scene
+            fades in over the old one (never both half-transparent), and one plate eases between the
+            previews' heights while its content changes inside it. */}
+        {CADENCES.map((c) => (
+          <DitherScene
+            key={c.id}
+            scene={CADENCE_SCENE[c.id]}
+            className="scene-swap absolute inset-0 h-full w-full"
+            data-active={active === c.id}
+          />
+        ))}
+        <SwapPlate
+          active={active}
+          className="w-full max-w-[560px] rounded-[14px] border border-border bg-surface shadow-sheet"
+          layers={[
+            { id: "daily", node: <DailyPreviewStage /> },
+            { id: "weekly", node: <WeeklyPreviewStage /> },
+            { id: "monthly", node: <MonthlyPreviewStage /> },
+          ]}
+        />
+      </div>
+    </div>
+  );
+}
+
+/* ── 2. Spreadsheet & Import Source Workbench ─────────────────────────────────────── */
+
+type SourceTab = "screenshot" | "sheet" | "csv";
+
+const SOURCE_TABS: Array<{ id: SourceTab; label: string }> = [
+  { id: "screenshot", label: "LeetCode screenshot" },
+  { id: "sheet", label: "Spreadsheet / Excel" },
+  { id: "csv", label: "CSV text" },
+];
+
+const SOURCE_COPY: Record<
+  SourceTab,
+  {
+    heading: string;
+    body: string;
+    points: Array<{ lead: string; rest: string }>;
+  }
+> = {
+  screenshot: {
+    heading: "Import solved problems from a LeetCode screenshot",
+    body: "No browser extension or account login needed.",
+    points: [
+      {
+        lead: "Capture once.",
+        rest: "Take a screenshot of leetcode.com/progress and run our built-in prompt.",
+      },
+      {
+        lead: "Confirm confidence.",
+        rest: "Pick Cold, Used hint, or Saw solution before setting initial due dates.",
+      },
+    ],
+  },
+  sheet: {
+    heading: "Upload Notion, Google Sheets, or Excel trackers",
+    body: "Drop an .xlsx or .csv file with zero manual reformatting.",
+    points: [
+      {
+        lead: "Auto-matched columns.",
+        rest: "Maps problem number, title, topic, time, and any extra columns.",
+      },
+      {
+        lead: "Keep your notes.",
+        rest: "Extra spreadsheet columns are preserved right inside each problem.",
+      },
+    ],
+  },
+  csv: {
+    heading: "Paste raw CSV or TSV rows directly",
+    body: "Move personal spreadsheets or exports in a few seconds.",
+    points: [
+      {
+        lead: "Duplicate guard.",
+        rest: "Matches problem numbers cleanly so existing entries never double up.",
+      },
+      {
+        lead: "Spreads reviews evenly.",
+        rest: "Adds your solved problems straight into your review schedule without a backlog spike.",
+      },
+    ],
+  },
+};
+
+const SHEET_SAMPLE: Array<[number, string, string, string]> = [
+  [146, "LRU Cache", "Design", "42 min"],
+  [
+    3,
+    "Longest Substring Without Repeating Characters",
+    "Sliding Window",
+    "28 min",
+  ],
+  [200, "Number of Islands", "Graph · DFS", "35 min"],
+];
+
+export function ImportSources({ intro }: { intro?: React.ReactNode }) {
+  const [source, setSource] = useState<SourceTab>("screenshot");
+
+  // Mirror of the Routine split: the preview sits on the left, the story on the right.
+  return (
+    <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+      <div className="lg:order-last lg:col-span-5">
+        {intro}
+        <div
+          className="mt-8 segmented-track"
+          role="tablist"
+          aria-label="Import source preview"
+        >
+          {SOURCE_TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={source === t.id}
+              onClick={() => setSource(t.id)}
+              className={cn(
+                "segmented-thumb px-3.5",
+                source === t.id && "segmented-thumb-active",
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <SwapPlate
+          active={source}
+          className="mt-6"
+          layers={SOURCE_TABS.map((t) => {
+            const c = SOURCE_COPY[t.id];
+            return {
+              id: t.id,
+              node: (
+                <div className="space-y-3 text-[14px] leading-relaxed">
+                  <p className="text-ink-2">
+                    <strong className="font-medium text-ink-1">
+                      {c.heading}.
+                    </strong>{" "}
+                    {c.body}
+                  </p>
+                  {c.points.map((pt) => (
+                    <p key={pt.lead} className="text-ink-2">
+                      <strong className="font-medium text-ink-1">
+                        {pt.lead}
+                      </strong>{" "}
+                      {pt.rest}
+                    </p>
+                  ))}
+                </div>
+              ),
+            };
+          })}
+        />
+      </div>
+
+      <div className="scene flex flex-col justify-center p-4 sm:p-8 lg:col-span-7 lg:min-h-[410px]">
+        <DitherScene
+          scene="sky"
+          className="absolute inset-0 -z-10 h-full w-full"
+        />
+        <SwapPlate
+          active={source}
+          className="rounded-[12px] border border-border bg-surface shadow-xs"
+          layers={[
+            {
+              id: "screenshot",
+              node: (
+                <div>
+                  <div className="flex items-center justify-between border-b border-border bg-surface-subtle/50 px-4 py-2.5 text-xs">
+                    <span className="font-mono text-[11px] text-ink-2">
+                      leetcode.com/progress
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-medium text-brand-ink">
+                      <Sparkles className="h-3 w-3" /> 3 matched
+                    </span>
+                  </div>
+                  <div className="divide-y divide-border">
+                    {SHEET_SAMPLE.map(([number, title, pattern, time]) => (
+                      <div
+                        key={number}
+                        className="flex items-center justify-between gap-3 px-4 py-3 text-[13px]"
+                      >
+                        <div className="min-w-0 truncate">
+                          <span className="tabular-nums text-ink-3">
+                            #{number}
+                          </span>
+                          <span
+                            className="mx-1.5 text-ink-3"
+                            aria-hidden="true"
+                          >
+                            ·
+                          </span>
+                          <span className="font-medium text-ink-1">
+                            {title}
+                          </span>
+                        </div>
+                        <span className="shrink-0 text-xs tabular-nums text-ink-3">
+                          {pattern} · {time}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ),
+            },
+            {
+              id: "sheet",
+              node: (
+                <div className="overflow-x-auto">
+                  <div className="flex items-center justify-between border-b border-border bg-surface-subtle/50 px-3 py-1.5 text-[11px] text-ink-3">
+                    <span>dsa_tracker_export.xlsx</span>
+                    <span>Auto-mapped</span>
+                  </div>
+                  <table className="w-full border-collapse text-left text-[12.5px]">
+                    <thead className="border-b border-border bg-surface-subtle/70 text-[11px] font-medium text-ink-3">
+                      <tr>
+                        <th className="w-8 border-r border-border-subtle px-2.5 py-1.5 text-center" />
+                        <th className="border-r border-border-subtle px-3 py-1.5">
+                          A · Number
+                        </th>
+                        <th className="border-r border-border-subtle px-3 py-1.5">
+                          B · Problem
+                        </th>
+                        <th className="border-r border-border-subtle px-3 py-1.5">
+                          C · Topic
+                        </th>
+                        <th className="px-3 py-1.5 text-right">D · Time</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {SHEET_SAMPLE.map(
+                        ([number, title, pattern, time], idx) => (
+                          <tr key={number}>
+                            <td className="border-r border-border-subtle bg-surface-subtle/40 px-2.5 py-2.5 text-center text-[11px] tabular-nums text-ink-3">
+                              {idx + 1}
+                            </td>
+                            <td className="border-r border-border-subtle px-3 py-2.5 tabular-nums text-ink-2">
+                              #{number}
+                            </td>
+                            <td className="max-w-[180px] truncate border-r border-border-subtle px-3 py-2.5 font-medium text-ink-1">
+                              {title}
+                            </td>
+                            <td className="border-r border-border-subtle px-3 py-2.5 text-ink-2">
+                              {pattern}
+                            </td>
+                            <td className="px-3 py-2.5 text-right tabular-nums text-ink-2">
+                              {time}
+                            </td>
+                          </tr>
+                        ),
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              ),
+            },
+            {
+              id: "csv",
+              node: (
+                <div>
+                  <div className="flex items-center justify-between border-b border-border bg-surface-subtle/50 px-4 py-2 text-xs text-ink-3">
+                    <span>clipboard.csv</span>
+                    <span className="tabular-nums">4 lines</span>
+                  </div>
+                  <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-ink-2">
+                    <span className="font-medium text-ink-1">
+                      number,title,topic,minutes
+                    </span>
+                    {
+                      "\n146,LRU Cache,Design,42\n3,Longest Substring,Sliding Window,28\n200,Number of Islands,Graph,35"
+                    }
+                  </pre>
+                </div>
+              ),
+            },
+          ]}
+        />
+      </div>
     </div>
   );
 }

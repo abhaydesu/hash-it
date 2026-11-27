@@ -10,7 +10,7 @@ function Loader({ className, size = "md", ...props }: LoaderProps) {
   return (
     <div
       className={cn(
-        "skeleton bg-dither-25",
+        "skeleton rounded-sm bg-surface-subtle",
         {
           "h-3 w-24": size === "sm",
           "h-8 w-48": size === "md",
@@ -30,15 +30,15 @@ function PageSkeleton({ rows = 4 }: { rows?: number }) {
         <Loader className="h-8 w-40" />
         <Loader className="h-3 w-64" />
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px border border-border bg-border">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-lg border border-border bg-border shadow-xs">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="bg-background p-4 space-y-2">
+          <div key={i} className="bg-surface p-4 space-y-2">
             <Loader className="h-3 w-20" />
             <Loader className="h-7 w-14" />
           </div>
         ))}
       </div>
-      <div className="skeleton border border-border bg-dither-25" style={{ height: `${rows * 4}rem` }} />
+      <div className="skeleton rounded-lg border border-border bg-surface-subtle" style={{ height: `${rows * 4}rem` }} />
     </div>
   );
 }

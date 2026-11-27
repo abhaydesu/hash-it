@@ -76,20 +76,20 @@ export function KeyboardShortcutsModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4"
+      className="ui-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[2px] dark:bg-black/60"
       onClick={(e) => {
         if (e.target === e.currentTarget) setIsOpen(false);
       }}
     >
       <div
-        className="w-full max-w-lg border border-border bg-background p-5 shadow-lg"
+        className="ui-modal w-full max-w-lg rounded-lg border border-border-strong bg-surface p-5 shadow-sheet"
         role="dialog"
         aria-modal="true"
         aria-labelledby="shortcuts-title"
       >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2 text-foreground">
-            <Keyboard className="h-4 w-4 text-muted-foreground" />
+            <Keyboard className="h-4 w-4 text-ink-3" />
             <h2 id="shortcuts-title" className="text-sm font-semibold tracking-tight">
               Keyboard shortcuts
             </h2>
@@ -97,7 +97,7 @@ export function KeyboardShortcutsModal() {
           <button
             type="button"
             onClick={() => setIsOpen(false)}
-            className="pressable p-1 text-muted-foreground hover:text-foreground"
+            className="pressable rounded-xs p-1 text-ink-3 hover:bg-surface-subtle hover:text-foreground"
             aria-label="Close shortcuts"
           >
             <X className="h-4 w-4" />
@@ -108,10 +108,10 @@ export function KeyboardShortcutsModal() {
           {shortcuts.map((s) => (
             <div
               key={s.key}
-              className="flex items-center justify-between px-2 py-1.5"
+              className="flex items-center justify-between rounded-sm px-2 py-1.5 hover:bg-surface-subtle/60"
             >
-              <span className="text-muted-foreground">{s.desc}</span>
-              <kbd className="border border-border bg-muted/50 px-2 py-0.5 text-foreground font-mono text-[11px]">
+              <span className="text-ink-2">{s.desc}</span>
+              <kbd className="rounded-xs border border-border-strong bg-surface-subtle px-2 py-0.5 font-mono text-[11px] tabular-nums text-foreground">
                 {s.key}
               </kbd>
             </div>
@@ -119,7 +119,7 @@ export function KeyboardShortcutsModal() {
         </div>
 
         <div className="mt-4 border-t border-border pt-3 text-right">
-          <span className="text-xs text-muted-foreground">Press Esc to close</span>
+          <span className="text-xs text-ink-3">Press Esc to close</span>
         </div>
       </div>
     </div>

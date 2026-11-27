@@ -21,7 +21,7 @@ const TooltipContent = React.forwardRef<
       sideOffset={sideOffset}
       data-instant={instant ? "" : undefined}
       className={cn(
-        "ui-tooltip z-50 overflow-hidden border bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md",
+        "ui-tooltip z-50 overflow-hidden rounded-sm border border-border-strong bg-surface px-2.5 py-1.5 text-xs text-foreground shadow-sm",
         instant && "ui-tooltip-instant",
         className
       )}

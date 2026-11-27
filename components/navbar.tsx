@@ -6,13 +6,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Logs, Search } from "lucide-react";
+import { Logs } from "lucide-react";
 import { openLogProblem } from "@/lib/log-problem";
 import { cn } from "@/lib/utils";
-import { isMarketingPath } from "@/lib/site";
+import { GUIDE_PATH, isMarketingPath } from "@/lib/site";
 import { UserMenu } from "@/components/user-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { SheetSection } from "@/components/ui/sheet-section";
 import { MonthlyMockNavControls } from "@/components/monthly-mock-nav";
 import { useIsMac } from "@/lib/use-is-mac";
 import { ShortcutKeycaps } from "@/components/ui/keycap-hint";
@@ -55,9 +54,12 @@ export function SidebarNav({ showRoadmap = false }: { showRoadmap?: boolean }) {
   }
 
   return (
-    <div className="sticky top-14 z-30 bg-background before:absolute before:inset-y-0 before:left-1/2 before:z-0 before:w-screen before:-translate-x-1/2 before:bg-background before:content-['']">
-      <SheetSection band="none">
-        <nav className="flex items-center gap-1 overflow-x-auto py-2 scrollbar-none text-xs">
+    <div className="sticky top-14 z-30 border-b border-border bg-surface-elevated backdrop-blur-md">
+      <div className="sheet-inner">
+        <nav
+          aria-label="Workspace navigation"
+          className="flex items-center gap-1 overflow-x-auto py-2 text-xs scrollbar-none md:overflow-x-visible"
+        >
           {items.map((item) => {
             const isActive =
               pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
@@ -67,15 +69,16 @@ export function SidebarNav({ showRoadmap = false }: { showRoadmap?: boolean }) {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 onClick={() => {
                   if (!isActive) setPendingHref(item.href);
                 }}
                 className={cn(
-                  "pressable whitespace-nowrap border px-2.5 py-1",
+                  "pressable whitespace-nowrap rounded-sm border px-2.5 py-1",
                   isActive
-                    ? "border-orange-500 bg-orange-50 text-orange-700 font-medium dark:bg-orange-500/10 dark:text-orange-400"
-                    : "border-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground",
-                  isPending && "bg-muted/60 text-foreground"
+                    ? "border-border-strong bg-surface font-medium text-foreground shadow-xs"
+                    : "border-transparent text-ink-2 hover:bg-surface-subtle hover:text-foreground",
+                  isPending && "bg-surface-subtle text-foreground"
                 )}
               >
                 {item.label}
@@ -83,29 +86,62 @@ export function SidebarNav({ showRoadmap = false }: { showRoadmap?: boolean }) {
             );
           })}
         </nav>
-      </SheetSection>
+      </div>
     </div>
   );
 }
 
+const marketingLinks = [
+  { hash: "#how-it-works", label: "How it works" },
+  { hash: "#retention", label: "Why it works" },
+  { hash: "#rhythms", label: "Routine" },
+  { hash: "#import", label: "Import" },
+];
+
 export function Navbar({ user, userMenu, contestReminder, streak }: NavbarProps) {
   const pathname = usePathname();
+  const isLanding = pathname === "/";
   const isMarketingPage = isMarketingPath(pathname);
   const isMac = useIsMac();
   const [logPressed, setLogPressed] = useState(false);
 
+  // One header for the whole site: same height, logo, surface and hairline in the app and on marketing pages.
   return (
-    <header className="sticky top-0 z-40 w-full bg-background before:absolute before:inset-y-0 before:left-1/2 before:z-0 before:w-screen before:-translate-x-1/2 before:bg-background before:content-['']">
-      <SheetSection band="none">
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-surface-elevated backdrop-blur-md">
+      <div className={isMarketingPage ? "px-5 sm:px-8" : "sheet-inner"}>
         <div className="flex h-14 items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="pressable flex items-center gap-2 text-orange-600 hover:text-orange-700"
-            aria-label="Hash-It home"
-          >
-            <Image src="/logo-2.svg" alt="" width={24} height={24} className="h-6 w-6 object-contain dark:hidden" />
-            <Image src="/logo-1.svg" alt="" width={24} height={24} className="hidden h-6 w-6 object-contain dark:block" />
-          </Link>
+          <div className="flex min-w-0 items-center gap-6">
+            <Link
+              href="/"
+              className="pressable flex shrink-0 items-center gap-2.5 rounded-xs py-1 text-foreground"
+              aria-label="Hash-It home"
+            >
+              <Image src="/logo-2.svg" alt="" width={22} height={22} className="h-[22px] w-[22px] object-contain dark:hidden" />
+              <Image src="/logo-1.svg" alt="" width={22} height={22} className="hidden h-[22px] w-[22px] object-contain dark:block" />
+              <span className="text-[14px] font-semibold tracking-[-0.025em] text-foreground">Hash-It</span>
+            </Link>
+
+            {isMarketingPage && (
+              <nav aria-label="Site" className="hidden items-center gap-0.5 whitespace-nowrap text-[13px] md:flex">
+                {marketingLinks.map((link) => (
+                  <Link
+                    key={link.hash}
+                    href={isLanding ? link.hash : `/${link.hash}`}
+                    className="rounded-sm px-2.5 py-1 text-ink-2 transition-colors duration-press hover:bg-surface-subtle hover:text-ink-1"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+                <Link
+                  href={GUIDE_PATH}
+                  aria-current={pathname.startsWith(GUIDE_PATH) ? "page" : undefined}
+                  className="rounded-sm px-2.5 py-1 text-ink-2 transition-colors duration-press hover:bg-surface-subtle hover:text-ink-1 aria-[current=page]:text-ink-1"
+                >
+                  Guide
+                </Link>
+              </nav>
+            )}
+          </div>
 
           <div className="flex items-center gap-2">
             {!isMarketingPage && (
@@ -115,7 +151,7 @@ export function Navbar({ user, userMenu, contestReminder, streak }: NavbarProps)
                   onClick={() => {
                     openLogProblem();
                   }}
-                  className="pressable flex h-8 w-8 items-center justify-center border border-border bg-background text-muted-foreground hover:bg-muted/50 hover:text-foreground sm:hidden"
+                  className="pressable btn-secondary flex h-8 w-8 items-center justify-center rounded-sm text-ink-2 sm:hidden"
                   aria-label="Log problem"
                 >
                   <Logs className="h-3.5 w-3.5" />
@@ -131,11 +167,9 @@ export function Navbar({ user, userMenu, contestReminder, streak }: NavbarProps)
                   onPointerUp={() => setLogPressed(false)}
                   onPointerLeave={() => setLogPressed(false)}
                   aria-keyshortcuts={isMac === null ? undefined : isMac ? "Meta+K" : "Control+K"}
-                  className="pressable hidden h-8 items-center justify-between gap-2 border border-border bg-background px-2 text-xs text-muted-foreground hover:bg-muted/50 hover:text-foreground sm:flex"
+                  className="pressable btn-secondary hidden h-8 items-center justify-between gap-2.5 rounded-sm px-2.5 text-xs text-ink-2 hover:text-foreground sm:flex"
                 >
-                  <span>
-                    <span className="font-medium">Log problem</span>
-                  </span>
+                  <span className="font-medium text-foreground">Log problem</span>
                   <ShortcutKeycaps pressed={logPressed} />
                 </button>
               </>
@@ -144,7 +178,7 @@ export function Navbar({ user, userMenu, contestReminder, streak }: NavbarProps)
             {isMarketingPage && (
               <Link
                 href="/today"
-                className="pressable hidden h-8 items-center border border-border bg-background px-2.5 text-xs font-medium text-muted-foreground hover:bg-muted/50 hover:text-foreground sm:inline-flex"
+                className="pressable btn-ghost hidden h-8 items-center rounded-sm px-3 text-xs font-medium sm:inline-flex"
               >
                 Dashboard
               </Link>
@@ -156,7 +190,7 @@ export function Navbar({ user, userMenu, contestReminder, streak }: NavbarProps)
 
             {!isMarketingPage && contestReminder}
 
-            <ThemeToggle className="h-8 w-8" />
+            <ThemeToggle className="h-8 w-8 !rounded-sm" />
 
             {userMenu ??
               (user ? (
@@ -164,14 +198,14 @@ export function Navbar({ user, userMenu, contestReminder, streak }: NavbarProps)
               ) : (
                 <Link
                   href="/auth/signin"
-                  className="pressable inline-flex h-8 items-center border border-orange-500 bg-orange-500 px-2.5 text-xs font-medium text-white hover:bg-orange-600"
+                  className="pressable btn-ink inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-sm px-3 text-xs font-medium"
                 >
                   Sign in
                 </Link>
               ))}
           </div>
         </div>
-      </SheetSection>
+      </div>
     </header>
   );
 }

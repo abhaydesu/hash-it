@@ -1,8 +1,8 @@
 "use client";
 import React from "react";
 
-import { useState, useTransition } from "react";
-import { ExternalLink, RefreshCw, CheckCircle2 } from "lucide-react";
+import { useRef, useState, useTransition } from "react";
+import { RefreshCw, CheckCircle2 } from "lucide-react";
 import { cn, safeHref } from "@/lib/utils";
 import { fetchPracticeSet } from "@/app/actions/practice-actions";
 
@@ -18,21 +18,12 @@ interface ProblemSet {
   hard: PracticeProblem | null;
 }
 
-function difficultyColor(d: string) {
-  if (d === "EASY") return "text-easy border-easy/35";
-  if (d === "MEDIUM") return "text-medium border-medium/35";
-  return "text-hard border-hard/35";
-}
-
 function ProblemCard({
   problem,
-  onLog,
 }: {
   problem: PracticeProblem;
-  onLog: (problemId: string) => void;
 }) {
-  const [logging, setLogging] = useState(false);
-  const [logged, setLogged] = useState(problem.isLogged);
+  const [logged] = useState(problem.isLogged);
   const href = safeHref(problem.url);
 
   const handleLog = () => {
@@ -53,8 +44,8 @@ function ProblemCard({
   };
 
   return (
-    <div className="flex flex-col justify-between border border-border bg-background">
-      <div className="space-y-3 p-4 sm:p-5">
+    <div className="flex min-w-0 flex-col justify-between rounded-lg border border-border bg-surface shadow-xs overflow-hidden">
+      <div className="space-y-3 p-5">
         <div className="flex items-center justify-between gap-2">
           <Badge
             variant={
@@ -76,21 +67,21 @@ function ProblemCard({
           )}
         </div>
 
-        <span className="text-sm font-medium text-foreground">{problem.title}</span>
+        <div className="text-[14px] font-semibold tracking-tight text-foreground">{problem.title}</div>
       </div>
-      <div className="flex gap-2 border-t border-border p-3">
+      <div className="flex gap-2 border-t border-border-subtle bg-surface-subtle/50 p-3">
         {href && (
           <Button
-            variant="primary"
+            variant="ink"
             size="sm"
             className="flex-1 justify-center gap-1.5"
-            onClick={() => window.open(href, '_blank', 'noopener,noreferrer')}
+            onClick={() => window.open(href, "_blank", "noopener,noreferrer")}
           >
             Solve
           </Button>
         )}
         {logged ? (
-          <div className="flex flex-1 items-center justify-center gap-1.5 rounded-sm bg-muted/40 text-xs text-easy">
+          <div className="flex h-[30px] flex-1 items-center justify-center gap-1.5 rounded-sm border border-positive-border bg-positive-tint text-xs font-medium text-positive">
             <CheckCircle2 className="h-3.5 w-3.5" />
             <span>Logged</span>
           </div>
@@ -99,10 +90,9 @@ function ProblemCard({
             variant="secondary"
             size="sm"
             onClick={handleLog}
-            disabled={logging}
             className="flex-1 justify-center"
           >
-            {logging ? "Logging…" : "Log problem"}
+            Log problem
           </Button>
         )}
       </div>
@@ -120,35 +110,33 @@ export function PracticeClient({ patterns }: { patterns: PracticePattern[] }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [problemSet, setProblemSet] = useState<ProblemSet | null>(null);
   const [isPending, startTransition] = useTransition();
+  const loadSeqRef = useRef(0);
 
   const selectedPattern = patterns.find((p) => p.id === selectedId);
   const tiles = packPatternGrid(patterns);
 
   const loadProblems = (patternId: string) => {
+    const seq = ++loadSeqRef.current;
     setSelectedId(patternId);
     setProblemSet(null);
     startTransition(async () => {
       const set = await fetchPracticeSet(patternId);
-      setProblemSet(set);
+      if (seq === loadSeqRef.current) setProblemSet(set);
     });
   };
 
   const shuffle = () => {
-    if (selectedId) {
-      setProblemSet(null);
-      startTransition(async () => {
-        const set = await fetchPracticeSet(selectedId);
-        setProblemSet(set);
-      });
-    }
-  };
-
-  const handleLog = () => {
-    // Problem logged — no need to refetch, card updates in-place
+    if (!selectedId) return;
+    const seq = ++loadSeqRef.current;
+    const targetId = selectedId;
+    startTransition(async () => {
+      const set = await fetchPracticeSet(targetId);
+      if (seq === loadSeqRef.current) setProblemSet(set);
+    });
   };
 
   const problems = problemSet
-    ? [problemSet.easy, problemSet.medium, problemSet.hard].filter(Boolean) as PracticeProblem[]
+    ? ([problemSet.easy, problemSet.medium, problemSet.hard].filter(Boolean) as PracticeProblem[])
     : [];
 
   return (
@@ -161,7 +149,7 @@ export function PracticeClient({ patterns }: { patterns: PracticePattern[] }) {
       </SheetSection>
 
       <SheetSection innerClassName="py-6" band="none">
-        <div className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border shadow-xs sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {tiles.map(({ pattern, lgSpan }, i) => {
             const isSelected = selectedId === pattern.id;
             const isLast = i === tiles.length - 1;
@@ -171,8 +159,8 @@ export function PracticeClient({ patterns }: { patterns: PracticePattern[] }) {
                 type="button"
                 onClick={() => loadProblems(pattern.id)}
                 className={cn(
-                  "flex flex-col justify-between bg-background p-3 text-left transition-colors hover:bg-muted/40",
-                  isSelected && "ring-1 ring-inset ring-orange-500",
+                  "flex min-w-0 flex-col justify-between bg-surface p-3.5 text-left transition-colors hover:bg-surface-hover",
+                  isSelected && "bg-brand-tint ring-1 ring-inset ring-brand-border",
                   isLast && [
                     BASE_SPAN[lastTileSpan(tiles.length, 2)],
                     SM_SPAN[lastTileSpan(tiles.length, 3)],
@@ -181,13 +169,13 @@ export function PracticeClient({ patterns }: { patterns: PracticePattern[] }) {
                   LG_SPAN[lgSpan]
                 )}
               >
-                <div>
-                  <div className="mb-1 type-label text-muted-foreground truncate">
+                <div className="min-w-0">
+                  <div className={cn("mb-1 type-label truncate", isSelected ? "text-brand-ink" : "text-ink-3")}>
                     {pattern.family}
                   </div>
-                  <div className="type-heading line-clamp-1 text-foreground">{pattern.name}</div>
+                  <div className="type-heading leading-snug text-foreground">{pattern.name}</div>
                 </div>
-                <div className="mt-2 type-caption tabular-nums">
+                <div className="mt-2.5 type-caption tabular-nums">
                   {pattern.problemCount} problems
                 </div>
               </button>
@@ -225,13 +213,13 @@ export function PracticeClient({ patterns }: { patterns: PracticePattern[] }) {
           {isPending && problems.length === 0 ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="h-36 animate-pulse border border-border bg-muted/30" />
+                <div key={i} className="h-36 animate-pulse rounded-lg border border-border bg-surface-subtle" />
               ))}
             </div>
           ) : problems.length > 0 ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className={cn("grid grid-cols-1 gap-4 transition-opacity sm:grid-cols-3", isPending && "pointer-events-none opacity-60")}>
               {problems.map((p) => (
-                <ProblemCard key={p.id} problem={p} onLog={handleLog} />
+                <ProblemCard key={p.id} problem={p} />
               ))}
             </div>
           ) : null}

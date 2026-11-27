@@ -36,10 +36,10 @@ export function ScheduleReviewToggle({ entryId, initialScheduled }: ScheduleRevi
         type="button"
         onClick={handleToggle}
         disabled={isPending}
-        className={`pressable flex items-center gap-1.5 whitespace-nowrap border px-2.5 py-1 text-xs font-medium disabled:opacity-50 ${
+        className={`pressable flex h-[30px] items-center gap-1.5 whitespace-nowrap rounded-sm border px-2.5 text-xs font-medium shadow-xs disabled:opacity-50 ${
           isScheduled
-            ? "border-easy/50 bg-easy/10 text-easy hover:bg-easy/20"
-            : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+            ? "border-positive-border bg-positive-tint text-positive hover:brightness-95"
+            : "btn-secondary"
         }`}
         title={isScheduled ? "Click to unschedule spaced reviews for this problem" : "Click to schedule spaced reviews for this problem"}
       >

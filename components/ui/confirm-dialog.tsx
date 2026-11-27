@@ -55,22 +55,22 @@ export function ConfirmDialog({
 
   return createPortal(
         <div 
-          className="ui-overlay fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4"
+          className="ui-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[2px] dark:bg-black/60"
           onClick={(e) => {
             if (e.target === e.currentTarget) onOpenChange(false);
           }}
         >
           <div 
-            className="ui-modal w-full max-w-sm border border-border bg-background p-5 shadow-lg"
+            className="ui-modal w-full max-w-sm rounded-lg border border-border-strong bg-surface p-5 shadow-sheet"
             role="dialog"
             aria-modal="true"
             aria-labelledby="dialog-title"
             aria-describedby="dialog-description"
           >
-            <h2 id="dialog-title" className="text-base font-semibold text-foreground">
+            <h2 id="dialog-title" className="text-base font-semibold tracking-tight text-foreground">
               {title}
             </h2>
-            <p id="dialog-description" className="mt-2 text-sm text-muted-foreground">
+            <p id="dialog-description" className="mt-2 text-sm text-ink-2">
               {description}
             </p>
             <div className="mt-5 flex justify-end gap-2">

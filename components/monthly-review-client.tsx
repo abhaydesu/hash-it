@@ -34,12 +34,12 @@ const dayName = (day: string) =>
 function StatusBanner({ status }: { status: MonthlyMockState["status"] }) {
   const tone =
     status.state === "open" && status.overdue
-      ? "border-medium/50 bg-medium/10"
+      ? "border-warn-border bg-warn-tint"
       : status.state === "locked"
-        ? "border-border bg-muted/30"
-        : "border-orange-500/40 bg-orange-50 dark:bg-orange-500/10";
+        ? "border-border bg-surface-subtle/70"
+        : "border-brand-border bg-brand-tint";
   return (
-    <div className={cn("border px-4 py-3 text-xs", tone)}>
+    <div className={cn("rounded-lg border px-4 py-3 text-xs text-ink-2", tone)}>
       {status.state === "first" && (
         <>
           <span className="font-medium text-foreground">Your first mock.</span> It counts for {monthName(status.creditPeriod)}; after
@@ -77,16 +77,16 @@ function MockHistory({ history }: { history: MonthlyMockState["history"] }) {
   if (history.length === 0) return null;
   return (
     <div className="space-y-2">
-      <h2 className="type-label text-muted-foreground">Past mocks</h2>
-      <div className="divide-y divide-border border border-border bg-background text-xs">
+      <h2 className="type-label text-ink-3">Past mocks</h2>
+      <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface text-xs shadow-xs">
         {history.map((m) => {
           const total = m.solved + m.hinted + m.failed;
           return (
-            <div key={m.period} className="flex items-center justify-between gap-3 px-3 py-2">
-              <span className="text-foreground">{monthName(m.period)}</span>
-              <span className="flex items-center gap-3 tabular-nums text-muted-foreground">
+            <div key={m.period} className="flex items-center justify-between gap-3 px-4 py-2.5">
+              <span className="font-medium text-foreground">{monthName(m.period)}</span>
+              <span className="flex items-center gap-3 tabular-nums text-ink-2">
                 <span>
-                  <span className="font-medium text-easy">{m.solved}</span>/{total} cold
+                  <span className="font-semibold text-positive">{m.solved}</span>/{total} cold
                 </span>
                 <span className="hidden sm:inline">{m.hinted} hint · {m.failed} failed</span>
                 <span>{formatMockClock(m.durationSec)}</span>
@@ -232,7 +232,7 @@ export function MonthlyReviewClient({
   if (phase === "idle" || (!isActive && phase !== "finished")) {
     return (
       <SheetSection innerClassName="mx-auto space-y-5 py-8">
-        <div className="flex items-center gap-2 type-label text-muted-foreground">
+        <div className="flex items-center gap-2 type-label text-ink-3">
           <Timer className="h-4 w-4 text-foreground" />
           <span>Monthly mock assessment</span>
         </div>
@@ -247,7 +247,7 @@ export function MonthlyReviewClient({
             <button
               type="button"
               onClick={() => setTakeEarly(true)}
-              className="font-medium text-orange-600 underline-offset-2 hover:text-orange-700 hover:underline"
+              className="font-medium text-brand-ink underline-offset-2 hover:underline"
             >
               Continue
             </button>
@@ -255,13 +255,13 @@ export function MonthlyReviewClient({
         ) : (
           <>
             {locked && (
-              <p className="border-l-2 border-medium pl-3 type-caption">
+              <p className="border-l-2 border-warn pl-3 type-caption">
                 Taking it now counts as <span className="font-medium text-foreground">{monthName(mockState.status.creditPeriod)}</span>
                 &apos;s mock, so the next one won&apos;t open until the end of the month after.
               </p>
             )}
 
-            <p className="type-body text-muted-foreground">
+            <p className="type-body">
               Shaped like a contest, Easy to Hard: problems you struggled with this month, plus new ones from your
               weakest patterns.
             </p>
@@ -271,7 +271,7 @@ export function MonthlyReviewClient({
               pressure, your review system is doing its job.
             </p>
 
-            <div className="space-y-2 border border-border bg-muted/40 p-4 type-caption">
+            <div className="space-y-2 rounded-lg border border-border bg-surface-subtle/60 p-4 type-caption">
               <div className="font-semibold text-foreground">Before you start:</div>
               <ul className="list-inside list-disc space-y-1">
                 <li>Open each problem on the platform and solve unaided.</li>
@@ -284,7 +284,7 @@ export function MonthlyReviewClient({
 
             <div className="pt-2">
               <Button variant="primary" onClick={() => startSession(catalog)} disabled={catalog.length === 0}>
-                <Play className="mr-2 h-3.5 w-3.5 fill-current" /> Start assessment
+                <Play className="mr-1.5 h-3.5 w-3.5 fill-current" /> Start assessment
               </Button>
             </div>
           </>
@@ -304,7 +304,7 @@ export function MonthlyReviewClient({
       <SheetSection innerClassName="mx-auto max-w-3xl space-y-6 py-8" last>
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
           <div>
-            <div className="flex items-center gap-2 type-label text-muted-foreground">
+            <div className="flex items-center gap-2 type-label text-ink-3">
               <Award className="h-4 w-4 text-foreground" />
               <span>Assessment complete</span>
             </div>
@@ -325,22 +325,22 @@ export function MonthlyReviewClient({
           <SpecCell
             label="Could not solve"
             value={`${failCount}/${problems.length}`}
-            className={failCount > 0 ? "text-destructive" : ""}
+            className={failCount > 0 ? "text-danger" : ""}
           />
         </SpecGrid>
 
         <div className="space-y-3">
           <h2 className="type-heading text-foreground">Revealed problem breakdown</h2>
 
-          <div className="divide-y divide-border border border-border bg-background text-xs">
+          <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface text-xs shadow-xs">
             {problems.map((p, idx) => {
               const res = results[p.id];
               const diff = formatDifficulty(p.difficulty);
 
               return (
-                <div key={p.id} className="flex flex-wrap items-center justify-between gap-4 p-3.5">
+                <div key={p.id} className="flex flex-wrap items-center justify-between gap-4 p-4">
                   <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
+                    <div className="flex flex-wrap items-center gap-2 text-ink-2">
                       <span className="tabular-nums">#{idx + 1}</span>
                       {p.number != null && (
                         <span className="tabular-nums text-[11px]">LC #{p.number}</span>
@@ -356,7 +356,7 @@ export function MonthlyReviewClient({
                         href={safeHref(p.url)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1 font-medium text-foreground transition-colors hover:text-orange-600"
+                        className="flex items-center gap-1 font-medium text-foreground transition-colors hover:text-brand-ink"
                       >
                         {p.title} <ExternalLink className="h-3 w-3 opacity-60" />
                       </a>
@@ -367,13 +367,13 @@ export function MonthlyReviewClient({
 
                   <div className="text-right">
                     {res?.status === "SOLVED_UNAIDED" && (
-                      <span className="text-xs font-semibold text-easy">Solved cold</span>
+                      <span className="text-xs font-semibold text-positive">Solved cold</span>
                     )}
                     {res?.status === "SOLVED_WITH_HELP" && (
-                      <span className="text-xs font-semibold text-medium">Used hint</span>
+                      <span className="text-xs font-semibold text-warn">Used hint</span>
                     )}
                     {res?.status === "ATTEMPTED_FAILED" && (
-                      <span className="text-xs font-semibold text-destructive">Saw solution</span>
+                      <span className="text-xs font-semibold text-danger">Saw solution</span>
                     )}
                     <div className="mt-0.5 tabular-nums type-caption">{res?.minutes}m</div>
                   </div>
@@ -386,7 +386,7 @@ export function MonthlyReviewClient({
         <WrapUpNotes problems={problems} results={results} />
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <Link href="/problems" className="type-caption text-orange-600 hover:text-orange-700">
+          <Link href="/problems" className="type-caption text-brand-ink hover:underline">
             Back to problem grid
           </Link>
           <Button
@@ -419,17 +419,23 @@ export function MonthlyReviewClient({
           <span className="font-semibold tabular-nums text-foreground">
             Problem {currentIndex + 1} of {problems.length}
           </span>
-          <span className="text-border">|</span>
-          <span className="type-caption">{currentProblem.platform}</span>
-          {paused && <span className="type-label text-orange-600">Paused</span>}
+          <span className="text-border-strong">|</span>
+          <span className="type-caption">
+            {currentProblem.platform === "LEETCODE"
+              ? "LeetCode"
+              : currentProblem.platform === "GFG"
+                ? "GeeksforGeeks"
+                : currentProblem.platform}
+          </span>
+          {paused && <span className="type-label text-brand-ink">Paused</span>}
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex h-8 items-center gap-1.5 border border-border bg-background px-3 text-foreground">
+          <div className="flex h-[30px] items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-3 text-foreground shadow-xs">
             <Timer
-              className={`h-3.5 w-3.5 ${paused ? "text-muted-foreground" : "animate-pulse text-orange-600"}`}
+              className={`h-3.5 w-3.5 ${paused ? "text-ink-3" : "animate-pulse text-brand-ink"}`}
             />
-            <span className="font-semibold tabular-nums">{formatMockClock(elapsedSeconds)}</span>
+            <span className="font-mono font-semibold tabular-nums">{formatMockClock(elapsedSeconds)}</span>
           </div>
           <Button variant="secondary" size="sm" onClick={() => (paused ? resume() : pause())}>
             {paused ? (
@@ -454,9 +460,9 @@ export function MonthlyReviewClient({
         </div>
       </div>
 
-      <div className="space-y-5 border border-border bg-background p-6">
+      <div className="space-y-5 rounded-lg border border-border bg-surface p-6 shadow-xs">
         <div className="space-y-1">
-          <div className="type-label">
+          <div className="type-label tabular-nums">
             {currentProblem.number != null && `Problem #${currentProblem.number}`}
           </div>
           {safeHref(currentProblem.url) ? (
@@ -464,7 +470,7 @@ export function MonthlyReviewClient({
               href={safeHref(currentProblem.url)}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 text-xl font-semibold tracking-tight text-foreground transition-colors hover:text-orange-600"
+              className="flex items-center gap-2 text-xl font-semibold tracking-tight text-foreground transition-colors hover:text-brand-ink"
             >
               {currentProblem.title}
               <ExternalLink className="h-4 w-4 opacity-70" />
@@ -476,7 +482,7 @@ export function MonthlyReviewClient({
           )}
         </div>
 
-        <div className="space-y-1 border border-border bg-muted/40 p-3.5 type-caption">
+        <div className="space-y-1 rounded-md border border-border bg-surface-subtle/60 p-3.5 type-caption">
           <p>
             Solve this problem on{" "}
             {currentProblem.platform === "LEETCODE" ? "LeetCode" : currentProblem.platform} without
@@ -493,7 +499,7 @@ export function MonthlyReviewClient({
               placeholder="auto-timed"
               value={problemMinutes}
               onChange={(e) => setProblemMinutes(e.target.value)}
-              className="w-28 border border-border bg-background px-2.5 py-1 text-xs tabular-nums text-foreground focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+              className="h-[32px] w-28 rounded-sm border border-border-strong bg-surface px-2.5 text-xs tabular-nums text-foreground shadow-xs placeholder:text-ink-3 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25"
               disabled={isSubmitting || paused}
             />
           </div>
@@ -595,7 +601,7 @@ function WrapUpNotes({
   };
 
   const fieldClass =
-    "w-full border border-border bg-background p-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-orange-500 resize-y";
+    "w-full rounded-sm border border-border-strong bg-surface p-2.5 text-sm text-foreground shadow-xs placeholder:text-ink-3 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25 resize-y";
 
   return (
     <div className="space-y-3">
@@ -606,14 +612,14 @@ function WrapUpNotes({
           review much easier.
         </p>
       </div>
-      <div className="divide-y divide-border border border-border bg-background">
+      <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
         {rows.map(({ p }) => {
           const d = drafts[p.id] ?? initial(p);
           return (
-            <div key={p.id} className="space-y-2 p-3.5">
+            <div key={p.id} className="space-y-2 p-4">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="font-medium text-foreground">{p.title}</span>
-                {p.kind === "new" && <span className="type-label text-orange-600">New</span>}
+                {p.kind === "new" && <span className="type-label text-brand-ink">New</span>}
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <textarea
@@ -641,8 +647,8 @@ function WrapUpNotes({
         <Button variant="primary" size="sm" onClick={save} disabled={changes.length === 0 || state === "saving" || state === "saved"}>
           {state === "saving" ? "Saving…" : "Save notes"}
         </Button>
-        {state === "saved" && <span className="type-caption text-easy">Saved to your problems.</span>}
-        {state === "error" && <span className="type-caption text-destructive">Couldn&apos;t save. Try again.</span>}
+        {state === "saved" && <span className="type-caption text-positive">Saved to your problems.</span>}
+        {state === "error" && <span className="type-caption text-danger">Couldn&apos;t save. Try again.</span>}
       </div>
     </div>
   );

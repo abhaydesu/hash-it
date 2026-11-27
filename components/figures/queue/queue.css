@@ -24,12 +24,12 @@
   right: 0;
   bottom: 0;
   text-align: center;
-  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
   letter-spacing: 0;
-  color: hsl(var(--foreground));
+  color: var(--ink-1);
   font-variant-numeric: tabular-nums;
 }
 

@@ -45,7 +45,7 @@ function OutcomeForm({ item, onDone }: { item: PlanItemView; onDone: () => void 
   };
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5 pt-1">
       <input
         type="number"
         min="0"
@@ -57,12 +57,12 @@ function OutcomeForm({ item, onDone }: { item: PlanItemView; onDone: () => void 
         }}
         aria-invalid={minutesMissing || undefined}
         className={cn(
-          "w-full max-w-[10rem] border bg-background px-2.5 py-1 text-xs tabular-nums text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-orange-500",
-          minutesMissing ? "border-warning" : "border-border",
+          "h-[32px] w-full max-w-[10rem] rounded-sm border bg-surface px-2.5 text-xs tabular-nums text-foreground shadow-xs placeholder:text-ink-3 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25",
+          minutesMissing ? "border-danger" : "border-border-strong",
         )}
         disabled={isPending}
       />
-      {minutesMissing && <p className="text-[10px] text-warning">Enter minutes spent to mark as solved.</p>}
+      {minutesMissing && <p className="text-[11px] text-danger">Enter minutes spent to mark as solved.</p>}
       <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
         <Button
           type="button"
@@ -95,7 +95,7 @@ function OutcomeForm({ item, onDone }: { item: PlanItemView; onDone: () => void 
           <AlertCircle className="h-3.5 w-3.5" /> Saw solution
         </Button>
       </div>
-      {error && <p className="text-[10px] text-destructive">{error}</p>}
+      {error && <p className="text-[11px] text-danger">{error}</p>}
     </div>
   );
 }
@@ -138,16 +138,16 @@ export function WeeklyPlanItems({
         const done = isDone(item);
         const showForm = !done && item.kind !== "FRESH" && item.entryId != null && (!compact || recording === item.kind);
         return (
-          <div key={item.kind} className={cn(compact ? "space-y-2" : "space-y-3 p-3 sm:p-4")}>
+          <div key={item.kind} className={cn(compact ? "space-y-2" : "space-y-3 p-4")}>
             <div className={cn("flex items-center justify-between gap-3", compact && "gap-2")}>
               <div className={cn("min-w-0", compact ? "flex flex-1 items-center gap-2 text-xs" : "space-y-0.5")}>
-                <div className={cn("type-label text-muted-foreground", compact && "w-14 shrink-0")}>
+                <div className={cn("type-label text-ink-3", compact && "w-14 shrink-0")}>
                   {compact ? PLAN_KIND_LABEL[item.kind].short : PLAN_KIND_LABEL[item.kind].title}
                 </div>
                 {renderProblem(item, done)}
               </div>
               {done ? (
-                <span className="flex shrink-0 items-center gap-1 text-xs text-easy">
+                <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-positive">
                   <Check className="h-3.5 w-3.5" /> {compact ? null : "Done"}
                 </span>
               ) : item.kind === "FRESH" ? (
@@ -171,7 +171,7 @@ export function WeeklyPlanItems({
                   Record
                 </Button>
               ) : (
-                !showForm && <span className="shrink-0 text-xs text-muted-foreground">To do</span>
+                !showForm && <span className="shrink-0 text-xs text-ink-3">To do</span>
               )}
             </div>
             {showForm && (

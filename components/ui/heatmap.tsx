@@ -67,9 +67,9 @@ export function Heatmap({ data, className, selectedYear = "last365" }: HeatmapPr
       <div className={cn("flex flex-col w-full", className)}>
         <div className="w-full overflow-x-auto scrollbar-none pb-2">
           <div className="w-full min-w-[700px] pr-4">
-            <div className="flex text-[10px] text-muted-foreground mb-2 h-4">
+            <div className="mb-2 flex h-4 text-[10px] tabular-nums text-ink-3">
               <div className="w-8 shrink-0" /> {/* Spacer for day labels */}
-              <div className="flex flex-1 relative h-full">
+              <div className="relative flex h-full flex-1">
                 {monthLabels.map((m) => (
                   <span
                     key={`${m.index}-${m.label}`}
@@ -83,7 +83,7 @@ export function Heatmap({ data, className, selectedYear = "last365" }: HeatmapPr
             </div>
             
             <div className="flex w-full justify-between gap-1">
-              <div className="flex flex-col justify-between text-[10px] text-muted-foreground leading-[11px] w-8 shrink-0 py-1">
+              <div className="flex w-8 shrink-0 flex-col justify-between py-1 text-[10px] leading-[11px] text-ink-3">
                 <span className="invisible">Sun</span>
                 <span>Mon</span>
                 <span className="invisible">Tue</span>
@@ -106,13 +106,13 @@ export function Heatmap({ data, className, selectedYear = "last365" }: HeatmapPr
                         <TooltipTrigger asChild>
                           <div
                             className={cn(
-                              "h-[11px] w-[11px] rounded-[2px] transition-[background-color,box-shadow] duration-press ease hover:ring-1 hover:ring-foreground/50",
-                              isFuture && "opacity-20",
-                              level === 0 && "bg-muted/40",
-                              level === 1 && "bg-orange-200 dark:bg-orange-950",
-                              level === 2 && "bg-orange-400 dark:bg-orange-800",
-                              level === 3 && "bg-orange-500 dark:bg-orange-600",
-                              level === 4 && "bg-orange-600 dark:bg-orange-500",
+                              "h-[11px] w-[11px] rounded-[3px] transition-[background-color,box-shadow] duration-press ease-out hover:ring-1 hover:ring-border-strong",
+                              isFuture && "opacity-25",
+                              level === 0 && "border border-border-subtle bg-surface-subtle",
+                              level === 1 && "bg-emerald-200 dark:bg-emerald-950/90",
+                              level === 2 && "bg-emerald-400 dark:bg-emerald-800",
+                              level === 3 && "bg-emerald-500 dark:bg-emerald-600",
+                              level === 4 && "bg-emerald-600 dark:bg-emerald-400",
                             )}
                             style={
                               i === 0 && getDay(day) !== 0 && col[0] === day
@@ -122,7 +122,7 @@ export function Heatmap({ data, className, selectedYear = "last365" }: HeatmapPr
                           />
                         </TooltipTrigger>
                         <TooltipContent side="top" sideOffset={8} instant>
-                          <p>
+                          <p className="tabular-nums">
                             {count} {count === 1 ? "problem" : "problems"} on {format(day, "MMM d, yyyy")}
                           </p>
                         </TooltipContent>

@@ -64,32 +64,32 @@ export function StatsConfigurator({
   return (
     <SheetSection innerClassName="space-y-4 py-5" band="neutral">
       <div>
-        <h2 className="type-heading text-foreground">Customize sections</h2>
+        <h2 className="type-heading text-ink-1">Customize sections</h2>
         <p className="type-caption">Choose what shows below the activity heatmap and in what order.</p>
       </div>
 
-      <ul className="divide-y divide-border border border-border bg-background">
+      <ul className="overflow-hidden divide-y divide-border rounded-lg border border-border bg-surface shadow-xs">
         {rows.map((row, idx) => (
-          <li key={row.id} className="flex items-center justify-between gap-3 px-3 py-2">
+          <li key={row.id} className="flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-surface-hover/50">
             <button
               type="button"
               onClick={() => toggle(row.id)}
               aria-pressed={row.visible}
               className={cn(
                 "flex min-w-0 items-center gap-2.5 text-left text-sm transition-colors",
-                row.visible ? "text-foreground" : "text-muted-foreground line-through decoration-muted-foreground/40",
+                row.visible ? "text-ink-1" : "text-ink-3 line-through decoration-ink-3/50",
               )}
             >
-              {row.visible ? <Eye className="h-4 w-4 shrink-0" /> : <EyeOff className="h-4 w-4 shrink-0" />}
+              {row.visible ? <Eye className="h-4 w-4 shrink-0 text-ink-2" /> : <EyeOff className="h-4 w-4 shrink-0 text-ink-3" />}
               <span className="truncate">{row.label}</span>
             </button>
 
             {row.visible && (
-              <div className="flex shrink-0 items-center">
+              <div className="flex shrink-0 items-center gap-1">
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 w-7 p-0 text-muted-foreground"
+                  className="h-7 w-7 rounded-sm p-0 text-ink-2"
                   disabled={idx === 0}
                   onClick={() => move(idx, -1)}
                   aria-label={`Move ${row.label} up`}
@@ -99,7 +99,7 @@ export function StatsConfigurator({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 w-7 p-0 text-muted-foreground"
+                  className="h-7 w-7 rounded-sm p-0 text-ink-2"
                   disabled={idx >= visibleCount - 1}
                   onClick={() => move(idx, 1)}
                   aria-label={`Move ${row.label} down`}
@@ -112,7 +112,7 @@ export function StatsConfigurator({
         ))}
       </ul>
 
-      {error && <p className="type-caption text-destructive">{error}</p>}
+      {error && <p className="type-caption text-danger">{error}</p>}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button

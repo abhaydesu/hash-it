@@ -3,7 +3,7 @@ import { getSession } from "@/lib/auth";
 import { UserMenu } from "@/components/user-menu";
 
 export function SessionUserMenuFallback() {
-  return <div className="h-8 w-8 bg-muted/50" aria-hidden />;
+  return <div className="h-8 w-8 rounded-sm bg-surface-subtle" aria-hidden />;
 }
 
 /** Session chrome only — kept out of the root layout so page navigations are not blocked on auth(). */
@@ -18,7 +18,7 @@ export async function SessionUserMenu() {
   return (
     <Link
       href="/auth/signin"
-      className="pressable inline-flex h-8 items-center border border-orange-500 bg-orange-500 px-2.5 text-xs font-medium text-white hover:bg-orange-600"
+      className="pressable btn-ink inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-sm px-3 text-xs font-medium"
     >
       Sign in
     </Link>

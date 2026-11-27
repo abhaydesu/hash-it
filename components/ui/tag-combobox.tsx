@@ -134,12 +134,12 @@ export function TagCombobox({
       </label>
       <div
         onClick={() => inputRef.current?.focus()}
-        className="flex min-h-9 cursor-text flex-wrap items-center gap-1.5 border border-border bg-background px-2 py-1 transition-colors focus-within:border-primary focus-within:ring-1 focus-within:ring-primary"
+        className="flex min-h-[34px] cursor-text flex-wrap items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 py-1 shadow-xs transition-[border-color,box-shadow] focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/25"
       >
         {tags.map((tag, index) => (
           <span
             key={`${tag}-${index}`}
-            className="inline-flex max-w-full items-center gap-1 border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-xs text-foreground"
+            className="inline-flex max-w-full items-center gap-1 rounded-xs border border-brand-border bg-brand-tint px-1.5 py-0.5 text-xs font-medium text-foreground"
           >
             <span className="truncate">{tag}</span>
             <button
@@ -148,7 +148,7 @@ export function TagCombobox({
                 e.stopPropagation();
                 removeTag(index);
               }}
-              className="text-muted-foreground hover:text-foreground"
+              className="text-ink-3 hover:text-foreground"
               aria-label={`Remove ${noun} ${tag}`}
             >
               <X className="h-3 w-3" />
@@ -188,7 +188,7 @@ export function TagCombobox({
             if (trimmed) commit(draft);
           }}
           onKeyDown={onKeyDown}
-          className="min-w-[8rem] flex-1 bg-transparent py-1 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+          className="min-w-[8rem] flex-1 bg-transparent py-0.5 text-sm text-foreground placeholder:text-ink-3 focus:outline-none"
         />
       </div>
 
@@ -197,7 +197,7 @@ export function TagCombobox({
           id={listId}
           role="listbox"
           aria-label={`${label} suggestions`}
-          className="absolute left-0 right-0 top-full z-20 mt-1 max-h-44 overflow-y-auto border border-border bg-popover py-1 shadow-lg"
+          className="absolute left-0 right-0 top-full z-20 mt-1 max-h-44 overflow-y-auto rounded-md border border-border-strong bg-surface py-1 shadow-sheet"
         >
           {rows.map((name, i) => {
             const isCreate = canCreate && i === rows.length - 1;
@@ -215,9 +215,9 @@ export function TagCombobox({
                 }}
                 onMouseEnter={() => setActive(i)}
                 className={cn(
-                  "cursor-pointer truncate px-3 py-1.5 text-sm",
-                  isCreate ? "text-primary" : "text-foreground",
-                  i === active && "bg-primary/10"
+                  "cursor-pointer truncate px-3 py-1.5 text-sm transition-colors",
+                  isCreate ? "font-medium text-brand-ink" : "text-foreground",
+                  i === active && "bg-brand-tint"
                 )}
               >
                 {isCreate ? <>Add &ldquo;{name}&rdquo;</> : name}

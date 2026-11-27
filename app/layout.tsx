@@ -1,7 +1,6 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
-import { IBM_Plex_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AUTHOR, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import { AppShell } from "@/components/app-shell";
@@ -14,11 +13,15 @@ import { StreakSlot } from "@/components/streak-slot";
 import { SidebarNav } from "@/components/navbar";
 import { SidebarNavSlot } from "@/components/sidebar-nav-slot";
 
-const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
-const ibmPlexMono = IBM_Plex_Mono({
+const geistSans = Geist({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-ibm-plex-mono",
+  variable: "--font-geist-sans",
+  adjustFontFallback: false,
+});
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
@@ -54,9 +57,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${manrope.variable} ${ibmPlexMono.variable}`}>
-      <body className="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased selection:bg-muted selection:text-foreground">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body className="flex min-h-screen flex-col bg-canvas font-sans text-foreground antialiased selection:bg-brand-tint selection:text-foreground">
+        <ThemeProvider attribute={["data-theme", "class"]} defaultTheme="system" enableSystem disableTransitionOnChange>
           <AppShell
             contestReminder={
               <Suspense fallback={null}>

@@ -11,7 +11,9 @@ test.describe("Hash-It Core E2E Flows", () => {
 
   test("1. Login and Today dashboard loads correctly", async ({ page }) => {
     await expect(page).toHaveURL(/.*today/);
-    await expect(page.locator("h1")).toContainText(/Today/i, { timeout: 15000 });
+    // The heading is a time-of-day greeting ("Good morning, Jake"); every variant includes the first name.
+    await expect(page.locator("h1")).toContainText("Jake", { timeout: 15000 });
+    await expect(page.getByRole("navigation", { name: "Workspace navigation" }).getByRole("link", { name: "Today" })).toBeVisible();
   });
 
   test("2. Settings page adjusts retention target and persists", async ({ page }) => {
@@ -45,8 +47,9 @@ test.describe("Hash-It Core E2E Flows", () => {
     // Type problem search
     await commandInput.fill("Two Sum");
 
-    // Click first result
-    const resultItem = page.locator('button:has-text("Two Sum")').first();
+    // Click the exact match (results are listbox options)
+    const dialog = page.getByRole("dialog", { name: "Log a problem" });
+    const resultItem = dialog.getByRole("option", { name: /^#1 Two Sum\b/ });
     await expect(resultItem).toBeVisible({ timeout: 10000 });
     await resultItem.click();
 
@@ -55,39 +58,40 @@ test.describe("Hash-It Core E2E Flows", () => {
     await expect(minutesInput).toBeVisible({ timeout: 10000 });
     await minutesInput.fill("15");
 
-    const submitBtn = page.locator('button:has-text("Log Solve")');
+    // "Log new attempt" when the dev user has logged Two Sum on an earlier run.
+    const submitBtn = dialog.getByRole("button", { name: /^(Log problem|Log new attempt)$/ });
     await expect(submitBtn).toBeVisible();
     await submitBtn.click();
+    await expect(dialog).toBeHidden({ timeout: 15000 });
 
     // Verify problem appears in catalog
     await page.goto("/problems");
     await expect(page.locator("text=Two Sum").first()).toBeVisible({ timeout: 15000 });
   });
 
-  test("4. CSV Import wizard dry-run and commit flow", async ({ page }) => {
+  test("4. CSV Import wizard: upload, map, verify, commit", async ({ page }) => {
     await page.goto("/import");
-    await expect(page.locator("h1")).toContainText(/Import workflow/i);
+    await expect(page.locator("h1")).toContainText(/Import/i);
 
-    // Create a temporary CSV in memory to upload
-    const csvContent = `Problem Name,Problem Link,Topic,Pattern,Idea,What I did wrong,Status,Revisit?,Source\nE2E Import Problem ${Date.now()},https://leetcode.com/problems/two-sum,Algorithms,Hash Table,Map lookup,,Solved (Unaided),Yes,LeetCode`;
-    
-    const fileInput = page.locator('input[type="file"]');
-    await fileInput.setInputFiles({
+    // Path B: upload an existing spreadsheet
+    await page.getByRole("button", { name: /Upload a spreadsheet/ }).click();
+
+    // A unique title and no link, so the row never collides with an existing problem
+    const csvContent = `Problem Name,Problem Link,Topic,Pattern,Idea,What I did wrong,Status,Revisit?,Source\nE2E Import Problem ${Date.now()},,Algorithms,Hash Table,Map lookup,,Solved (Unaided),Yes,LeetCode`;
+    await page.locator('input[type="file"]').setInputFiles({
       name: "import.csv",
       mimeType: "text/csv",
       buffer: Buffer.from(csvContent),
     });
 
-    // Run dry run
-    const dryRunBtn = page.locator('button:has-text("Run dry-run verification")');
-    await dryRunBtn.click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Verify import" }).click();
 
-    // Verify dry run summary appears
-    await expect(page.locator("text=Total rows")).toBeVisible();
-    await expect(page.locator('button:has-text("Commit 1 problems to database")')).toBeVisible();
+    // Review → assign status → confirm
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
 
-    // Commit batch
-    await page.locator('button:has-text("Commit 1 problems to database")').click();
-    await expect(page.locator("text=Import committed successfully")).toBeVisible({ timeout: 15000 });
+    await page.getByRole("button", { name: "Commit 1 entries" }).click();
+    await expect(page.getByRole("heading", { name: "Committed." })).toBeVisible({ timeout: 20000 });
   });
 });
