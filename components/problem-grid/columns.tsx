@@ -2,8 +2,8 @@
 import React from 'react';
 
 import { ColumnDef } from "@tanstack/react-table";
-import { useEffect, useRef, useState, useTransition } from "react";
-import { ExternalLink, Check, HelpCircle, XCircle, Trash2, Plus, MoreHorizontal } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ExternalLink, Check, HelpCircle, XCircle, Plus, MoreHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AddFieldForm } from "@/components/add-field-form";
 import { EditFieldForm } from "@/components/edit-field-form";
@@ -15,7 +15,7 @@ import {
   formatStatus,
   safeHref,
 } from "@/lib/utils";
-import { updateEntryInline, deleteEntry } from "@/app/actions/entry-actions";
+import { updateEntryInline } from "@/app/actions/entry-actions";
 import { NoteCell, PatternCell, SourceCell, CustomCell, broadcastEditStart, useCloseOnOtherEdit } from "./cell-editors";
 
 export interface ProblemGridRow {
@@ -119,59 +119,6 @@ function InlineMinutesCell({
       className="w-full rounded-xs px-1.5 py-0.5 text-left text-xs tabular-nums text-ink-2 transition-colors hover:bg-surface-subtle"
     >
       {formatMinutes(initialValue)}
-    </button>
-  );
-}
-
-function GridDeleteButton({ entryId }: { entryId: string }) {
-  const [confirming, setConfirming] = useState(false);
-  const [isPending, startTransition] = useTransition();
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!confirming) return;
-    const handler = (e: MouseEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setConfirming(false);
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [confirming]);
-
-  if (confirming) {
-    return (
-      <div ref={rootRef} className="flex items-center gap-1.5 whitespace-nowrap">
-        <button
-          type="button"
-          onClick={() => {
-            startTransition(async () => {
-              await deleteEntry(entryId);
-            });
-          }}
-          disabled={isPending}
-          className="text-[11px] font-medium text-danger hover:underline"
-        >
-          {isPending ? "..." : "Yes"}
-        </button>
-        <button
-          type="button"
-          onClick={() => setConfirming(false)}
-          className="text-[11px] text-ink-2 hover:text-foreground"
-        >
-          No
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={() => setConfirming(true)}
-      className="rounded-xs p-1 text-ink-3 transition-opacity hover:bg-danger-tint hover:text-danger [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus-visible:opacity-100 [@media(hover:hover)]:group-hover/row:opacity-100"
-      title="Delete entry"
-      aria-label="Delete entry"
-    >
-      <Trash2 className="h-3 w-3" />
     </button>
   );
 }
@@ -345,9 +292,8 @@ const baseColumns: ColumnDef<ProblemGridRow>[] = [
     header: () => <AddColumnButton />,
     enableSorting: false,
     size: 36,
-    cell: ({ row }) => (
-      <GridDeleteButton entryId={row.original.id} />
-    ),
+    // Deleting lives in the selection bar (and on the problem's page), not in every row.
+    cell: () => null,
   },
 ];
 

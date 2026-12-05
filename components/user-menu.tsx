@@ -70,10 +70,10 @@ export function UserMenu({ user }: UserMenuProps) {
             // Google's avatar host rate-limits (429) requests that carry a referrer.
             referrerPolicy="no-referrer"
             onError={() => setAvatarFailed(true)}
-            className="h-4 w-4 rounded-[3px] object-cover"
+            className="h-3.5 w-3.5 rounded-[3px] object-cover"
           />
         ) : (
-          <span className="flex h-4 w-4 items-center justify-center rounded-[3px] bg-surface-subtle text-[9px] font-semibold text-foreground">
+          <span className="flex h-3.5 w-3.5 items-center justify-center rounded-[3px] bg-surface-subtle text-[8px] font-semibold text-foreground">
             {initials}
           </span>
         )}

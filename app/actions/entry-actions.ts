@@ -23,6 +23,8 @@ import { LIMITS, storedHttpUrl } from "@/lib/safe";
 import { parseSlugFromUrl } from "@/lib/problem-url";
 import { readCustomFieldDefs, sanitizeCustomValues, mergeSelectOptions, SYSTEM_SOURCES } from "@/lib/custom-fields";
 import type { Prisma } from "@prisma/client";
+import { normalizePatternList } from "@/lib/utils";
+import { editPatterns, editSources, effectivePatterns, MAX_BULK_ENTRIES, MAX_PATTERNS } from "@/lib/bulk-edit";
 
 const CustomValuesInput = z
   .record(z.string().max(40), z.union([z.string().max(2000), z.number(), z.boolean(), z.null()]))
@@ -733,4 +735,179 @@ export async function getLoggedInfo(problemId: string) {
   const user = await getCurrentUser();
   const id = z.string().max(64).parse(problemId);
   return (await loggedInfoFor(user.id, [id]))[id] ?? null;
+}
+
+const BulkEditSchema = z.object({
+  entryIds: z.array(z.string().max(64)).min(1).max(MAX_BULK_ENTRIES),
+  field: z.enum(["patterns", "sources"]),
+  mode: z.enum(["add", "remove"]),
+  values: z.array(z.string().max(120)).min(1).max(MAX_PATTERNS),
+});
+
+/**
+ * Add or remove patterns or sources on many entries at once (/problems bulk edit).
+ * Entries that end up with the same value share one updateMany, so a typical edit is a
+ * handful of queries however many rows are selected.
+ */
+export async function bulkEditEntries(input: z.input<typeof BulkEditSchema>) {
+  const user = await getCurrentUser();
+  const { entryIds, field, mode, values } = BulkEditSchema.parse(input);
+  const ids = [...new Set(entryIds)];
+
+  const entries = await prisma.entry.findMany({
+    where: { id: { in: ids }, userId: user.id },
+    select: {
+      id: true,
+      sourceList: true,
+      patternOverride: true,
+      customPattern: true,
+      problem: { select: { patterns: { select: { pattern: { select: { name: true } } } } } },
+    },
+  });
+
+  let changed = 0;
+  let unchanged = 0;
+  let skipped = 0;
+  const groups = new Map<string, { data: Prisma.EntryUpdateManyMutationInput; ids: string[] }>();
+  const queue = (key: string, data: Prisma.EntryUpdateManyMutationInput, id: string) => {
+    const group = groups.get(key) ?? { data, ids: [] };
+    group.ids.push(id);
+    groups.set(key, group);
+  };
+
+  for (const entry of entries) {
+    if (field === "patterns") {
+      const sheetPatterns = entry.problem.patterns.map((pp) => pp.pattern.name);
+      const current = effectivePatterns({ ...entry, sheetPatterns });
+      const result = editPatterns(current, mode, values);
+      if (result.kind === "unchanged") { unchanged++; continue; }
+      if (result.kind === "skipped") { skipped++; continue; }
+      // An empty list falls back to the problem's own patterns, which can't be removed.
+      // If the removed pattern comes back that way, nothing really changed.
+      if (result.next.length === 0 && editPatterns(normalizePatternList(sheetPatterns), "remove", values).kind === "changed") {
+        skipped++;
+        continue;
+      }
+      queue(
+        JSON.stringify(result.next),
+        { patternOverride: result.next, customPattern: null, topic: result.next[0] ?? null },
+        entry.id
+      );
+    } else {
+      const result = editSources(entry.sourceList, mode, values);
+      if (result.kind === "unchanged") { unchanged++; continue; }
+      if (result.kind === "skipped") { skipped++; continue; }
+      queue(String(result.next), { sourceList: result.next }, entry.id);
+    }
+    changed++;
+  }
+
+  if (groups.size > 0) {
+    await prisma.$transaction(
+      [...groups.values()].map((g) =>
+        prisma.entry.updateMany({ where: { id: { in: g.ids }, userId: user.id }, data: g.data })
+      )
+    );
+    revalidatePath("/problems", "layout");
+    revalidatePath("/stats");
+  }
+
+  return { changed, unchanged, skipped, missing: ids.length - entries.length };
+}
+
+/** Delete many of the user's entries at once (their reviews go with them). Ids that aren't theirs are ignored. */
+export async function bulkDeleteEntries(entryIds: string[]) {
+  const user = await getCurrentUser();
+  const ids = z.array(z.string().max(64)).min(1).max(MAX_BULK_ENTRIES).parse(entryIds);
+
+  const { count } = await prisma.entry.deleteMany({ where: { id: { in: ids }, userId: user.id } });
+
+  if (count > 0) {
+    revalidatePath("/today");
+    revalidatePath("/problems", "layout");
+    revalidatePath("/stats");
+    revalidatePath("/roadmap");
+  }
+  return { deleted: count };
+}
+
+/**
+ * Flag or unflag many entries for revisit. Flagging pulls each card in to the flagged
+ * first interval, never pushing a due date out, the same as flagging one entry.
+ */
+export async function bulkSetRevisit(entryIds: string[], revisit: boolean) {
+  const user = await getCurrentUser();
+  const ids = z.array(z.string().max(64)).min(1).max(MAX_BULK_ENTRIES).parse(entryIds);
+  const flag = z.boolean().parse(revisit);
+
+  const { count } = await prisma.entry.updateMany({
+    where: { id: { in: ids }, userId: user.id, revisit: !flag },
+    data: { revisit: flag },
+  });
+
+  if (flag && count > 0) {
+    const flaggedDays = firstIntervalsFrom(await getUserSettingsRow(user.id)).flagged;
+    const sooner = new Date(Date.now() + flaggedDays * 86_400_000);
+    await prisma.reviewCard.updateMany({
+      where: { entryId: { in: ids }, entry: { userId: user.id }, due: { gt: sooner } },
+      data: { due: sooner, scheduledDays: flaggedDays },
+    });
+    revalidatePath("/today");
+  }
+  if (count > 0) revalidatePath("/problems", "layout");
+  return { changed: count };
+}
+
+/**
+ * Set one custom column to the same value on many entries, or clear it (value null).
+ * Each entry keeps its other custom values. A new select option is saved to the column.
+ */
+export async function bulkSetCustomValue(input: { entryIds: string[]; fieldId: string; value: string | number | boolean | null }) {
+  const user = await getCurrentUser();
+  const { entryIds: ids, fieldId, value } = z
+    .object({
+      entryIds: z.array(z.string().max(64)).min(1).max(MAX_BULK_ENTRIES),
+      fieldId: z.string().max(40),
+      value: z.union([z.string().max(2000), z.number(), z.boolean(), z.null()]),
+    })
+    .parse(input);
+
+  const settings = await prisma.userSettings.findUnique({ where: { userId: user.id }, select: { customFields: true } });
+  const defs = readCustomFieldDefs(settings?.customFields);
+  const def = defs.find((d) => d.id === fieldId);
+  if (!def) throw new Error("Column not found");
+
+  const next = value === null || value === "" ? null : (sanitizeCustomValues([def], { [def.id]: value })[def.id] ?? null);
+  if (value !== null && value !== "" && next === null) throw new Error("That value doesn't fit this column");
+
+  const entries = await prisma.entry.findMany({
+    where: { id: { in: ids }, userId: user.id },
+    select: { id: true, customValues: true },
+  });
+
+  let unchanged = 0;
+  const updates: { id: string; data: Prisma.InputJsonObject }[] = [];
+  for (const e of entries) {
+    const base = { ...((e.customValues as Record<string, unknown> | null) ?? {}) };
+    if ((base[def.id] ?? null) === next) {
+      unchanged++;
+      continue;
+    }
+    if (next === null) delete base[def.id];
+    else base[def.id] = next;
+    updates.push({ id: e.id, data: base as Prisma.InputJsonObject });
+  }
+
+  const ops: Prisma.PrismaPromise<unknown>[] = updates.map((u) =>
+    prisma.entry.update({ where: { id: u.id }, data: { customValues: u.data } })
+  );
+  if (def.type === "select" && typeof next === "string" && !def.options?.some((o) => o.toLowerCase() === next.toLowerCase())) {
+    const merged = defs.map((d) => (d.id === def.id ? mergeSelectOptions(d, [next]) : d));
+    ops.push(prisma.userSettings.update({ where: { userId: user.id }, data: { customFields: merged as any } }));
+  }
+  if (ops.length > 0) {
+    await prisma.$transaction(ops);
+    revalidatePath("/problems", "layout");
+  }
+  return { changed: updates.length, unchanged, missing: ids.length - entries.length };
 }

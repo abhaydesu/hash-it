@@ -139,14 +139,15 @@ describe("RevisionSessionClient", () => {
     render(<RevisionSessionClient session={session([warmup, sweepA, sweepB])} />);
 
     expect(screen.getByRole("heading", { name: "Warm-up" })).toBeInTheDocument();
-    expect(screen.getByText("0 / 3 done")).toBeInTheDocument();
+    expect(screen.queryByText(/ done$/)).toBeNull();
+    expect(screen.getByRole("progressbar", { name: "Session progress" })).toHaveAttribute("aria-valuenow", "0");
     await userEvent.click(screen.getByRole("button", { name: /Solved cold/ }));
 
     expect(actions.completeWarmup).toHaveBeenCalledWith({ sessionId: "s1", entryId: "w1", status: "SOLVED_UNAIDED" });
     expect(await screen.findByText(/Solved cold\. Your hands still know it\. Back in 9 days\./)).toBeInTheDocument();
     // A clean solve needs no notes
     expect(screen.queryByText("Two pointers over the window")).toBeNull();
-    expect(screen.getByText("1 / 3 done")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
 
     await userEvent.click(screen.getByRole("button", { name: /On to the sweep/ }));
     expect(screen.getByRole("heading", { name: /Recall sweep/ })).toHaveTextContent("1 of 2");
@@ -169,7 +170,8 @@ describe("RevisionSessionClient", () => {
 
     expect(actions.skipWarmup).toHaveBeenCalledWith({ sessionId: "s1", entryId: "w1" });
     expect(await screen.findByText("Longest Substring")).toBeInTheDocument();
-    expect(screen.getByText("0 / 2 done")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Recall sweep/ })).toHaveTextContent("1 of 2");
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuemax", "2");
     expect(router.refresh).toHaveBeenCalled();
   });
 

@@ -52,7 +52,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       title="Toggle theme"
       aria-label="Toggle theme"
     >
-      <svg aria-hidden viewBox="0 0 24 24" className="theme-icon h-4 w-4">
+      <svg aria-hidden viewBox="0 0 24 24" className="theme-icon h-[18px] w-[18px]">
         <defs>
           <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
             <rect width="24" height="24" fill="white" />

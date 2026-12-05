@@ -16,11 +16,14 @@ export function CustomFieldInputs({
   values,
   onChange,
   className,
+  hideLabels = false,
 }: {
   fields: CustomFieldDef[];
   values: CustomDraft;
   onChange: (next: CustomDraft) => void;
   className?: string;
+  /** Labels for screen readers only, when the surrounding UI already names the field. */
+  hideLabels?: boolean;
 }) {
   if (fields.length === 0) return null;
   const set = (id: string, v: CustomValue | null) => onChange({ ...values, [id]: v });
@@ -31,8 +34,8 @@ export function CustomFieldInputs({
         const v = values[f.id];
         const id = `cf-${f.id}`;
         return (
-          <div key={f.id} className={cn("space-y-1.5", f.type === "text" && "sm:col-span-2")}>
-            <label htmlFor={id} className="block text-xs font-medium text-ink-2">
+          <div key={f.id} className={cn(!hideLabels && "space-y-1.5", f.type === "text" && "sm:col-span-2")}>
+            <label htmlFor={id} className={cn("block text-xs font-medium text-ink-2", hideLabels && "sr-only")}>
               {f.label}
             </label>
             {f.type === "boolean" ? (

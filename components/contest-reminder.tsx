@@ -1,14 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PixelClock } from "@/components/ui/pixel-clock";
 import type { Contest } from "@/lib/contests";
 import { formatCountdown } from "@/lib/dates";
 
 const startFormat = new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
 
-/** Top-bar chip for the next LeetCode contest; shows "live" while one is running. */
+/** Top-bar chip for the next LeetCode contest: a countdown to the start, or the time left while one is live. */
 export function ContestReminder({ contests, className }: { contests: Contest[]; className?: string }) {
   // Time-dependent text only renders after mount, so server and client HTML match.
   const [now, setNow] = useState<number | null>(null);
@@ -39,24 +39,16 @@ export function ContestReminder({ contests, className }: { contests: Contest[]; 
       title={label}
       aria-label={label}
       className={cn(
-        "pressable flex h-8 items-center gap-1.5 rounded-sm border px-2.5 text-xs transition-colors shadow-xs",
-        live
-          ? "border-brand-border bg-brand-tint text-brand-ink"
-          : "border-border-strong bg-surface text-ink-2 hover:bg-surface-hover hover:text-foreground",
+        "pressable btn-secondary flex h-8 items-center gap-1.5 rounded-sm px-2.5 text-xs",
+        live ? "text-foreground" : "text-ink-2",
         className,
       )}
     >
-      {live ? (
-        <span className="relative flex h-2 w-2" aria-hidden>
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-60 motion-reduce:animate-none" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-brand" />
-        </span>
-      ) : (
-        <Trophy className="h-3.5 w-3.5 shrink-0" aria-hidden />
-      )}
+      <PixelClock live={live} className={live ? undefined : "text-ink-3"} />
       {countdown && (
-        <span className="tabular-nums">
+        <span className="font-medium tabular-nums">
           {countdown}
+          {live && <span className="font-normal text-ink-2"> left</span>}
         </span>
       )}
     </a>

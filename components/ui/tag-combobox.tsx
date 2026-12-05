@@ -24,6 +24,8 @@ interface TagComboboxProps {
   /** Singular noun for remove buttons, e.g. "source". */
   noun?: string;
   optional?: boolean;
+  /** Keep the label for screen readers only, when the surrounding UI already says what this is. */
+  hideLabel?: boolean;
 }
 
 const SEPARATORS = /[,;|]/;
@@ -53,6 +55,7 @@ export function TagCombobox({
   maxLength,
   noun = "tag",
   optional = false,
+  hideLabel = false,
 }: TagComboboxProps) {
   const [draft, setDraft] = useState("");
   const [open, setOpen] = useState(false);
@@ -127,8 +130,11 @@ export function TagCombobox({
   };
 
   return (
-    <div className="relative space-y-1.5">
-      <label htmlFor={id} className="flex items-baseline gap-1.5 text-xs font-medium text-foreground">
+    <div className={cn("relative", !hideLabel && "space-y-1.5")}>
+      <label
+        htmlFor={id}
+        className={cn("flex items-baseline gap-1.5 text-xs font-medium text-foreground", hideLabel && "sr-only")}
+      >
         {label}
         {optional && <span className="font-normal text-muted-foreground">optional</span>}
       </label>

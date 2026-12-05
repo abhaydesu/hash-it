@@ -389,20 +389,24 @@ export function RevisionSessionClient({ session: initial }: { session: RevisionS
         ) : (
           current && (
             <>
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="type-heading text-foreground">
-                  {current.phase === "WARMUP" ? "Warm-up" : session.choice === "STUCK" ? "Stuck problems" : "Recall sweep"}
-                  {current.phase === "SWEEP" && (
-                    <span className="ml-2 type-caption tabular-nums">
-                      {phaseIndex + 1} of {inPhase.length}
-                    </span>
-                  )}
-                </h2>
-                <span className="type-caption tabular-nums">
-                  {answered} / {session.items.length} done
-                </span>
-              </div>
-              <div className="h-1 overflow-hidden rounded-full bg-surface-subtle" aria-hidden>
+              {/* One count on screen: the position within this part. The bar below carries the
+                  overall progress, warm-up included, so the two never read as different totals. */}
+              <h2 className="type-heading text-foreground">
+                {current.phase === "WARMUP" ? "Warm-up" : session.choice === "STUCK" ? "Stuck problems" : "Recall sweep"}
+                {current.phase === "SWEEP" && (
+                  <span className="ml-2 type-caption tabular-nums">
+                    {phaseIndex + 1} of {inPhase.length}
+                  </span>
+                )}
+              </h2>
+              <div
+                className="h-1 overflow-hidden rounded-full bg-surface-subtle"
+                role="progressbar"
+                aria-label="Session progress"
+                aria-valuemin={0}
+                aria-valuemax={session.items.length}
+                aria-valuenow={answered}
+              >
                 <div
                   className="h-full bg-brand transition-[width] duration-300"
                   style={{ width: `${(answered / session.items.length) * 100}%` }}

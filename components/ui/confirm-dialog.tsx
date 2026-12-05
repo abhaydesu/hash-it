@@ -12,6 +12,8 @@ interface ConfirmDialogProps {
   confirmText?: string;
   cancelText?: string;
   onConfirm: () => void;
+  /** "danger" gives the confirm button the destructive style. */
+  tone?: "default" | "danger";
 }
 
 export function ConfirmDialog({
@@ -22,6 +24,7 @@ export function ConfirmDialog({
   confirmText = "Confirm",
   cancelText = "Cancel",
   onConfirm,
+  tone = "default",
 }: ConfirmDialogProps) {
   // Trap escape key
   React.useEffect(() => {
@@ -77,7 +80,7 @@ export function ConfirmDialog({
               <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
                 {cancelText}
               </Button>
-              <Button variant="primary" size="sm" onClick={() => {
+              <Button variant={tone === "danger" ? "outcome-failed" : "primary"} size="sm" onClick={() => {
                 onConfirm();
                 onOpenChange(false);
               }}>

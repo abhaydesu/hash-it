@@ -1008,6 +1008,17 @@
   .streak-flame-frame:first-child { opacity: 1; }
 }
 
+/* Bulk edit: when the column or action changes, the editor below fades in rather than snapping. */
+.bulk-swap {
+  animation: bulk-swap 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes bulk-swap {
+  from { opacity: 0; transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bulk-swap { animation: none; }
+}
+
 /* ── Motion: scroll reveals, hero entrance, route transitions ──
    Reveals only hide content once the inline script in <head> has added `html.reveal-on`
    (IntersectionObserver present, motion allowed). RevealObserver then sets `data-shown`

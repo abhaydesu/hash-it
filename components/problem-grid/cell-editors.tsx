@@ -280,7 +280,7 @@ export function NoteCell({
 
 /** Lazily load pattern names the first time a pattern editor opens. */
 let patternCache: string[] | null = null;
-function usePatternOptions(active: boolean) {
+export function usePatternOptions(active: boolean) {
   const [known, setKnown] = useState<string[]>(patternCache ?? []);
   useEffect(() => {
     if (!active || patternCache) return;

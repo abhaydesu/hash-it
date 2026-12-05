@@ -1,7 +1,8 @@
 "use client";
 import React from "react";
 
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   useReactTable,
   getCoreRowModel,
@@ -10,9 +11,12 @@ import {
   flexRender,
   SortingState,
 } from "@tanstack/react-table";
-import { Download, Search, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { Download, Search, ChevronLeft, ChevronRight, Plus, Loader2, Check, AlertCircle } from "lucide-react";
 import { openLogProblem } from "@/lib/log-problem";
 import { buildColumns, ProblemGridRow } from "./columns";
+import { BulkEditBar } from "./bulk-edit-bar";
+import { Reveal } from "@/components/ui/reveal";
+import { bulkDeleteEntries } from "@/app/actions/entry-actions";
 import { filterNonOverlappingFields, formatCustomValue, type CustomFieldDef } from "@/lib/custom-fields";
 import { cn } from "@/lib/utils";
 import Papa from "papaparse";
@@ -28,11 +32,49 @@ const filterFieldClass =
   "h-[34px] w-full rounded-sm border border-border-strong bg-surface text-xs text-foreground shadow-xs transition-[border-color,box-shadow] focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25";
 const filterSelectClass = `${filterFieldClass} py-2 pl-3 pr-8 leading-4`;
 
+const SELECT_COL = 36;
+
+function SelectBox({
+  label,
+  checked,
+  indeterminate = false,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  indeterminate?: boolean;
+  onChange: () => void;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = indeterminate;
+  }, [indeterminate]);
+  return (
+    <input
+      ref={ref}
+      type="checkbox"
+      aria-label={label}
+      checked={checked}
+      onChange={onChange}
+      onClick={(e) => e.stopPropagation()}
+      className="h-3.5 w-3.5 cursor-pointer rounded-[3px] accent-[var(--accent)] align-middle"
+    />
+  );
+}
+
 const PAGE_SIZE_OPTIONS = [25, 50, 100, 250] as const;
 /** "All" is just a page size larger than any log. */
 const ALL_ROWS = Number.MAX_SAFE_INTEGER;
 
-export function DataTable({ data, patternsList, customFields: rawFields, showSource = false }: DataTableProps) {
+export function DataTable({ data: serverData, patternsList, customFields: rawFields, showSource = false }: DataTableProps) {
+  const router = useRouter();
+  // Rows being deleted leave the table at once; they come back only if the delete fails.
+  const [removed, setRemoved] = useState<Set<string>>(() => new Set());
+  const [deleteStatus, setDeleteStatus] = useState<{ state: "pending" | "done" | "error"; count: number } | null>(null);
+  const data = useMemo(
+    () => (removed.size ? serverData.filter((r) => !removed.has(r.id)) : serverData),
+    [serverData, removed]
+  );
   // Never show a custom field twice or alongside the built-in it duplicates.
   const customFields = useMemo(() => filterNonOverlappingFields(rawFields ?? []), [rawFields]);
   const columns = useMemo(() => buildColumns({ customFields, showSource }), [customFields, showSource]);
@@ -43,6 +85,7 @@ export function DataTable({ data, patternsList, customFields: rawFields, showSou
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [patternFilter, setPatternFilter] = useState<string>("ALL");
   const tableContainerRef = useRef<HTMLDivElement>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
 
   // Filter data according to active presets & filters
   const filteredData = useMemo(() => {
@@ -98,6 +141,63 @@ export function DataTable({ data, patternsList, customFields: rawFields, showSou
       },
     },
   });
+
+  // Selection survives filtering and paging; rows deleted elsewhere drop out of it.
+  useEffect(() => {
+    setSelectedIds((prev) => {
+      if (prev.size === 0) return prev;
+      const live = new Set(data.map((r) => r.id));
+      const next = new Set([...prev].filter((id) => live.has(id)));
+      return next.size === prev.size ? prev : next;
+    });
+  }, [data]);
+
+  const selectedRows = useMemo(() => data.filter((r) => selectedIds.has(r.id)), [data, selectedIds]);
+  // While the bar slides away, it keeps showing the last selection instead of going blank.
+  const lastSelected = useRef(selectedRows);
+  if (selectedRows.length > 0) lastSelected.current = selectedRows;
+
+  // The status line fades out a few seconds after a delete finishes.
+  useEffect(() => {
+    if (deleteStatus?.state !== "done") return;
+    const t = setTimeout(() => setDeleteStatus(null), 4000);
+    return () => clearTimeout(t);
+  }, [deleteStatus]);
+
+  const deleteRows = async (ids: string[]) => {
+    setRemoved((prev) => new Set([...prev, ...ids]));
+    setSelectedIds(new Set());
+    setDeleteStatus({ state: "pending", count: ids.length });
+    try {
+      const { deleted } = await bulkDeleteEntries(ids);
+      setDeleteStatus({ state: "done", count: deleted });
+      router.refresh();
+    } catch {
+      setRemoved((prev) => new Set([...prev].filter((id) => !ids.includes(id))));
+      setDeleteStatus({ state: "error", count: ids.length });
+    }
+  };
+  const pageRows = table.getRowModel().rows.map((r) => r.original);
+  const pageSelected = pageRows.filter((r) => selectedIds.has(r.id)).length;
+  const allPageSelected = pageRows.length > 0 && pageSelected === pageRows.length;
+
+  const toggleRow = (id: string) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const togglePage = () =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      for (const r of pageRows) {
+        if (allPageSelected) next.delete(r.id);
+        else next.add(r.id);
+      }
+      return next;
+    });
 
   const jumpToTableTop = () => {
     requestAnimationFrame(() => {
@@ -238,13 +338,58 @@ export function DataTable({ data, patternsList, customFields: rawFields, showSou
         </select>
       </div>
 
+      <Reveal open={selectedRows.length > 0} className="!mt-0">
+        <div className="pt-3">
+          <BulkEditBar
+            open={selectedRows.length > 0}
+            selected={lastSelected.current}
+            matchingCount={filteredData.length}
+            customFields={customFields}
+            onSelectAllMatching={() =>
+              setSelectedIds((prev) => new Set([...prev, ...filteredData.map((r) => r.id)]))
+            }
+            onClear={() => setSelectedIds(new Set())}
+            onDelete={deleteRows}
+          />
+        </div>
+      </Reveal>
+
+      <Reveal open={deleteStatus !== null && selectedRows.length === 0} className="!mt-0">
+        <div className="pt-3">
+          <p
+            role="status"
+            className={cn(
+              "flex items-center gap-2 rounded-lg border px-3 py-2 text-xs",
+              deleteStatus?.state === "error"
+                ? "border-danger-border bg-danger-tint text-danger"
+                : "border-border bg-surface-subtle text-ink-2"
+            )}
+          >
+            {deleteStatus?.state === "pending" ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+            ) : deleteStatus?.state === "error" ? (
+              <AlertCircle className="h-3.5 w-3.5" aria-hidden />
+            ) : (
+              <Check className="h-3.5 w-3.5 text-easy" aria-hidden />
+            )}
+            {deleteStatus &&
+              (deleteStatus.state === "pending"
+                ? `Deleting ${deleteStatus.count} problem${deleteStatus.count === 1 ? "" : "s"}…`
+                : deleteStatus.state === "done"
+                  ? `Deleted ${deleteStatus.count} problem${deleteStatus.count === 1 ? "" : "s"}.`
+                  : "Couldn't delete those problems, so they're back in the list. Try again.")}
+          </p>
+        </div>
+      </Reveal>
+
       <div
         ref={tableContainerRef}
         className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs"
       >
         <div className="overflow-x-auto">
-          <table style={{ minWidth: table.getTotalSize() }} className="w-full table-fixed border-collapse text-left text-xs">
+          <table style={{ minWidth: table.getTotalSize() + SELECT_COL }} className="w-full table-fixed border-collapse text-left text-xs">
             <colgroup>
+              <col style={{ width: SELECT_COL }} />
               {table.getAllLeafColumns().map((column) => (
                 <col key={column.id} style={{ width: column.getSize() }} />
               ))}
@@ -252,6 +397,14 @@ export function DataTable({ data, patternsList, customFields: rawFields, showSou
             <thead className="sticky top-0 z-10 border-b border-border bg-surface-subtle/90 text-[12px] font-medium tracking-normal text-ink-2 backdrop-blur-sm">
               {table.getHeaderGroups().map((headerGroup) => (
                 <tr key={headerGroup.id}>
+                  <th className="border-r border-border-subtle px-0 py-2.5 text-center">
+                    <SelectBox
+                      label={allPageSelected ? "Deselect all on this page" : "Select all on this page"}
+                      checked={allPageSelected}
+                      indeterminate={pageSelected > 0 && !allPageSelected}
+                      onChange={togglePage}
+                    />
+                  </th>
                   {headerGroup.headers.map((header) => (
                     <th
                       key={header.id}
@@ -271,7 +424,21 @@ export function DataTable({ data, patternsList, customFields: rawFields, showSou
             {table.getRowModel().rows.length > 0 && (
               <tbody className="divide-y divide-border-subtle">
                 {table.getRowModel().rows.map((row) => (
-                  <tr key={row.id} className="group/row transition-colors hover:bg-surface-hover">
+                  <tr
+                    key={row.id}
+                    aria-selected={selectedIds.has(row.original.id)}
+                    className={cn(
+                      "group/row transition-colors hover:bg-surface-hover",
+                      selectedIds.has(row.original.id) && "bg-brand-tint/50 hover:bg-brand-tint/70"
+                    )}
+                  >
+                    <td className="border-r border-border-subtle px-0 py-2 text-center align-middle">
+                      <SelectBox
+                        label={`Select ${row.original.title}`}
+                        checked={selectedIds.has(row.original.id)}
+                        onChange={() => toggleRow(row.original.id)}
+                      />
+                    </td>
                     {row.getVisibleCells().map((cell) => (
                       <td
                         key={cell.id}
