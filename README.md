@@ -122,5 +122,19 @@ integration suites, and a production build. The Playwright suite runs locally.
 - **Weekly and monthly reviews.** Each week there is a look back, a recall check
   on weak problems, and a plan for the week. Each month there is a timed mock
   set drawn from patterns you've already practised.
+- **Coming back after a break.** After 7+ days away with reviews piled up,
+  `/today` offers a short guided session: one easy warm-up re-solve, then a quick
+  recall sweep of overdue problems. The rest of the backlog is spread over the
+  next few days, and daily caps ramp back up over three days.
 - **Track progress.** `/problems` is the full, filterable log, with CSV export
   and custom fields. `/stats` shows cold-solve rate, pattern strength and leeches.
+  The top bar shows your streak and a countdown to the next LeetCode contest.
+- **Edit in bulk.** Tick rows in `/problems` (or select every row matching the
+  current filter) to change them together:
+  - add or remove patterns or sources;
+  - flag or unflag them to revisit;
+  - set or clear any of your custom columns;
+  - delete them.
+
+  Bulk edits follow the same rules as editing one row, such as the 10-pattern
+  limit and flagging only ever moving a due date earlier.
