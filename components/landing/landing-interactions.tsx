@@ -333,7 +333,7 @@ export function ReviewCadences({ intro }: { intro?: React.ReactNode }) {
   const [active, setActive] = useState<CadenceId>("daily");
 
   return (
-    <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-14">
+    <div data-reveal-stagger className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-14">
       <div className="flex flex-col justify-center lg:col-span-5">
         {intro}
         <div
@@ -490,7 +490,7 @@ export function ImportSources({ intro }: { intro?: React.ReactNode }) {
 
   // Mirror of the Routine split: the preview sits on the left, the story on the right.
   return (
-    <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+    <div data-reveal-stagger className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
       <div className="lg:order-last lg:col-span-5">
         {intro}
         <div

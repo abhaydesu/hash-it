@@ -552,3 +552,8 @@ export function spreadImportDueDates(
     };
   });
 }
+
+/** Whole days FSRS would schedule for a card of this stability, at the user's retention. */
+export function intervalForStability(stability: number, desiredRetention = 0.8, fsrsParams?: number[]): number {
+  return scheduler(desiredRetention, fsrsParams).next_interval(stability, 0);
+}

@@ -52,7 +52,8 @@ export function Footer() {
               bottom-left and a single square arrow bottom-right. */}
           <Link
             href="/auth/signin"
-            aria-label="Start free with Google"
+            aria-label="Start free"
+            data-reveal="scale"
             className="group scene flex min-h-[300px] items-end justify-between gap-6 p-7 sm:min-h-[340px] sm:p-12"
           >
             {/* Painted dusk sea. Light: a square version on phones, the wide one from sm up. Dark: the night re-light. */}
@@ -87,7 +88,7 @@ export function Footer() {
             </span>
           </Link>
 
-          <nav aria-label="Footer" className="mt-24 grid grid-cols-2 gap-10 text-[13.5px] sm:mt-32 sm:grid-cols-4">
+          <nav aria-label="Footer" data-reveal-stagger className="mt-24 grid grid-cols-2 gap-10 text-[13.5px] sm:mt-32 sm:grid-cols-4">
             {FOOTER_COLUMNS.map((col) => (
               <div key={col.title} className="space-y-3.5">
                 <div className="text-ink-3">{col.title}</div>

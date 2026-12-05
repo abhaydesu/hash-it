@@ -11,6 +11,7 @@ import { ImportSources, ReviewCadences } from "@/components/landing/landing-inte
 import { JsonLd } from "@/components/json-ld";
 import { FaqList } from "@/components/faq-list";
 import { DitherScene } from "@/components/dither-scene";
+import { GlassButton } from "@/components/ui/glass-button";
 import { AUTHOR, GUIDE_PATH, LANDING_FAQ, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -93,26 +94,34 @@ export default function HomePage() {
       {/* ── Hero: headline, then the product standing in a dithered colour field ── */}
       <section className="px-5 pt-20 sm:px-12 sm:pt-32">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
-          <h1 className="text-balance text-[clamp(2.5rem,5.4vw,4.4rem)] font-medium leading-[1.02] tracking-[-0.045em] text-ink-1 lg:col-span-7">
-            The DSA tracker that tells you what to <em className="accent">revise today.</em>
-          </h1>
-          <div className="lg:col-span-5 lg:pb-2">
+          <div className="hero-enter lg:col-span-7">
+            <h1 className="text-balance text-[clamp(2.5rem,5.4vw,4.4rem)] font-medium leading-[1.02] tracking-[-0.045em] text-ink-1">
+              The DSA tracker that tells you what to <em className="accent">revise today.</em>
+            </h1>
+          </div>
+          <div className="hero-enter lg:col-span-5 lg:pb-2" style={{ "--enter-delay": "140ms" } as React.CSSProperties}>
             <p className="max-w-[40ch] text-[16px] leading-[1.6] text-ink-2">
               Log the problems you solve. Hash-It brings each one back right before you&apos;d forget it.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
+              <GlassButton href="/auth/signin" size="xl" tint="var(--accent)">
+                Start free
+                <ArrowRight />
+              </GlassButton>
               <Link
-                href="/auth/signin"
-                className="pressable btn-ink link-arrow inline-flex h-10 items-center gap-2 rounded-sm px-5 text-sm font-medium"
+                href="#how-it-works"
+                className="inline-flex h-10 items-center px-3 text-sm font-medium text-ink-2 transition-colors hover:text-ink-1"
               >
-                <span>Start free with Google</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                See how it works
               </Link>
             </div>
           </div>
         </div>
 
-        <div className="scene mt-16 px-4 pt-4 sm:mt-24 sm:px-24 sm:pt-24">
+        <div
+          className="hero-enter-scene scene scene--flush-bottom mt-16 px-4 pt-4 sm:mt-24 sm:px-10 sm:pt-10"
+          style={{ "--enter-delay": "280ms" } as React.CSSProperties}
+        >
           {/* Painted dawn landscape, anchored to the bottom so the meadow frames the window's base.
               Light: a portrait version on phones, the wide one from sm up. Dark: the dusk painting. */}
           <Image
@@ -143,7 +152,9 @@ export default function HomePage() {
 
       {/* ── The problem, stated plainly ── */}
       <section className="landing-section">
-        <div className="mx-auto max-w-[760px] space-y-7 text-center text-[clamp(1.2rem,1.9vw,1.55rem)] leading-[1.45] tracking-[-0.018em] text-ink-3">
+        <div
+          data-reveal-stagger="blur"
+          className="mx-auto max-w-[760px] space-y-7 text-center text-[clamp(1.2rem,1.9vw,1.55rem)] leading-[1.45] tracking-[-0.018em] text-ink-3">
           <p>
             <span className="text-ink-1">You solved it once. In the interview, you blanked.</span> Solving a problem
             once builds recognition, not recall. A week later the idea is mostly gone, and re-reading the editorial only
@@ -158,14 +169,14 @@ export default function HomePage() {
 
       {/* ── How it works: three coloured snapshots, one per moment ── */}
       <section id="how-it-works" className="landing-section scroll-mt-14 pt-0 sm:pt-0">
-        <div className="mx-auto max-w-[640px] text-center">
+        <div data-reveal className="mx-auto max-w-[640px] text-center">
           <h2 className={H2}>Log a problem <em className="accent">in seconds.</em></h2>
         </div>
 
-        <ol className="mt-16 grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-6">
+        <ol data-reveal-stagger className="mt-16 grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-6">
           {STEPS.map((step) => (
             <li key={step.day}>
-              <div className="scene h-[300px]">
+              <div className="scene lift h-[300px]">
                 <DitherScene scene={step.scene} className="absolute inset-0 -z-10 h-full w-full" />
                 <StepStill step={step.still} />
               </div>
@@ -179,14 +190,14 @@ export default function HomePage() {
 
       {/* ── Why it works: a tinted band, centred, with the chart ── */}
       <section id="retention" className="landing-section scroll-mt-14 pt-0 sm:pt-0">
-        <div className="mx-auto max-w-[620px] text-center">
+        <div data-reveal className="mx-auto max-w-[620px] text-center">
           <h2 className={H2}>Review right <em className="accent">before you forget.</em></h2>
           <p className="mx-auto mt-5 max-w-[50ch] text-[15px] leading-[1.6] text-ink-2">
             Each review resets the curve, and each reset makes the next drop slower. That&apos;s why the gaps can keep
             growing.
           </p>
         </div>
-        <div className="mx-auto mt-14 max-w-[920px]">
+        <div data-reveal="scale" className="mx-auto mt-14 max-w-[920px]">
           <ForgettingCurveGraph />
         </div>
       </section>
@@ -224,7 +235,7 @@ export default function HomePage() {
 
       {/* ── Everything else: a bento of the features the sections above don't cover ── */}
       <section id="features" className="landing-section scroll-mt-14 pt-0 sm:pt-0">
-        <div className="mx-auto max-w-[640px] text-center">
+        <div data-reveal className="mx-auto max-w-[640px] text-center">
           <h2 className={H2}>
             More than <em className="accent">a queue.</em>
           </h2>
@@ -236,7 +247,7 @@ export default function HomePage() {
 
       {/* ── Questions ── */}
       <section className="landing-section pt-0 sm:pt-0">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <div data-reveal-stagger className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="self-start lg:sticky lg:top-24 lg:col-span-4">
             <h2 className="text-[clamp(1.7rem,3vw,2.25rem)] font-medium leading-[1.1] tracking-[-0.03em] text-ink-1">
               Before you <em className="accent">start</em>

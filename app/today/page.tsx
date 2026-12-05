@@ -9,6 +9,7 @@ import { TodayClient } from "@/components/today-client";
 import { getActivePlan } from "@/lib/weekly-review";
 import { getMonthlyMockState } from "@/lib/monthly-mock";
 import { reviewDay } from "@/lib/review-windows";
+import { coversWeeklyReview, getComebackState } from "@/lib/comeback";
 import { SpecGrid, SpecCell } from "@/components/ui/spec-sheet";
 import { SheetSection } from "@/components/ui/sheet-section";
 import type { Metadata } from "next";
@@ -31,7 +32,7 @@ async function TodayData() {
   const user = await getCurrentUser();
   const now = new Date();
 
-  const [queueResult, snapshot, weeklyPlan, monthly, account, timezone] = await Promise.all([
+  const [queueResult, snapshot, weeklyPlan, monthly, account, timezone, comebackFull] = await Promise.all([
     getDailyReviewQueue(user.id, now),
     getHeadlineStats(user.id),
     getActivePlan(user.id, now),
@@ -41,11 +42,18 @@ async function TodayData() {
       select: { importPromptDismissedAt: true, _count: { select: { importBatches: true } } },
     }),
     getUserTimezone(user.id),
+    getComebackState(user.id, now),
   ]);
+  const { latestStartedAt, ...comeback } = comebackFull;
+  // A revision session (or the prompt for one) stands in for this week's review.
+  const weeklyCovered = comeback.kind === "returning" || coversWeeklyReview(latestStartedAt, now, timezone);
   // On a weekly/monthly review day the daily queue is held back; the review is the day's work.
-  const heldBack = reviewDay(now, timezone, monthly.status);
+  const rawReviewDay = reviewDay(now, timezone, monthly.status);
+  const heldBack = { ...rawReviewDay, weekly: rawReviewDay.weekly && !weeklyCovered };
   const isReviewDay = heldBack.weekly || heldBack.monthly;
-  const overdueCount = isReviewDay ? 0 : queueResult.overdueCount;
+  // Back from a break: the welcome-back prompt, or today's unfinished session, replaces the queue.
+  const queueWaits = isReviewDay || comeback.kind === "returning" || comeback.kind === "session";
+  const overdueCount = queueWaits || comeback.kind === "ramp" ? 0 : queueResult.overdueCount;
   // Only nudge people who look new: haven't answered the banner, haven't imported, and have a near-empty log.
   const showImportPrompt =
     !account?.importPromptDismissedAt &&
@@ -56,9 +64,11 @@ async function TodayData() {
   return (
     <TodayClient
       data={{
-        queue: isReviewDay ? [] : queueResult.queue,
-        resolveCount: isReviewDay ? 0 : queueResult.resolveCount,
-        recallCount: isReviewDay ? 0 : queueResult.recallCount,
+        queue: queueWaits ? [] : queueResult.queue,
+        resolveCount: queueWaits ? 0 : queueResult.resolveCount,
+        recallCount: queueWaits ? 0 : queueResult.recallCount,
+        comeback,
+        weeklyCovered,
         reviewDay: heldBack,
         doneToday: queueResult.doneToday,
         overdueCount,

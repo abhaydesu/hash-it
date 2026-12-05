@@ -14,6 +14,8 @@ import type { getActivePlan } from "@/lib/weekly-review";
 import type { MonthlyStatus, ReviewDay } from "@/lib/review-windows";
 import { Countdown } from "@/components/ui/countdown";
 import { ImportPromptBanner } from "@/components/import-prompt-banner";
+import { ComebackChooser } from "@/components/comeback-chooser";
+import type { ComebackState } from "@/lib/comeback";
 import { cn } from "@/lib/utils";
 
 type ReviewLane = "RECALL" | "RESOLVE";
@@ -63,6 +65,10 @@ export interface TodayData {
   weeklyPlan: Awaited<ReturnType<typeof getActivePlan>>;
   monthlyStatus: MonthlyStatus;
   lastMock: { solved: number; total: number } | null;
+  /** Back after a break: the welcome prompt, today's unfinished revision session, or ramp-up. */
+  comeback: ComebackState;
+  /** A revision session stands in for this week's review. */
+  weeklyCovered: boolean;
 }
 
 function MonthlyTile({ status, lastMock }: { status: MonthlyStatus; lastMock: TodayData["lastMock"] }) {
@@ -109,10 +115,13 @@ function WeeklyTile({
   plan,
   extraDoneIds,
   onReviewed,
+  covered = false,
 }: {
   plan: TodayData["weeklyPlan"];
   extraDoneIds?: Set<string>;
   onReviewed?: (entryId: string) => void;
+  /** This week's revision session stands in for the review. */
+  covered?: boolean;
 }) {
   const items = plan.items;
   const done =
@@ -155,7 +164,9 @@ function WeeklyTile({
       </div>
       <div className="mt-4 flex items-center justify-between border-t border-border-subtle pt-3 type-caption">
         <span>
-          {plan.reviewOpen && !plan.reviewDone ? (
+          {covered && plan.reviewOpen && !plan.reviewDone ? (
+            "Covered by your revision session"
+          ) : plan.reviewOpen && !plan.reviewDone ? (
             "Open now"
           ) : (
             <>
@@ -164,7 +175,7 @@ function WeeklyTile({
           )}
         </span>
         <Link href="/review/weekly" className="link-arrow font-medium text-brand-ink hover:underline">
-          {plan.reviewOpen && !plan.reviewDone ? "Start review" : "Open review"} <ArrowRight className="h-3 w-3" />
+          {plan.reviewOpen && !plan.reviewDone && !covered ? "Start review" : "Open review"} <ArrowRight className="h-3 w-3" />
         </Link>
       </div>
     </div>
@@ -172,6 +183,26 @@ function WeeklyTile({
 }
 
 const COLLAPSE_MS = 300;
+
+/** Today's revision session isn't finished: the queue waits for it. */
+function RevisionInProgress({ answered, total }: { answered: number; total: number }) {
+  return (
+    <div className="flex flex-col gap-4 rounded-lg border border-brand-border bg-brand-tint p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p className="type-heading text-foreground">Revision session in progress</p>
+        <p className="mt-1 type-caption tabular-nums">
+          {answered} of {total} done. Your queue opens when you finish, at a lighter size for the next few days.
+        </p>
+      </div>
+      <Link
+        href="/review/revision"
+        className="pressable btn-primary inline-flex h-[32px] shrink-0 items-center gap-1.5 self-start rounded-sm px-3 text-xs font-medium sm:self-auto"
+      >
+        {answered > 0 ? "Continue" : "Start"} revision <ArrowRight className="h-3 w-3" />
+      </Link>
+    </div>
+  );
+}
 
 /** Call-out for a day the weekly/monthly review replaces the daily queue. */
 function ReviewDayBanner({ day, weeklyDone }: { day: ReviewDay; weeklyDone: boolean }) {
@@ -235,6 +266,8 @@ export function TodayClient({ data }: { data: TodayData }) {
     shown.current = activeQueue;
   });
   const isReviewDay = data.reviewDay.weekly || data.reviewDay.monthly;
+  const { comeback } = data;
+  const returning = comeback.kind === "returning";
   const estimateMinutes = recallCount * 3 + resolveCount * 25;
 
   return (
@@ -243,23 +276,46 @@ export function TodayClient({ data }: { data: TodayData }) {
         <div>
           <h1 className="type-title text-foreground">{data.greeting}</h1>
           <p className="mt-1 type-caption">
-            Here&apos;s what to revisit today, most urgent first.
+            {returning ? "Good to see you again." : "Here's what to revisit today, most urgent first."}
           </p>
         </div>
-        <Link
-          href="/problems"
-          className="pressable btn-secondary inline-flex h-[34px] items-center self-start rounded-sm px-3.5 text-xs font-medium sm:self-auto"
-        >
-          Review catalogue
-        </Link>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          {(comeback.kind === "none" || comeback.kind === "ramp") && (
+            <Link
+              href="/review/revision"
+              className="pressable btn-ghost inline-flex h-[34px] items-center rounded-sm px-3 text-xs font-medium"
+            >
+              Feeling rusty?
+            </Link>
+          )}
+          <Link
+            href="/problems"
+            className="pressable btn-secondary inline-flex h-[34px] items-center rounded-sm px-3.5 text-xs font-medium"
+          >
+            Review catalogue
+          </Link>
+        </div>
       </SheetSection>
 
-      {(data.reviewDay.weekly || data.reviewDay.monthly) && (
+      {returning && (
+        <SheetSection innerClassName="py-6">
+          <ComebackChooser
+            variant="welcome"
+            gapDays={comeback.gapDays}
+            long={comeback.long}
+            overdueCount={comeback.overdueCount}
+            stuckCount={comeback.stuckCount}
+          />
+        </SheetSection>
+      )}
+
+      {!returning && (data.reviewDay.weekly || data.reviewDay.monthly) && (
         <ReviewDayBanner day={data.reviewDay} weeklyDone={data.weeklyPlan.reviewDone} />
       )}
 
       {data.showImportPrompt && <ImportPromptBanner />}
 
+      {!returning && (
       <SheetSection innerClassName="py-6" band="neutral">
         <SpecGrid columns={4}>
           <SpecCell label="Problems logged" value={snapshot.totalEntries} />
@@ -271,8 +327,9 @@ export function TodayClient({ data }: { data: TodayData }) {
           <SpecCell label="Stuck problems" value={snapshot.leechCount} />
         </SpecGrid>
       </SheetSection>
+      )}
 
-      {overdueCount > 20 && !overdueDismissed && (
+      {!returning && comeback.kind !== "ramp" && overdueCount > 20 && !overdueDismissed && (
         <SheetSection innerClassName="py-3">
           <div className="collapsible" data-leaving={overdueLeaving || undefined}>
             <div className="flex items-start justify-between gap-3 rounded-lg border border-warn-border bg-warn-tint px-4 py-3 text-sm text-warn">
@@ -296,17 +353,29 @@ export function TodayClient({ data }: { data: TodayData }) {
         </SheetSection>
       )}
 
+      {!returning && (
       <SheetSection innerClassName="space-y-4 py-6">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
-          <h2 className="type-heading text-foreground">Review queue</h2>
-          <p className="type-caption tabular-nums">
-            <span className="font-semibold text-foreground">{recallCount}</span> quick recall ·{" "}
-            <span className="font-semibold text-foreground">{resolveCount}</span> full re-solve · ~
-            {estimateMinutes} min
-          </p>
+          <h2 className="type-heading text-foreground">
+            Review queue
+            {comeback.kind === "ramp" && (
+              <span className="ml-2 type-label text-brand-ink tabular-nums">
+                Easing back in · day {comeback.rampDay} of 3
+              </span>
+            )}
+          </h2>
+          {comeback.kind !== "session" && (
+            <p className="type-caption tabular-nums">
+              <span className="font-semibold text-foreground">{recallCount}</span> quick recall ·{" "}
+              <span className="font-semibold text-foreground">{resolveCount}</span> full re-solve · ~
+              {estimateMinutes} min
+            </p>
+          )}
         </div>
 
-        {activeQueue.length === 0 ? (
+        {comeback.kind === "session" ? (
+          <RevisionInProgress answered={comeback.answered} total={comeback.total} />
+        ) : activeQueue.length === 0 ? (
           <div className="idea-preview rounded-lg border border-border bg-surface-subtle/60 px-6 py-10 text-center">
             <p className="text-sm font-medium text-foreground">
               {isReviewDay ? "No daily queue today." : finished ? "Done for today." : "Nothing due today."}
@@ -339,10 +408,16 @@ export function TodayClient({ data }: { data: TodayData }) {
           </div>
         )}
       </SheetSection>
+      )}
 
       <SheetSection innerClassName="py-6" band="none" last>
         <div className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-xs md:grid-cols-2 md:divide-x md:divide-y-0">
-          <WeeklyTile plan={data.weeklyPlan} extraDoneIds={completedIds} onReviewed={handleCardComplete} />
+          <WeeklyTile
+            plan={data.weeklyPlan}
+            extraDoneIds={completedIds}
+            onReviewed={handleCardComplete}
+            covered={data.weeklyCovered}
+          />
 
           <MonthlyTile status={data.monthlyStatus} lastMock={data.lastMock} />
         </div>

@@ -369,3 +369,67 @@
     box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.35);
   }
 }
+
+/* ── Hover: a small, tile-specific response; the tile itself never moves ──
+   Uses `translate`/`rotate`, never `transform`, so nothing fights the reveal
+   animation or the stage's own scaling. Nothing the demo cursor aims at moves. */
+.fb .fb-tile {
+  --fb-hover-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  transition: box-shadow 240ms var(--ease-out);
+}
+.fb .fb-ground {
+  transition: scale 1400ms var(--fb-hover-ease), translate 1400ms var(--fb-hover-ease);
+}
+.fb .fb-field-row {
+  transition: translate 900ms var(--fb-hover-ease);
+}
+/* Still stages (no script) force `transition: none !important` on everything inside
+   them from a cascade layer we can't outrank, so these tiles move the picture's
+   wrapper, which sits outside the stage. It runs 10px past the tile's bottom
+   (the stage is 10px taller to match) so lifting it never opens a gap. */
+.fb .fb-tile--stuck .fb-picture,
+.fb .fb-tile--contest .fb-picture {
+  bottom: -10px;
+  transition: translate 900ms var(--fb-hover-ease);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .fb .fb-tile:hover {
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+
+  /* Painted grounds drift closer, slowly, like leaning in. */
+  .fb .fb-tile:hover .fb-ground {
+    scale: 1.05;
+    translate: 0 -1.5%;
+  }
+
+  /* Practice: the pattern cells answer the real pointer. */
+  .fb .fb-pattern {
+    cursor: default;
+  }
+  .fb .fb-pattern:not([data-on]):hover {
+    background: color-mix(in oklab, var(--ss-surface), var(--ss-text-strong) 5%);
+  }
+  .fb .fb-pattern:not([data-on]):hover .fb-family {
+    color: var(--ss-text-strong);
+  }
+
+  /* Stuck: the card rises a little to show more of the list. */
+  .fb .fb-tile--stuck:hover .fb-picture {
+    translate: 0 -6px;
+  }
+
+  /* Fields: the rows slide past each other, alternating directions. */
+  .fb .fb-tile--fields:hover .fb-field-row:nth-child(odd) {
+    translate: -22px 0;
+  }
+  .fb .fb-tile--fields:hover .fb-field-row:nth-child(even) {
+    translate: 22px 0;
+  }
+
+  /* Contest: the top-bar strip and its tooltip lift together. */
+  .fb .fb-tile--contest:hover .fb-picture {
+    translate: 0 -4px;
+  }
+}

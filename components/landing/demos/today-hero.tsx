@@ -2,17 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { Check, Flame } from "lucide-react";
+import { AlertCircle, Check, Flame, HelpCircle, Search } from "lucide-react";
 import {
   Badge,
   Button,
   Collapse,
   Count,
   Field,
+  Kbd,
   Roll,
   Scroll,
   Stage,
   States,
+  Swap,
+  Toast,
   Window,
   type Act,
 } from "@/components/stageshow/kit";
@@ -25,6 +28,10 @@ import "./today-hero.css";
 // checked against its day-0 note and rated Matched: back in 19 days. The page
 // scrolls to the second, which only comes back Close: back in 6 days. Then the
 // Today tab is clicked and the page reloads to a fresh queue (the loop's seam).
+// On the wide layout the second recall is skipped: after the first, a new solve is logged: ⌘K opens the
+// log dialog over Today, "76" finds Minimum Window Substring, it's marked
+// Solved cold (its first review appears), the key idea is typed and ⌘↵ saves
+// it; a toast confirms.
 
 type Rating = "matched" | "close";
 
@@ -39,11 +46,22 @@ type S = {
   due: number;
   /** The page body fading out for a reload */
   swap: boolean;
+  /** The ⌘K log dialog: closed, finding the problem, or filling in the solve */
+  log: "closed" | "search" | "form";
+  /** Which step the dialog shows; held through the close so it fades out as it was */
+  pane: "search" | "form";
+  query: string;
+  solvedCold: boolean;
+  idea: string;
+  ideaFocused: boolean;
+  logged: boolean;
 };
 
 const fresh: Card = { focused: false, checked: false, rated: null };
 
-const initial: S = { a: fresh, b: fresh, aTyped: "", bTyped: "", due: 3, swap: false };
+const closedLog = { log: "closed", pane: "search", query: "", solvedCold: false, idea: "", ideaFocused: false, logged: false } as const;
+
+const initial: S = { a: fresh, b: fresh, aTyped: "", bTyped: "", due: 3, swap: false, ...closedLog };
 
 type Problem = {
   key: "a" | "b";
@@ -82,6 +100,7 @@ const POSTER: S = {
   bTyped: "",
   due: 2,
   swap: false,
+  ...closedLog,
 };
 
 const REST = { wide: { x: 880, y: 300 }, compact: { x: 240, y: 112 } };
@@ -119,6 +138,45 @@ async function recall(a: Act<S>, p: Problem) {
   await a.set((s) => ({ due: s.due - 1 }));
 }
 
+const NEW = { n: 76, title: "Minimum Window Substring", idea: "Grow R until valid, shrink L, keep the min" };
+
+/** Log a fresh solve from the command bar: find it, mark it, note it, save. */
+async function logNew(a: Act<S>) {
+  a.mark("log");
+  await a.wait(500);
+  await a.key("cmd+k");
+  await a.set({ log: "search" });
+  await a.wait(380);
+  await a.type("query", String(NEW.n), { interval: 120 });
+  await a.wait(450);
+
+  await a.move({ at: "log-hit", x: 0.45, y: 0.5 });
+  await a.wait(120);
+  await a.click();
+  await a.set({ log: "form", pane: "form" });
+  await a.wait(500);
+
+  await a.move({ at: "log-cold", x: 0.5, y: 0.6 });
+  await a.wait(120);
+  await a.click();
+  await a.set({ solvedCold: true });
+  await a.wait(650);
+
+  await a.move({ at: "log-idea", x: 0.3, y: 0.5 });
+  await a.click();
+  await a.set({ ideaFocused: true });
+  await a.wait(150);
+  await a.type("idea", NEW.idea);
+  await a.wait(450);
+
+  await a.key("cmd+enter");
+  await a.set({ log: "closed", ideaFocused: false, logged: true });
+  void a.move("rest");
+  await a.wait(2200);
+  await a.set({ logged: false });
+  await a.wait(500);
+}
+
 /** The reload lands at the top of the page. The body is hidden at this
  * moment, so this is set directly rather than scrolled with the pointer. */
 function resetScroll() {
@@ -133,15 +191,20 @@ async function script(a: Act<S>) {
 
   await recall(a, A);
   await a.move("rest");
-  await a.wait(500);
 
-  // On to the next one due
-  await a.scroll("page", "b-card", { offset: a.layout === "compact" ? 0 : 24 });
-  await a.wait(300);
-
-  await recall(a, B);
-  await a.move("rest");
-  await a.wait(2000);
+  if (a.layout === "wide") {
+    // Wide: one recall, then a fresh solve logged from ⌘K
+    await a.wait(700);
+    await logNew(a);
+  } else {
+    // Compact has no room for the dialog, so it recalls the second card instead
+    await a.wait(500);
+    await a.scroll("page", "b-card", { offset: 0 });
+    await a.wait(300);
+    await recall(a, B);
+    await a.move("rest");
+    await a.wait(2000);
+  }
 
   // Reload Today: the page swaps to a fresh queue (the seam)
   if (a.layout === "wide") {
@@ -152,7 +215,7 @@ async function script(a: Act<S>) {
   // On a phone there is no chrome to hold the frame, so the page dissolves slower
   await a.set({ swap: true });
   await a.wait(a.layout === "compact" ? 300 : 130);
-  await a.snap({ a: fresh, b: fresh, aTyped: "", bTyped: "", due: 3 });
+  await a.snap({ a: fresh, b: fresh, aTyped: "", bTyped: "", due: 3, ...closedLog });
   resetScroll();
   await a.set({ swap: false });
   await a.move("rest");
@@ -228,6 +291,111 @@ function RecallCard({ p, c, typed }: { p: Problem; c: Card; typed: string }) {
   );
 }
 
+const HITS = [
+  { n: 76, title: "Minimum Window Substring", pattern: "Sliding Window", diff: "Hard", tone: "danger" as const },
+  { n: 763, title: "Partition Labels", pattern: "Greedy", diff: "Medium", tone: "warning" as const },
+  { n: 767, title: "Reorganize String", pattern: "Heap", diff: "Medium", tone: "warning" as const },
+];
+
+/** The ⌘K log dialog, as the app draws it: find the problem, then the solve. */
+function LogDialog({ s }: { s: S }) {
+  const open = s.log !== "closed";
+  return (
+    <>
+      <div className="th-scrim" data-open={open || undefined} />
+      <div className="th-log" data-open={open || undefined} role="dialog" aria-label="Log a problem">
+        <Swap id={s.pane} duration={380} className="th-log-swap">
+        {s.pane === "search" ? (
+          <div className="th-log-search">
+            <Field
+              value={s.query}
+              placeholder="Type problem number, title, or paste URL…"
+              focused={s.log === "search"}
+              leading={<Search size={15} strokeWidth={2} className="th-log-icon" />}
+              trailing={<Kbd plain keys={["Esc"]} />}
+            />
+            <Collapse open={s.query.length > 0}>
+              <div className="th-hits">
+                {HITS.map((h, i) => (
+                  <div
+                    key={h.n}
+                    className="th-hit"
+                    data-active={i === 0 || undefined}
+                    data-target={i === 0 ? "log-hit" : undefined}
+                    data-cursor={i === 0 ? "pointer" : undefined}
+                  >
+                    <span className="th-hit-num">#{h.n}</span>
+                    <span className="th-hit-title">{h.title}</span>
+                    <span className="th-hit-pattern">{h.pattern}</span>
+                    <Badge tone={h.tone}>{h.diff}</Badge>
+                  </div>
+                ))}
+              </div>
+            </Collapse>
+          </div>
+        ) : (
+          <div className="th-log-form">
+            <div className="th-log-head">
+              <div className="th-card-who">
+                <div className="th-card-title">
+                  <span className="th-num">#{NEW.n}</span>
+                  {NEW.title}
+                </div>
+                <div className="th-meta">Sliding Window · Strings</div>
+              </div>
+              <Badge tone="danger">Hard</Badge>
+            </div>
+
+            <div className="th-log-body">
+              <div className="th-log-group">
+                <span className="th-log-label">How did it go?</span>
+                <div className="th-outcomes" data-chosen={s.solvedCold ? "cold" : undefined}>
+                  <Button icon={<Check size={14} strokeWidth={2.25} />} data-target="log-cold" data-option="cold">
+                    Solved cold
+                  </Button>
+                  <Button icon={<HelpCircle size={14} strokeWidth={2} />}>Used hint</Button>
+                  <Button icon={<AlertCircle size={14} strokeWidth={2} />}>Saw solution</Button>
+                </div>
+                <Collapse open={s.solvedCold}>
+                  <div className="th-log-due">
+                    First review in <b>3 days</b> · quick recall check
+                  </div>
+                </Collapse>
+              </div>
+
+              <Field
+                label="Key idea"
+                value={s.idea}
+                placeholder="Sort by start, keep a min-heap of end times…"
+                focused={s.ideaFocused}
+                box={{ "data-target": "log-idea", "data-cursor": "ibeam" }}
+              />
+            </div>
+
+            <div className="th-log-foot">
+              <span className="th-log-hint">
+                <Kbd keys={["⌘", "↵"]} />
+                to save
+              </span>
+              <div className="th-log-actions">
+                <Button variant="ghost">Cancel</Button>
+                <Button variant="primary" data-target="log-save">
+                  Log problem
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+        </Swap>
+      </div>
+
+      <Toast show={s.logged} icon={<Check size={14} strokeWidth={2.5} />} className="th-toast">
+        Logged <b>{NEW.title}</b> · first review in 3 days
+      </Toast>
+    </>
+  );
+}
+
 const QUEUE = [
   { n: 146, title: "LRU Cache", meta: "Design · Medium", lane: "Full re-solve", tone: "neutral" as const },
   { n: 56, title: "Merge Intervals", meta: "Intervals · Medium", lane: "Due tomorrow", tone: "neutral" as const },
@@ -276,6 +444,7 @@ export function TodayHero() {
     <Stage
       width={960}
       height={500}
+      fill
       compact={{ below: 640, width: 320, height: 440 }}
       initial={initial}
       poster={POSTER}
@@ -283,6 +452,7 @@ export function TodayHero() {
       fidelity="realistic"
       theme={resolvedTheme === "dark" ? "dark" : "light"}
       cursor={{ at: REST, style: "real" }}
+      keys="bottom-left"
       className="hi-look th"
     >
       {(s, _rect, layout) => (
@@ -315,6 +485,7 @@ export function TodayHero() {
                 <Scroll name="page" className="th-scroll">
                   <Page s={s} compact={false} />
                 </Scroll>
+                <LogDialog s={s} />
               </div>
             </Window>
           )}

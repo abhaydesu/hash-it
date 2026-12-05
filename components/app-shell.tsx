@@ -8,6 +8,7 @@ import { isMarketingPath, showsFooter } from "@/lib/site";
 import { Navbar, SidebarNav } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { MonthlyMockProvider } from "@/components/monthly-mock-provider";
+import { RevealObserver } from "@/components/reveal-observer";
 
 /**
  * Architectural frame chrome: one railed column on every page, so the marketing site and the app
@@ -40,6 +41,7 @@ export function AppShell({
 
   return (
     <MonthlyMockProvider>
+      <RevealObserver />
       <div className="relative flex min-h-screen w-full flex-col overflow-x-clip bg-canvas">
         <div
           className={cn(

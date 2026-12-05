@@ -244,7 +244,7 @@ function Stuck() {
       picture={
         <div ref={slot} className="fb-picture fb-picture--full">
           {width > 0 && (
-            <Stage width={width} height={230} theme={theme} fidelity="realistic" className="hi-look fb-stage">
+            <Stage width={width} height={240} theme={theme} fidelity="realistic" className="hi-look fb-stage">
               {() => (
                 <div className="fb-stuck">
                   <div className="fb-stuck-head">
@@ -357,7 +357,7 @@ function Contest() {
       picture={
         <div ref={slot} className="fb-picture fb-picture--full">
           {width > 0 && (
-            <Stage width={width} height={230} theme={theme} fidelity="realistic" className="hi-look fb-stage">
+            <Stage width={width} height={240} theme={theme} fidelity="realistic" className="hi-look fb-stage">
               {() => (
                 <div className="fb-navbar">
                   <div className="fb-nav-filler">
@@ -393,7 +393,7 @@ export function FeatureBento() {
   useEffect(() => setMounted(true), []);
   return (
     <div className="fb">
-      <div className="fb-grid">
+      <div data-reveal-stagger="scale" className="fb-grid">
         {mounted && (
           <>
             <Practice />

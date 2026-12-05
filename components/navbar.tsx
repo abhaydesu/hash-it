@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Logs } from "lucide-react";
 import { openLogProblem } from "@/lib/log-problem";
 import { cn } from "@/lib/utils";
@@ -49,6 +49,49 @@ export function SidebarNav({ showRoadmap = false }: { showRoadmap?: boolean }) {
     setPendingHref(null);
   }, [pathname]);
 
+  // The glass sits under the tab being navigated to, so it moves on click, not after the route resolves.
+  const glassHref =
+    pendingHref ??
+    items.find((item) => pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href)))?.href ??
+    null;
+
+  const navRef = useRef<HTMLElement>(null);
+  const paneRef = useRef<HTMLSpanElement>(null);
+
+  const placePane = useCallback(() => {
+    const nav = navRef.current;
+    const pane = paneRef.current;
+    if (!nav || !pane) return;
+    const target = glassHref
+      ? nav.querySelector<HTMLElement>(`[data-href="${CSS.escape(glassHref)}"]`)
+      : null;
+    if (!target) {
+      pane.removeAttribute("data-visible");
+      return;
+    }
+    pane.style.transform = `translate(${target.offsetLeft}px, ${target.offsetTop}px)`;
+    pane.style.width = `${target.offsetWidth}px`;
+    pane.style.height = `${target.offsetHeight}px`;
+    pane.setAttribute("data-visible", "");
+  }, [glassHref]);
+
+  useLayoutEffect(() => {
+    placePane();
+  }, [placePane]);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const ro = new ResizeObserver(() => placePane());
+    ro.observe(nav);
+    // Only animate moves after the first placement.
+    const id = requestAnimationFrame(() => nav.setAttribute("data-ready", ""));
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(id);
+    };
+  }, [placePane]);
+
   if (isMarketingPath(pathname)) {
     return null;
   }
@@ -57,28 +100,29 @@ export function SidebarNav({ showRoadmap = false }: { showRoadmap?: boolean }) {
     <div className="sticky top-14 z-30 border-b border-border bg-surface-elevated backdrop-blur-md">
       <div className="sheet-inner">
         <nav
+          ref={navRef}
           aria-label="Workspace navigation"
-          className="flex items-center gap-1 overflow-x-auto py-2 text-xs scrollbar-none md:overflow-x-visible"
+          className="glass-tabs flex items-center gap-1 overflow-x-auto py-2 text-xs scrollbar-none md:overflow-x-visible"
         >
+          <span ref={paneRef} aria-hidden className="glass-tabs-pane" />
           {items.map((item) => {
             const isActive =
               pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
-            const isPending = pendingHref === item.href && !isActive;
+            const hasGlass = glassHref === item.href;
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                data-href={item.href}
+                data-glass={hasGlass ? "" : undefined}
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => {
                   if (!isActive) setPendingHref(item.href);
                 }}
                 className={cn(
-                  "pressable whitespace-nowrap rounded-sm border px-2.5 py-1",
-                  isActive
-                    ? "border-border-strong bg-surface font-medium text-foreground shadow-xs"
-                    : "border-transparent text-ink-2 hover:bg-surface-subtle hover:text-foreground",
-                  isPending && "bg-surface-subtle text-foreground"
+                  "glass-tabs-item pressable whitespace-nowrap rounded-sm px-2.5 py-1 font-medium",
+                  !hasGlass && "text-ink-2 hover:bg-surface-subtle hover:text-foreground"
                 )}
               >
                 {item.label}

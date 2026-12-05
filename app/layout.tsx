@@ -24,6 +24,10 @@ const geistMono = Geist_Mono({
   adjustFontFallback: false,
 });
 
+// Turns scroll reveals on before first paint (so nothing flashes then hides), only when motion is allowed.
+// If the client observer hasn't taken over within 4s (slow or failed hydration), it turns them back off.
+const REVEAL_BOOT = `(function(){try{var d=document.documentElement;if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("reveal-on");setTimeout(function(){if(!d.hasAttribute("data-reveal-live"))d.classList.remove("reveal-on")},4000)}catch(e){}})()`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_TITLE, template: `%s · ${SITE_NAME}` },
@@ -57,7 +61,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      data-scroll-behavior="smooth"
+      className={`${geistSans.variable} ${geistMono.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: REVEAL_BOOT }} />
+      </head>
       <body className="flex min-h-screen flex-col bg-canvas font-sans text-foreground antialiased selection:bg-brand-tint selection:text-foreground">
         <ThemeProvider attribute={["data-theme", "class"]} defaultTheme="system" enableSystem disableTransitionOnChange>
           <AppShell

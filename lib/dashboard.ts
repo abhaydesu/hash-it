@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { deriveLane, failedRecallPending, fillResolveMinimum, hasQueueReview, interleaveQueue, neverSolvedCold, promoteOverdueToRecall, type LaneAttempt, type QueueItem, type ReviewLane } from "@/lib/scheduler";
 import { localDay, startOfLocalDay } from "@/lib/dates";
 import { getUserSettingsRow, DEFAULT_TIMEZONE } from "@/lib/user-settings";
+import { rampCaps, rampDay, rampFactor } from "@/lib/comeback";
 
 const DEFAULT_RECALL_CAP = 5;
 const DEFAULT_MIN_RESOLVE = 1;
@@ -24,7 +25,8 @@ export async function getDailyReviewQueue(userId: string, now: Date = new Date()
   const timezone = settings?.timezone ?? DEFAULT_TIMEZONE;
   const dayStart = startOfLocalDay(localDay(now, timezone), timezone);
 
-  const [doneToday, dueCards, missedWeeklyChecks] = await Promise.all([
+  const today = localDay(now, timezone);
+  const [doneToday, dueCards, missedWeeklyChecks, comeback] = await Promise.all([
     // Caps are per local day: reviews already logged from the queue today use
     // up slots, so finishing a card doesn't pull the next one in.
     prisma.attempt.groupBy({
@@ -91,13 +93,24 @@ export async function getDailyReviewQueue(userId: string, now: Date = new Date()
         },
       },
     }),
+    // Ramp-up after a return runs the caps at a fraction of normal for three days.
+    prisma.comebackSession.findFirst({
+      where: { userId },
+      orderBy: { startedAt: "desc" },
+      select: { startDay: true },
+    }),
   ]);
   const doneIn = (lane: "RECALL" | "RESOLVE") =>
     doneToday.find((row) => row.lane === lane)?._count._all ?? 0;
   const resolveDone = doneIn("RESOLVE");
   const recallDone = doneIn("RECALL");
-  const resolveLeft = Math.max(0, (settings?.dailyResolveCap ?? 2) - resolveDone);
-  const recallLeft = Math.max(0, (settings?.dailyRecallCap ?? DEFAULT_RECALL_CAP) - recallDone);
+  const factor = comeback ? rampFactor(comeback.startDay, today) : null;
+  const caps = rampCaps(
+    { resolve: settings?.dailyResolveCap ?? 2, recall: settings?.dailyRecallCap ?? DEFAULT_RECALL_CAP },
+    factor,
+  );
+  const resolveLeft = Math.max(0, caps.resolve - resolveDone);
+  const recallLeft = Math.max(0, caps.recall - recallDone);
 
   const queueItems: DashboardQueueItem[] = dueCards.map((card) => {
     const problem = card.entry.problem;
@@ -198,7 +211,14 @@ export async function getDailyReviewQueue(userId: string, now: Date = new Date()
   // Same set getOverdueCount() counts (due strictly before now), taken from rows already loaded.
   const overdueCount = dueCards.filter((card) => card.due < now).length;
 
-  return { queue: finalQueue, resolveCount, recallCount, doneToday: resolveDone + recallDone, overdueCount };
+  return {
+    queue: finalQueue,
+    resolveCount,
+    recallCount,
+    doneToday: resolveDone + recallDone,
+    overdueCount,
+    rampDay: comeback ? rampDay(comeback.startDay, today) : null,
+  };
 }
 
 export async function getOverdueCount(userId: string, now: Date = new Date()) {

@@ -1,6 +1,6 @@
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
 
@@ -71,6 +71,36 @@ enum PlanItemKind {
   REVISIT
 }
 
+/// How the user chose to come back after a break.
+enum ComebackChoice {
+  /// Warm-up + recall sweep over what came due while away.
+  GUIDED
+  /// Warm-up + recall sweep over problems they were stuck on before (long breaks).
+  STUCK
+  /// They revise their own way; only the ramp-up and backlog choice apply.
+  SELF
+}
+
+/// What to do with problems that came due during the break.
+enum BacklogChoice {
+  /// Spread the overdue cards over the coming days (due dates only).
+  SPREAD
+  /// Leave due dates alone; the daily caps still bound each day.
+  KEEP
+}
+
+enum ComebackPhase {
+  WARMUP
+  SWEEP
+}
+
+/// One revision-session answer. Due date only; stability is never touched.
+enum SweepOutcome {
+  GOT_IT
+  FUZZY
+  BLANK
+}
+
 enum PatternSource {
   SHEET
   USER
@@ -138,24 +168,25 @@ model Entry {
   customValues    Json?
   importBatchId   String?
 
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  problem      Problem       @relation(fields: [problemId], references: [id], onDelete: Cascade)
-  attempts     Attempt[]
-  reviewCard   ReviewCard?
-  weeklyChecks WeeklyCheck[]
-  importBatch  ImportBatch?  @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem       Problem        @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  attempts      Attempt[]
+  reviewCard    ReviewCard?
+  weeklyChecks  WeeklyCheck[]
+  comebackItems ComebackItem[]
+  importBatch   ImportBatch?   @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
 
   @@unique([userId, problemId])
   @@index([userId])
 }
 
 model Attempt {
-  id       String   @id @default(cuid())
+  id       String        @id @default(cuid())
   entryId  String
-  at       DateTime @default(now())
+  at       DateTime      @default(now())
   rating   Rating
   minutes  Int?
-  usedHint Boolean  @default(false)
+  usedHint Boolean       @default(false)
   note     String?
   lane     ReviewLane?
   source   AttemptSource @default(LOG)
@@ -185,26 +216,26 @@ model ReviewCard {
 }
 
 model UserSettings {
-  userId           String  @id
-  dailyResolveCap  Int     @default(2)
-  dailyRecallCap   Int     @default(5)
+  userId                String  @id
+  dailyResolveCap       Int     @default(2)
+  dailyRecallCap        Int     @default(5)
   /// Floor of full re-solves per day; topped up from due cards when fewer qualify on their own.
-  minDailyResolve  Int     @default(1)
-  desiredRetention Float   @default(0.80)
-  fsrsParams       Float[]
-  timezone         String  @default("Asia/Kolkata")
-  easyBaseline     Int     @default(20)
-  mediumBaseline   Int     @default(40)
-  hardBaseline     Int     @default(60)
+  minDailyResolve       Int     @default(1)
+  desiredRetention      Float   @default(0.80)
+  fsrsParams            Float[]
+  timezone              String  @default("Asia/Kolkata")
+  easyBaseline          Int     @default(20)
+  mediumBaseline        Int     @default(40)
+  hardBaseline          Int     @default(60)
   /// User-defined columns: CustomFieldDef[] (see lib/custom-fields.ts).
-  customFields     Json?
+  customFields          Json?
   /// Per-user stats page layout: which sections are visible + display order.
-  statsPreferences Json?
+  statsPreferences      Json?
   /// Days until the first review of a newly logged problem. Existing cards are not moved when these change.
-  firstIntervalCold     Int @default(14)
-  firstIntervalHint     Int @default(10)
-  firstIntervalSolution Int @default(7)
-  firstIntervalFlagged  Int @default(4)
+  firstIntervalCold     Int     @default(14)
+  firstIntervalHint     Int     @default(10)
+  firstIntervalSolution Int     @default(7)
+  firstIntervalFlagged  Int     @default(4)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -225,19 +256,20 @@ model ImportBatch {
 
 // NextAuth Models
 model User {
-  id            String        @id @default(cuid())
-  name          String?
-  email         String?       @unique
-  emailVerified DateTime?
-  image         String?
-  accounts      Account[]
-  sessions      Session[]
-  entries       Entry[]
-  weeklyChecks  WeeklyCheck[]
-  weeklyPlans   WeeklyPlan[]
-  monthlyMocks  MonthlyMock[]
-  settings      UserSettings?
-  importBatches ImportBatch[]
+  id                      String            @id @default(cuid())
+  name                    String?
+  email                   String?           @unique
+  emailVerified           DateTime?
+  image                   String?
+  accounts                Account[]
+  sessions                Session[]
+  entries                 Entry[]
+  weeklyChecks            WeeklyCheck[]
+  weeklyPlans             WeeklyPlan[]
+  monthlyMocks            MonthlyMock[]
+  settings                UserSettings?
+  importBatches           ImportBatch[]
+  comebacks               ComebackSession[]
   /// Set when the user answers "Nothing to import" on the /today banner; new sign-ups only see it until then.
   importPromptDismissedAt DateTime?
 }
@@ -364,4 +396,41 @@ model MonthlyMock {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, period])
+}
+
+/// A return after a break, or a "feeling rusty" restart: the choice made, the cards picked
+/// for the revision session, and the local day the 3-day ramp-up starts.
+model ComebackSession {
+  id          String         @id @default(cuid())
+  userId      String
+  startedAt   DateTime       @default(now())
+  /// Local day (YYYY-MM-DD) the session started. Ramp-up covers it and the next two days.
+  startDay    String
+  /// Whole days since the last activity before this session (0 for a "feeling rusty" start).
+  gapDays     Int
+  choice      ComebackChoice
+  backlog     BacklogChoice
+  /// Overdue cards moved by the SPREAD choice.
+  spreadCount Int            @default(0)
+  completedAt DateTime?
+
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items ComebackItem[]
+
+  @@index([userId, startedAt])
+}
+
+model ComebackItem {
+  sessionId  String
+  entryId    String
+  phase      ComebackPhase
+  position   Int
+  outcome    SweepOutcome?
+  answeredAt DateTime?
+
+  session ComebackSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  entry   Entry           @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, entryId])
+  @@index([entryId])
 }

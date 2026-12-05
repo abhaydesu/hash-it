@@ -135,3 +135,56 @@ A problem with 3 or more lapses is a **leech** and is surfaced in stats.
   at once. Flagged rows and rows solved with help come first. Each card's
   starting rating comes from the row's status (failed → Again, with help →
   Hard, solved → Good).
+
+## Coming back after a break
+
+The code lives in `lib/comeback.ts` and `app/actions/comeback-actions.ts`.
+
+After **7 or more days** with no activity, if something is due, `/today` replaces
+the stats and the queue with a welcome-back prompt. The prompt shows no counts up
+front. Activity means a queue review or log, a weekly check, a monthly mock, an
+import batch, or a revision session. Imported attempts don't count, because their
+dates are historical. The user picks:
+
+- **How to revise**
+  - **Guided**: a warm-up solve, then a recall sweep of up to 12 overdue problems.
+    The sweep takes the highest predicted recall first, since those are the cards
+    a one-minute check can still save.
+  - **Stuck problems**: offered from **30 days** away. A warm-up solve, then up to 10
+    problems that lapsed, were flagged, or were never solved cold.
+  - **Own way**: no session.
+- **What to do with the problems that came due**
+  - **Spread**: the default. The overdue cards not in the session get new due dates
+    from today, over 3–30 days sized to the normal daily caps.
+  - **Keep**: due dates stay as they are.
+
+**The warm-up** is one real re-solve, to get the user's hands back on the keyboard
+before the recall sweep. It picks a never-lapsed problem that last went well, Easy
+first, then highest recall. It comes from problems that aren't overdue where possible.
+A guided warm-up only takes an overdue problem when the sweep would still get its full
+12 without it. No timer is shown and no minutes are asked for, so a cold solve rates
+Good. It is logged like a queue re-solve: FSRS advances the card, and it counts toward
+today's re-solves and the cold-solve rate. The user can skip it, which drops it from
+the session and leaves the card alone.
+
+Each sweep card shows the title only. The user gives a gut answer, then checks it
+against their notes. Answers move the **due date only**, like the weekly check.
+Stability and the last-review date stay, so the next real review sees the true gap.
+
+| Answer | Due date |
+| --- | --- |
+| Got it (and matched the notes) | Half the FSRS interval at current stability, at least 3 days. A later date stays. |
+| Fuzzy, or "got it" that didn't match | In 2 days |
+| Blank | Tomorrow |
+
+Fuzzy and blank only ever pull a date in.
+
+**Ramp-up.** The day the session starts and the two days after run the daily caps
+at 40%, 60% and 80%. Each lane that is normally open keeps at least one slot.
+While today's session is unfinished, the queue waits for it.
+
+**Weekly review.** A session started in the Sunday/Monday window stands in for
+that week's review. So does the prompt itself.
+
+**Feeling rusty?** `/review/revision` starts the same flow any time, with no break
+needed.

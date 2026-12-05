@@ -12,6 +12,15 @@ const compat = new FlatCompat({
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals"),
   {
+    // Vendored stageshow kit: its hooks track measured DOM on purpose, and its avatars are plain <img>
+    files: ["components/stageshow/kit/**"],
+    linterOptions: { reportUnusedDisableDirectives: "off" },
+    rules: {
+      "react-hooks/exhaustive-deps": "off",
+      "@next/next/no-img-element": "off",
+    },
+  },
+  {
     ignores: [
       ".next/**",
       "node_modules/**",
@@ -20,6 +29,9 @@ const eslintConfig = [
       "test-results/**",
       "playwright-report/**",
       "data/**",
+      // Agent skills (gitignored): vendored examples, not app code
+      ".agents/**",
+      ".claude/**",
     ],
   },
 ];

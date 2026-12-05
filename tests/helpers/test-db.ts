@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 
-export async function runInTestTransaction<T>(fn: (tx: any) => Promise<T>): Promise<T> {
+export async function runInTestTransaction<T>(fn: (tx: any) => Promise<T>, opts: { timeout?: number } = {}): Promise<T> {
   let result: T;
   const globalAny = globalThis as any;
   try {
@@ -14,7 +14,7 @@ export async function runInTestTransaction<T>(fn: (tx: any) => Promise<T>): Prom
         }
         throw new Error("__TEST_ROLLBACK__");
       },
-      { timeout: 25000 }
+      { timeout: opts.timeout ?? 25000 }
     );
   } catch (err: any) {
     if (err?.message === "__TEST_ROLLBACK__") {

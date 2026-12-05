@@ -180,8 +180,9 @@ export function Stage<S extends object>({
       const wide = !!fit.parentElement?.closest('[data-ss-wide]')
       const next: Layout = compact && !wide && w < compact.below ? 'compact' : 'wide'
       setLayout(next)
-      // fill (or a host wrapper marked data-ss-fill) lets the stage grow past its design size, within reason
-      const grow = fillProp || !!fit.parentElement?.closest('[data-ss-fill]')
+      // fill (or a host wrapper marked data-ss-fill) lets the stage grow past its design size, within reason.
+      // Only the wide design grows: a compact layout is a phone frame and stays phone-sized.
+      const grow = next === 'wide' && (fillProp || !!fit.parentElement?.closest('[data-ss-fill]'))
       setGrows(grow)
       const dw = next === 'compact' ? compact!.width : width
       const s = Math.min(grow ? 2 : 1, w / dw)

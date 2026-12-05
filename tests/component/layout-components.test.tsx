@@ -80,7 +80,9 @@ describe("SidebarNav", () => {
     const activeLink = screen.getByRole("link", { name: "Problems" });
     // Check if it has the active styling
     expect(activeLink).toHaveAttribute("aria-current", "page");
-    expect(activeLink.className).toContain("bg-surface");
+    // The sliding glass pane sits under the active tab; the others stay muted
+    expect(activeLink).toHaveAttribute("data-glass");
+    expect(screen.getByRole("link", { name: "Today" })).not.toHaveAttribute("data-glass");
   });
 });
 

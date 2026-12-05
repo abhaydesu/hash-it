@@ -415,6 +415,13 @@
     pointer-events: none;
     z-index: 2;
   }
+  /* A scene whose product window runs off the bottom edge: no hairline across the window's base. */
+  .scene--flush-bottom::after {
+    box-shadow:
+      inset 0 1px 0 var(--border),
+      inset 1px 0 0 var(--border),
+      inset -1px 0 0 var(--border);
+  }
 
   /* The product window in the hero: lifts off the stage, flush with its bottom edge. */
   .hero-window {
@@ -999,4 +1006,202 @@
 @media (prefers-reduced-motion: reduce) {
   .streak-flame-frame { animation: none; }
   .streak-flame-frame:first-child { opacity: 1; }
+}
+
+/* ── Motion: scroll reveals, hero entrance, route transitions ──
+   Reveals only hide content once the inline script in <head> has added `html.reveal-on`
+   (IntersectionObserver present, motion allowed). RevealObserver then sets `data-shown`
+   as each element nears the viewport. Animations fill `backwards` only, so a finished
+   reveal leaves no transform behind to fight hover states or sticky positioning. */
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes reveal-scale {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes reveal-blur {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html.reveal-on [data-reveal]:not([data-shown]),
+html.reveal-on [data-reveal-stagger]:not([data-shown]) > * {
+  opacity: 0;
+}
+
+[data-reveal][data-shown],
+[data-reveal-stagger][data-shown] > * {
+  animation: reveal-rise 900ms var(--ease-out) backwards;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal="scale"][data-shown],
+[data-reveal-stagger="scale"][data-shown] > * {
+  animation-name: reveal-scale;
+  animation-duration: 1100ms;
+}
+[data-reveal="blur"][data-shown],
+[data-reveal-stagger="blur"][data-shown] > * {
+  animation-name: reveal-blur;
+}
+
+/* Stagger: each child waits a beat longer than the one before. */
+[data-reveal-stagger] > :nth-child(2) { --reveal-delay: 110ms; }
+[data-reveal-stagger] > :nth-child(3) { --reveal-delay: 220ms; }
+[data-reveal-stagger] > :nth-child(4) { --reveal-delay: 330ms; }
+[data-reveal-stagger] > :nth-child(5) { --reveal-delay: 440ms; }
+[data-reveal-stagger] > :nth-child(n + 6) { --reveal-delay: 550ms; }
+
+/* Hero: plays once on load, no observer needed, so it never waits on hydration. */
+.hero-enter {
+  animation: reveal-blur 1000ms var(--ease-out) backwards;
+  animation-delay: var(--enter-delay, 0ms);
+}
+.hero-enter-scene {
+  animation: reveal-scale 1300ms var(--ease-out) backwards;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+/* Route change inside the app: a short settle, skipped on the first load. */
+.page-enter {
+  animation: page-enter 360ms var(--ease-out) backwards;
+}
+
+/* Cards that lift toward the pointer. `translate` stays independent of the reveal's `transform`. */
+.lift {
+  transition:
+    translate 420ms var(--ease-out),
+    box-shadow 420ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    translate: 0 -4px;
+    box-shadow: 0 22px 44px -22px rgba(9, 11, 12, 0.28);
+  }
+}
+
+html[data-scroll-behavior="smooth"] {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.reveal-on [data-reveal]:not([data-shown]),
+  html.reveal-on [data-reveal-stagger]:not([data-shown]) > * {
+    opacity: 1;
+  }
+  [data-reveal][data-shown],
+  [data-reveal-stagger][data-shown] > *,
+  .hero-enter,
+  .hero-enter-scene,
+  .page-enter {
+    animation: none;
+  }
+  .lift,
+  .lift:hover {
+    translate: none;
+    transition: none;
+  }
+  html[data-scroll-behavior="smooth"] {
+    scroll-behavior: auto;
+  }
+}
+
+/* ── Workspace nav: a pane of tinted glass glides under the active tab.
+   Same recipe and tint as the hero's GlassButton (components/ui/glass-button.tsx),
+   including the light-glass-on-dark treatment in dark mode. ── */
+.glass-tabs {
+  --gn-tint: var(--accent);
+  --gn-ink: color-mix(in srgb, var(--gn-tint) 30%, #0f172a);
+  position: relative;
+  isolation: isolate;
+}
+.glass-tabs-pane {
+  --gn-r: 8px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: var(--gn-r);
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--gn-tint) 8%, white) 0%,
+    color-mix(in srgb, var(--gn-tint) 30%, white) 32%,
+    color-mix(in srgb, var(--gn-tint) 34%, white) 70%,
+    color-mix(in srgb, var(--gn-tint) 16%, white) 100%
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--gn-tint) 14%, #c3cad6),
+    0 1px 1px rgb(15 23 42 / 0.06),
+    0 3px 8px -2px rgb(15 23 42 / 0.16);
+  opacity: 0;
+}
+.glass-tabs-pane::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: calc(var(--gn-r) - 2px);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--gn-tint) 19%, white),
+    color-mix(in srgb, var(--gn-tint) 35%, white)
+  );
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
+}
+.glass-tabs-pane[data-visible] {
+  opacity: 1;
+}
+.glass-tabs[data-ready] .glass-tabs-pane {
+  transition:
+    transform 340ms var(--ease-drawer),
+    width 340ms var(--ease-drawer),
+    height 340ms var(--ease-drawer),
+    opacity 150ms ease-out;
+}
+.glass-tabs-item[data-glass] {
+  color: var(--gn-ink);
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.7);
+  /* Wait for the pane to arrive before inking the label, so it never sits dark on the dark bar. */
+  transition: color 180ms ease-out 160ms;
+}
+.dark .glass-tabs-pane {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.14),
+    0 1px 1px rgb(0 0 0 / 0.4),
+    0 6px 18px -6px rgb(0 0 0 / 0.7),
+    0 0 24px -8px color-mix(in srgb, var(--gn-tint) 55%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-tabs[data-ready] .glass-tabs-pane { transition: opacity 150ms ease-out; }
 }
