@@ -51,10 +51,10 @@ const GLASS_BUTTON_CSS = `
     0 3px 8px -2px rgb(15 23 42 / 0.16);
   overflow: hidden;
   transition:
-    transform 150ms ease-out,
-    box-shadow 200ms ease-out,
-    filter 200ms ease-out,
-    width 280ms cubic-bezier(0.32, 0.72, 0, 1);
+    transform 150ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    filter 180ms var(--ease-out),
+    width 240ms var(--ease-drawer);
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -72,12 +72,15 @@ const GLASS_BUTTON_CSS = `
     color-mix(in srgb, var(--gb-tint) 35%, white)
   );
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
-  transition: box-shadow 150ms ease-out;
+  transition: box-shadow 150ms var(--ease-out);
   pointer-events: none;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .glass-btn:hover:not(:disabled) {
     filter: saturate(1.12) brightness(1.02);
+  }
+  .glass-btn:hover:not(:disabled) .glass-btn-text > svg:last-child {
+    transform: translateX(2.5px);
   }
 }
 .glass-btn:active:not(:disabled) {
@@ -111,15 +114,16 @@ const GLASS_BUTTON_CSS = `
   gap: 0.4em;
 }
 .glass-btn[data-ready] .glass-btn-text {
-  animation: glass-btn-swap 260ms cubic-bezier(0.32, 0.72, 0, 1);
+  animation: glass-btn-swap 220ms var(--ease-out);
 }
 @keyframes glass-btn-swap {
-  from { opacity: 0; filter: blur(3px); transform: translateY(3px); }
+  from { opacity: 0; filter: blur(2px); transform: translateY(3px); }
 }
 .glass-btn svg {
   flex-shrink: 0;
   width: 1.15em;
   height: 1.15em;
+  transition: transform 160ms var(--ease-out);
 }
 /* Dark: the site inverts its primary CTA to a light surface on dark, so the
    glass stays light too. Only the outer ring and shadow change, so it reads
@@ -137,9 +141,10 @@ const GLASS_BUTTON_CSS = `
     0 0 0 4px color-mix(in srgb, var(--gb-tint) 45%, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
-  .glass-btn, .glass-btn::before { transition: none; }
+  .glass-btn, .glass-btn::before, .glass-btn svg { transition: none; }
   .glass-btn[data-ready] .glass-btn-text { animation: none; }
-  .glass-btn:active:not(:disabled) { transform: none; }
+  .glass-btn:active:not(:disabled),
+  .glass-btn:hover:not(:disabled) .glass-btn-text > svg:last-child { transform: none; }
 }
 `;
 

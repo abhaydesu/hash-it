@@ -343,11 +343,13 @@ export function Stage<S extends object>({
     cancelAnimationFrame(resetFrame.current)
     resetFrame.current = 0
     rootRef.current?.removeAttribute('data-settling')
+    rootRef.current?.removeAttribute('data-instant')
   }, [])
   const reset = useCallback((glide = false) => {
     cancelReset()
     const id = glideId.current
     dragging.current = false
+    if (!glide) rootRef.current?.setAttribute('data-instant', '')
     setState(initial)
     setKind(cursor?.kind ?? 'pointer')
     setKeys((k) => ({ ...k, show: false, down: false }))
@@ -365,15 +367,20 @@ export function Stage<S extends object>({
     rootRef.current?.querySelectorAll('[data-scrolling]').forEach((el) => el.removeAttribute('data-scrolling'))
     cursorRef.current?.removeAttribute('data-pressed')
     hovered.current = null
-    if (!cursor) return
     if (!glide) {
       resetFrame.current = requestAnimationFrame(() => {
-        resetFrame.current = 0
-        place(resolve(restAt()))
-        autoRef.current?.(pos.current)
+        resetFrame.current = requestAnimationFrame(() => {
+          resetFrame.current = 0
+          rootRef.current?.removeAttribute('data-instant')
+          if (cursor) {
+            place(resolve(restAt()))
+            autoRef.current?.(pos.current)
+          }
+        })
       })
       return
     }
+    if (!cursor) return
     const root = rootRef.current
     root?.setAttribute('data-settling', '')
     resetFrame.current = requestAnimationFrame(() => {

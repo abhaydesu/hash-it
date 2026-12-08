@@ -71,7 +71,7 @@ export function LogExtraFields({
         <button
           type="button"
           onClick={() => setAdding(true)}
-          className="pressable flex w-full items-center justify-center gap-1.5 rounded-sm border border-dashed border-border-strong py-2 text-xs text-ink-2 transition-colors hover:border-brand-border hover:bg-surface-subtle hover:text-foreground"
+          className="pressable flex w-full items-center justify-center gap-1.5 rounded-sm border border-dashed border-border-strong py-2 text-xs text-ink-2 hover:border-brand-border hover:bg-surface-subtle hover:text-foreground"
         >
           <Plus className="h-3.5 w-3.5" /> Add a custom field
         </button>

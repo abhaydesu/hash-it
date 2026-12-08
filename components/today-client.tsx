@@ -102,7 +102,7 @@ function MonthlyTile({ status, lastMock }: { status: MonthlyStatus; lastMock: To
             "Ready"
           )}
         </span>
-        <Link href="/review/monthly" className="link-arrow font-medium text-brand-ink hover:underline">
+        <Link href="/review/monthly" className="link-arrow font-medium text-brand-ink transition-opacity duration-press ease-out hover:underline active:opacity-75">
           {locked ? "View" : "Start mock"} <ArrowRight className="h-3 w-3" />
         </Link>
       </div>
@@ -174,7 +174,7 @@ function WeeklyTile({
             </>
           )}
         </span>
-        <Link href="/review/weekly" className="link-arrow font-medium text-brand-ink hover:underline">
+        <Link href="/review/weekly" className="link-arrow font-medium text-brand-ink transition-opacity duration-press ease-out hover:underline active:opacity-75">
           {plan.reviewOpen && !plan.reviewDone && !covered ? "Start review" : "Open review"} <ArrowRight className="h-3 w-3" />
         </Link>
       </div>
@@ -182,7 +182,7 @@ function WeeklyTile({
   );
 }
 
-const COLLAPSE_MS = 300;
+const COLLAPSE_MS = 250;
 
 /** Today's revision session isn't finished: the queue waits for it. */
 function RevisionInProgress({ answered, total }: { answered: number; total: number }) {

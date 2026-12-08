@@ -159,7 +159,7 @@ export function PracticeClient({ patterns }: { patterns: PracticePattern[] }) {
                 type="button"
                 onClick={() => loadProblems(pattern.id)}
                 className={cn(
-                  "flex min-w-0 flex-col justify-between bg-surface p-3.5 text-left transition-colors hover:bg-surface-hover",
+                  "flex min-w-0 flex-col justify-between bg-surface p-3.5 text-left transition-[transform,background-color,box-shadow] duration-press ease-out hover:bg-surface-hover active:scale-[0.985] motion-reduce:active:scale-100",
                   isSelected && "bg-brand-tint ring-1 ring-inset ring-brand-border",
                   isLast && [
                     BASE_SPAN[lastTileSpan(tiles.length, 2)],
@@ -217,7 +217,10 @@ export function PracticeClient({ patterns }: { patterns: PracticePattern[] }) {
               ))}
             </div>
           ) : problems.length > 0 ? (
-            <div className={cn("grid grid-cols-1 gap-4 transition-opacity sm:grid-cols-3", isPending && "pointer-events-none opacity-60")}>
+            <div
+              key={selectedId ?? undefined}
+              className={cn("stagger-in grid grid-cols-1 gap-4 transition-opacity duration-press ease-out sm:grid-cols-3", isPending && "pointer-events-none opacity-60")}
+            >
               {problems.map((p) => (
                 <ProblemCard key={p.id} problem={p} />
               ))}

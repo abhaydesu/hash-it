@@ -154,7 +154,7 @@ function LinkPicker({ links }: { links: RoadmapLink[] }) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="pressable inline-flex h-5 w-5 items-center justify-center rounded-xs text-ink-3 transition-colors hover:bg-surface-subtle hover:text-brand-ink"
+        className="pressable inline-flex h-5 w-5 items-center justify-center rounded-xs text-ink-3 hover:bg-surface-subtle hover:text-brand-ink"
         aria-haspopup="menu"
         aria-expanded={open}
         title="Links"

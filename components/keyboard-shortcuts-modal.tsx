@@ -76,13 +76,13 @@ export function KeyboardShortcutsModal() {
 
   return (
     <div
-      className="ui-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[2px] dark:bg-black/60"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[2px] dark:bg-black/60"
       onClick={(e) => {
         if (e.target === e.currentTarget) setIsOpen(false);
       }}
     >
       <div
-        className="ui-modal w-full max-w-lg rounded-lg border border-border-strong bg-surface p-5 shadow-sheet"
+        className="w-full max-w-lg rounded-lg border border-border-strong bg-surface p-5 shadow-sheet"
         role="dialog"
         aria-modal="true"
         aria-labelledby="shortcuts-title"

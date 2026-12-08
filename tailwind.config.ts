@@ -15,6 +15,9 @@ function token(cssVar: string): string {
 
 const config: Config = {
   darkMode: ["class"],
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -129,7 +132,7 @@ const config: Config = {
         sheet: "var(--shadow-sheet)",
       },
       transitionTimingFunction: {
-        out: "cubic-bezier(0.16, 1, 0.3, 1)",
+        out: "cubic-bezier(0.23, 1, 0.32, 1)",
         "in-out-strong": "cubic-bezier(0.77, 0, 0.175, 1)",
         drawer: "cubic-bezier(0.32, 0.72, 0, 1)",
       },

@@ -152,7 +152,7 @@ export function ReviewCardItem({ item, grouped = false, onComplete }: ReviewCard
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="type-heading text-foreground transition-colors hover:text-brand-ink"
+            className="type-heading text-foreground transition-colors duration-press ease-out hover:text-brand-ink"
           >
             {item.title}
           </a>

@@ -66,7 +66,7 @@ export function RecallCardItem({ item, grouped = false, onComplete }: RecallCard
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="type-heading text-foreground transition-colors hover:text-brand-ink"
+            className="type-heading text-foreground transition-colors duration-press ease-out hover:text-brand-ink"
           >
             {item.title}
           </a>
@@ -82,7 +82,7 @@ export function RecallCardItem({ item, grouped = false, onComplete }: RecallCard
               onChange={(e) => setApproach(e.target.value)}
               rows={4}
               placeholder="Key idea, structure, edge cases…"
-              className="w-full resize-y rounded-sm border border-border-strong bg-surface p-3 text-sm font-mono text-foreground shadow-xs placeholder:font-sans placeholder:text-ink-3 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25"
+              className="w-full resize-y rounded-sm border border-border-strong bg-surface p-3 text-sm font-mono text-foreground shadow-xs placeholder:font-sans placeholder:text-ink-3 transition-[border-color,box-shadow] duration-press ease-out focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25"
             />
             <Button type="submit" variant="ink" size="sm" disabled={!approach.trim()}>
               Check against notes

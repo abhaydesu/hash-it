@@ -39,7 +39,7 @@ function OptionCard({
       aria-checked={selected}
       onClick={onSelect}
       className={cn(
-        "pressable flex w-full flex-col items-start gap-1 rounded-md border px-4 py-3 text-left transition-colors",
+        "pressable flex w-full flex-col items-start gap-1 rounded-md border px-4 py-3 text-left",
         selected
           ? "border-brand-border bg-brand-tint"
           : "border-border-strong bg-surface hover:border-brand-border hover:bg-surface-hover",
@@ -49,7 +49,7 @@ function OptionCard({
         <span
           aria-hidden
           className={cn(
-            "inline-block h-3 w-3 shrink-0 rounded-full border",
+            "inline-block h-3 w-3 shrink-0 rounded-full border transition-[border-width,border-color] duration-press ease-out",
             selected ? "border-[4px] border-brand bg-surface" : "border-border-strong bg-surface",
           )}
         />

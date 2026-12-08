@@ -39,6 +39,10 @@ export function ForgettingCurveGraph() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setVisible(true);
+      return;
+    }
     const el = ref.current;
     if (!el) return;
     const observer = new IntersectionObserver(
@@ -109,7 +113,7 @@ export function ForgettingCurveGraph() {
               <path
                 d={SPACED_AREA}
                 fill="url(#spaced-fill)"
-                className={visible ? "transition-opacity duration-700" : "opacity-0"}
+                className={visible ? "transition-opacity duration-500 ease-out motion-reduce:transition-none" : "opacity-0"}
               />
               <path
                 d={SINGLE_PATH}

@@ -225,7 +225,7 @@ function StatusButton({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "pressable inline-flex items-center gap-1 whitespace-nowrap rounded-xs border px-2 py-1 text-[11px] font-medium transition-colors",
+        "pressable inline-flex items-center gap-1 whitespace-nowrap rounded-xs border px-2 py-1 text-[11px] font-medium",
         active
           ? toneClass
           : "border-border bg-surface text-ink-2 hover:bg-surface-hover hover:text-ink-1"

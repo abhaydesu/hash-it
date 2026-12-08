@@ -45,7 +45,7 @@ function OutcomeForm({ item, onDone }: { item: PlanItemView; onDone: () => void 
   };
 
   return (
-    <div className="space-y-2.5 pt-1">
+    <div className="idea-preview space-y-2.5 pt-1">
       <input
         type="number"
         min="0"
@@ -57,7 +57,7 @@ function OutcomeForm({ item, onDone }: { item: PlanItemView; onDone: () => void 
         }}
         aria-invalid={minutesMissing || undefined}
         className={cn(
-          "h-[32px] w-full max-w-[10rem] rounded-sm border bg-surface px-2.5 text-xs tabular-nums text-foreground shadow-xs placeholder:text-ink-3 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25",
+          "h-[32px] w-full max-w-[10rem] rounded-sm border bg-surface px-2.5 text-xs tabular-nums text-foreground shadow-xs placeholder:text-ink-3 transition-[border-color,box-shadow] duration-press ease-out focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25",
           minutesMissing ? "border-danger" : "border-border-strong",
         )}
         disabled={isPending}
@@ -148,7 +148,7 @@ export function WeeklyPlanItems({
               </div>
               {done ? (
                 <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-positive">
-                  <Check className="h-3.5 w-3.5" /> {compact ? null : "Done"}
+                  <Check className="icon-pop h-3.5 w-3.5" /> {compact ? null : "Done"}
                 </span>
               ) : item.kind === "FRESH" ? (
                 <Button

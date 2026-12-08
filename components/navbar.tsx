@@ -171,7 +171,7 @@ export function Navbar({ user, userMenu, contestReminder, streak }: NavbarProps)
                   <Link
                     key={link.hash}
                     href={isLanding ? link.hash : `/${link.hash}`}
-                    className="rounded-sm px-2.5 py-1 text-ink-2 transition-colors duration-press hover:bg-surface-subtle hover:text-ink-1"
+                    className="pressable rounded-sm px-2.5 py-1 text-ink-2 hover:bg-surface-subtle hover:text-ink-1"
                   >
                     {link.label}
                   </Link>
@@ -179,7 +179,7 @@ export function Navbar({ user, userMenu, contestReminder, streak }: NavbarProps)
                 <Link
                   href={GUIDE_PATH}
                   aria-current={pathname.startsWith(GUIDE_PATH) ? "page" : undefined}
-                  className="rounded-sm px-2.5 py-1 text-ink-2 transition-colors duration-press hover:bg-surface-subtle hover:text-ink-1 aria-[current=page]:text-ink-1"
+                  className="pressable rounded-sm px-2.5 py-1 text-ink-2 hover:bg-surface-subtle hover:text-ink-1 aria-[current=page]:text-ink-1"
                 >
                   Guide
                 </Link>

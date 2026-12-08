@@ -127,7 +127,7 @@
     gap: 1px;
     padding: 12px 12px 12px;
     background: var(--ss-surface);
-    transition: background-color 160ms ease, box-shadow 160ms ease;
+    transition: background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
   }
   & .fb-pattern[data-on] {
     background: var(--accent-tint);
@@ -139,7 +139,7 @@
     line-height: 1.35;
     color: var(--ss-text-faint);
     white-space: nowrap;
-    transition: color 160ms ease;
+    transition: color 160ms var(--ease-out);
   }
   & .fb-pattern[data-on] .fb-family {
     color: var(--ss-accent-text);
@@ -374,14 +374,13 @@
    Uses `translate`/`rotate`, never `transform`, so nothing fights the reveal
    animation or the stage's own scaling. Nothing the demo cursor aims at moves. */
 .fb .fb-tile {
-  --fb-hover-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  transition: box-shadow 240ms var(--ease-out);
+  transition: box-shadow 200ms var(--ease-out);
 }
 .fb .fb-ground {
-  transition: scale 1400ms var(--fb-hover-ease), translate 1400ms var(--fb-hover-ease);
+  transition: scale 550ms var(--ease-out), translate 550ms var(--ease-out);
 }
 .fb .fb-field-row {
-  transition: translate 900ms var(--fb-hover-ease);
+  transition: translate 380ms var(--ease-out);
 }
 /* Still stages (no script) force `transition: none !important` on everything inside
    them from a cascade layer we can't outrank, so these tiles move the picture's
@@ -390,7 +389,7 @@
 .fb .fb-tile--stuck .fb-picture,
 .fb .fb-tile--contest .fb-picture {
   bottom: -10px;
-  transition: translate 900ms var(--fb-hover-ease);
+  transition: translate 260ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {

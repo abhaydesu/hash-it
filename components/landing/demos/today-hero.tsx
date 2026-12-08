@@ -199,11 +199,11 @@ async function script(a: Act<S>) {
   } else {
     // Compact has no room for the dialog, so it recalls the second card instead
     await a.wait(500);
-    await a.scroll("page", "b-card", { offset: 0 });
+    await a.scroll("page", "b-card", { offset: 12 });
     await a.wait(300);
     await recall(a, B);
     await a.move("rest");
-    await a.wait(2000);
+    await a.wait(1600);
   }
 
   // Reload Today: the page swaps to a fresh queue (the seam)
@@ -212,9 +212,8 @@ async function script(a: Act<S>) {
     await a.wait(120);
     await a.click();
   }
-  // On a phone there is no chrome to hold the frame, so the page dissolves slower
   await a.set({ swap: true });
-  await a.wait(a.layout === "compact" ? 300 : 130);
+  await a.wait(a.layout === "compact" ? 180 : 130);
   await a.snap({ a: fresh, b: fresh, aTyped: "", bTyped: "", due: 3, ...closedLog });
   resetScroll();
   await a.set({ swap: false });
@@ -223,7 +222,7 @@ async function script(a: Act<S>) {
 }
 
 /** One problem due for a quick recall: write it, check it, rate it. */
-function RecallCard({ p, c, typed }: { p: Problem; c: Card; typed: string }) {
+function RecallCard({ p, c, typed, compact, swap }: { p: Problem; c: Card; typed: string; compact: boolean; swap: boolean }) {
   const k = p.key;
   const after = c.rated ? AFTER[c.rated] : null;
   return (
@@ -237,7 +236,7 @@ function RecallCard({ p, c, typed }: { p: Problem; c: Card; typed: string }) {
           <div className="th-meta">{p.meta}</div>
         </div>
         <Badge tone={after?.tone ?? "accent"} className="th-lane">
-          <Roll variant="fade" align="end">
+          <Roll key={swap ? "reset" : "live"} variant="fade" align={compact ? "start" : "end"}>
             {after?.badge ?? "Quick recall"}
           </Roll>
         </Badge>
@@ -252,7 +251,7 @@ function RecallCard({ p, c, typed }: { p: Problem; c: Card; typed: string }) {
           box={{ "data-target": `${k}-answer`, "data-cursor": "ibeam" }}
         />
 
-        <Collapse open={c.checked} reveal="drop">
+        <Collapse open={c.checked}>
           <div className="th-note">
             <span className="th-note-label">Your note from day 0</span>
             <code className="th-note-code">{p.note}</code>
@@ -417,8 +416,8 @@ function Page({ s, compact }: { s: S; compact: boolean }) {
           <Button>Log problem</Button>
         </div>
       )}
-      <RecallCard p={A} c={s.a} typed={s.aTyped} />
-      <RecallCard p={B} c={s.b} typed={s.bTyped} />
+      <RecallCard p={A} c={s.a} typed={s.aTyped} compact={compact} swap={s.swap} />
+      <RecallCard p={B} c={s.b} typed={s.bTyped} compact={compact} swap={s.swap} />
       <div className="th-list">
         {QUEUE.map((q) => (
           <div key={q.n} className="th-row">

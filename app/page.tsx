@@ -99,7 +99,7 @@ export default function HomePage() {
               The DSA tracker that tells you what to <em className="accent">revise today.</em>
             </h1>
           </div>
-          <div className="hero-enter lg:col-span-5 lg:pb-2" style={{ "--enter-delay": "140ms" } as React.CSSProperties}>
+          <div className="hero-enter lg:col-span-5 lg:pb-2" style={{ "--enter-delay": "70ms" } as React.CSSProperties}>
             <p className="max-w-[40ch] text-[16px] leading-[1.6] text-ink-2">
               Log the problems you solve. Hash-It brings each one back right before you&apos;d forget it.
             </p>
@@ -110,7 +110,7 @@ export default function HomePage() {
               </GlassButton>
               <Link
                 href="#how-it-works"
-                className="inline-flex h-10 items-center px-3 text-sm font-medium text-ink-2 transition-colors hover:text-ink-1"
+                className="pressable inline-flex h-10 items-center rounded-sm px-3 text-sm font-medium text-ink-2 hover:text-ink-1"
               >
                 See how it works
               </Link>
@@ -120,7 +120,7 @@ export default function HomePage() {
 
         <div
           className="hero-enter-scene scene scene--flush-bottom mt-16 px-4 pt-4 sm:mt-24 sm:px-10 sm:pt-10"
-          style={{ "--enter-delay": "280ms" } as React.CSSProperties}
+          style={{ "--enter-delay": "140ms" } as React.CSSProperties}
         >
           {/* Painted dawn landscape, anchored to the bottom so the meadow frames the window's base.
               Light: a portrait version on phones, the wide one from sm up. Dark: the dusk painting. */}
@@ -128,6 +128,7 @@ export default function HomePage() {
             src="/hero-scene-mobile.webp"
             alt=""
             fill
+            priority
             sizes="100vw"
             className="-z-10 object-cover object-bottom sm:hidden dark:hidden"
           />
@@ -256,7 +257,7 @@ export default function HomePage() {
               The longer answers are in the{" "}
               <Link
                 href={GUIDE_PATH}
-                className="font-medium text-ink-1 underline decoration-border-strong underline-offset-4 hover:decoration-ink-1"
+                className="font-medium text-ink-1 underline decoration-border-strong underline-offset-4 transition-[text-decoration-color] duration-press ease-out hover:decoration-ink-1"
               >
                 spaced repetition guide
               </Link>

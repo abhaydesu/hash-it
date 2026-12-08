@@ -63,7 +63,7 @@
     --sheet-max: 1040px;
     --sheet-wide: 1360px;
 
-    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     --ease-morph: cubic-bezier(0.22, 1, 0.36, 1);
@@ -225,6 +225,7 @@
   }
 
   .segmented-track {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 2px;
@@ -246,11 +247,16 @@
     font-weight: 500;
     color: var(--ink-2);
     white-space: nowrap;
+    cursor: pointer;
     transition:
+      transform var(--duration-press) var(--ease-out),
       background-color 145ms var(--ease-out),
       color 145ms var(--ease-out),
       border-color 145ms var(--ease-out),
       box-shadow 145ms var(--ease-out);
+  }
+  .segmented-thumb:active:not(:disabled):not([aria-selected="true"]) {
+    transform: scale(0.97);
   }
   @media (hover: hover) and (pointer: fine) {
     .segmented-thumb:hover:not(.segmented-thumb-active) {
@@ -263,6 +269,39 @@
     color: var(--ink-1);
     border-color: var(--border-strong);
     box-shadow: var(--shadow-xs);
+  }
+
+  /* Clip-path tab highlight: duplicates the tab row styled as active and clips it to the
+     selected tab so background and ink color transition together with zero timing mismatch. */
+  .segmented-clip-overlay {
+    position: absolute;
+    inset: 3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0;
+    clip-path: inset(0 var(--clip-right, 100%) 0 var(--clip-left, 0px) round var(--radius-xs));
+  }
+  .segmented-track[data-measured] .segmented-clip-overlay {
+    opacity: 1;
+  }
+  .segmented-track[data-ready] .segmented-clip-overlay {
+    transition: clip-path 220ms var(--ease-out);
+  }
+  .segmented-clip-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-strong);
+    background-color: var(--surface);
+    color: var(--ink-1);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
   }
 
   /* Outcome buttons — solid semantic fills, top-lit like the ink button, white text */
@@ -456,7 +495,7 @@
   }
 
   .pressable:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: scale(0.97);
   }
 
   .ui-overlay {
@@ -543,26 +582,26 @@
   .stagger-in > * {
     opacity: 1;
     transform: translateY(0);
-    animation: stagger-fade 220ms var(--ease-out) backwards;
+    animation: stagger-fade 200ms var(--ease-out) backwards;
   }
 
   .stagger-in > *:nth-child(1) {
     animation-delay: 0ms;
   }
   .stagger-in > *:nth-child(2) {
-    animation-delay: 40ms;
+    animation-delay: 45ms;
   }
   .stagger-in > *:nth-child(3) {
     animation-delay: 80ms;
   }
   .stagger-in > *:nth-child(4) {
-    animation-delay: 120ms;
+    animation-delay: 110ms;
   }
   .stagger-in > *:nth-child(5) {
-    animation-delay: 160ms;
+    animation-delay: 135ms;
   }
   .stagger-in > *:nth-child(n + 6) {
-    animation-delay: 200ms;
+    animation-delay: 155ms;
   }
 
   .link-arrow {
@@ -573,14 +612,14 @@
   .link-arrow > svg {
     transition: transform var(--duration-press) var(--ease-out);
   }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .link-arrow:hover > svg {
       transform: translateX(2px);
     }
   }
 
   .icon-pop {
-    animation: icon-pop 240ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation: icon-pop 200ms var(--ease-out) both;
   }
 
   .collapsible {
@@ -588,8 +627,8 @@
     grid-template-rows: 1fr;
     opacity: 1;
     transition:
-      grid-template-rows 280ms var(--ease-in-out),
-      opacity 180ms ease;
+      grid-template-rows 240ms var(--ease-out),
+      opacity 160ms var(--ease-out);
   }
   .collapsible > * {
     min-height: 0;
@@ -601,34 +640,45 @@
   }
 
   /* One plate, several versions (SwapPlate): the plate eases to the active content's height; the old
-     content fades out first and the new one fades in after it, so two translucent versions never overlap. */
+     content blurs out fast and the new one rises in behind it, so two states blend cleanly instead of overlapping. */
   .swap-plate {
     position: relative;
     overflow: hidden;
-    transition: height 360ms var(--ease-in-out);
+  }
+  .swap-plate[data-ready] {
+    transition: height 240ms var(--ease-out);
   }
   .swap-plate-layer {
     position: absolute;
     inset: 0 0 auto 0;
     opacity: 0;
     visibility: hidden;
-    /* Out: fades where it is; it only drops 4px (ready for its next entrance) once hidden */
-    transform: translateY(4px);
+    filter: blur(2px);
+    /* Out: fast exit, resetting position only after it fades out */
+    transform: translateY(3px);
     transition:
-      opacity 120ms ease,
-      transform 0s linear 120ms,
-      visibility 0s linear 120ms;
+      opacity 110ms var(--ease-out),
+      filter 110ms var(--ease-out),
+      transform 0s linear 110ms,
+      visibility 0s linear 110ms;
   }
   .swap-plate-layer[data-active="true"] {
     position: relative;
     opacity: 1;
     visibility: visible;
+    filter: blur(0px);
     transform: none;
-    /* In: starts as the old one is nearly gone, rising 4px into place */
+    /* In: starts as the old layer finishes leaving, crisp blur-masked settle */
     transition:
-      opacity 260ms var(--ease-out) 60ms,
-      transform 320ms var(--ease-out) 60ms,
+      opacity 200ms var(--ease-out) 45ms,
+      filter 200ms var(--ease-out) 45ms,
+      transform 220ms var(--ease-out) 45ms,
       visibility 0s;
+  }
+
+  /* Brief blur-masked swap for inline state labels & badges */
+  .state-blur-in {
+    animation: state-blur-in 180ms var(--ease-out) both;
   }
 
   /* A ground that changes: the new scene fades in over the old, which stays fully opaque underneath until
@@ -636,22 +686,23 @@
   .scene-swap {
     z-index: -20;
     opacity: 0;
-    transition: opacity 0s linear 620ms;
+    transition: opacity 0s linear 400ms;
   }
   .scene-swap[data-active="true"] {
     z-index: -10;
     opacity: 1;
-    transition: opacity 600ms var(--ease-in-out);
+    transition: opacity 380ms var(--ease-out);
   }
 
-  /* A row that opens and closes in height (grid 0fr → 1fr) instead of popping. */
+  /* A row that opens and closes in height (grid 0fr → 1fr) instead of popping.
+     Asymmetric timing: closes faster than it opens. */
   .disclose {
     display: grid;
     grid-template-rows: 0fr;
     opacity: 0;
     transition:
-      grid-template-rows 320ms var(--ease-in-out),
-      opacity 220ms ease;
+      grid-template-rows 180ms var(--ease-out),
+      opacity 110ms ease;
   }
   .disclose > * {
     min-height: 0;
@@ -661,8 +712,8 @@
     grid-template-rows: 1fr;
     opacity: 1;
     transition:
-      grid-template-rows 320ms var(--ease-in-out),
-      opacity 280ms ease 80ms;
+      grid-template-rows 240ms var(--ease-out),
+      opacity 200ms var(--ease-out) 40ms;
   }
 
   .shake {
@@ -811,7 +862,7 @@
 @keyframes icon-pop {
   from {
     opacity: 0;
-    transform: scale(0.5);
+    transform: scale(0.88);
   }
   to {
     opacity: 1;
@@ -859,6 +910,19 @@
   }
 }
 
+@keyframes state-blur-in {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: none;
+  }
+}
+
 @keyframes curve-draw {
   from {
     stroke-dashoffset: 1;
@@ -871,11 +935,11 @@
 @keyframes dot-pop {
   0% {
     opacity: 0;
-    transform: scale(0);
+    transform: scale(0.88);
   }
-  60% {
+  55% {
     opacity: 1;
-    transform: scale(1.5);
+    transform: scale(1.12);
   }
   100% {
     opacity: 1;
@@ -888,15 +952,20 @@
 }
 
 .forgetting-dot-pop {
-  animation: dot-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: dot-pop 260ms var(--ease-out) both;
   transform-box: fill-box;
   transform-origin: center;
   opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pressable:active:not(:disabled) {
+  .pressable:active:not(:disabled),
+  .segmented-thumb:active:not(:disabled):not([aria-selected="true"]) {
     transform: none;
+  }
+
+  .segmented-track[data-ready] .segmented-clip-overlay {
+    transition: none;
   }
 
   .ui-overlay,
@@ -945,15 +1014,27 @@
     transition: opacity 160ms ease;
   }
 
-  .swap-plate,
-  .scene-swap,
-  .scene-swap[data-active="true"] {
+  .swap-plate[data-ready] {
     transition: none;
   }
-  .swap-plate-layer,
-  .swap-plate-layer[data-active="true"] {
+  .scene-swap {
+    transition: opacity 0s linear 180ms;
+  }
+  .scene-swap[data-active="true"] {
+    transition: opacity 180ms ease;
+  }
+  .swap-plate-layer {
+    filter: none;
     transform: none;
-    transition: none;
+    transition: opacity 150ms ease, visibility 0s linear 150ms;
+  }
+  .swap-plate-layer[data-active="true"] {
+    filter: none;
+    transform: none;
+    transition: opacity 150ms ease, visibility 0s;
+  }
+  .state-blur-in {
+    animation: none;
   }
   .disclose,
   .disclose[data-open="true"] {
@@ -1027,7 +1108,7 @@
 @keyframes reveal-rise {
   from {
     opacity: 0;
-    transform: translate3d(0, 28px, 0);
+    transform: translate3d(0, 14px, 0);
   }
   to {
     opacity: 1;
@@ -1037,7 +1118,7 @@
 @keyframes reveal-scale {
   from {
     opacity: 0;
-    transform: translate3d(0, 20px, 0) scale(0.965);
+    transform: translate3d(0, 12px, 0) scale(0.97);
   }
   to {
     opacity: 1;
@@ -1047,8 +1128,8 @@
 @keyframes reveal-blur {
   from {
     opacity: 0;
-    filter: blur(8px);
-    transform: translate3d(0, 12px, 0);
+    filter: blur(5px);
+    transform: translate3d(0, 10px, 0);
   }
   to {
     opacity: 1;
@@ -1074,51 +1155,52 @@ html.reveal-on [data-reveal-stagger]:not([data-shown]) > * {
 
 [data-reveal][data-shown],
 [data-reveal-stagger][data-shown] > * {
-  animation: reveal-rise 900ms var(--ease-out) backwards;
+  animation: reveal-rise 520ms var(--ease-out) backwards;
   animation-delay: var(--reveal-delay, 0ms);
 }
 [data-reveal="scale"][data-shown],
 [data-reveal-stagger="scale"][data-shown] > * {
   animation-name: reveal-scale;
-  animation-duration: 1100ms;
+  animation-duration: 560ms;
 }
 [data-reveal="blur"][data-shown],
 [data-reveal-stagger="blur"][data-shown] > * {
   animation-name: reveal-blur;
+  animation-duration: 560ms;
 }
 
-/* Stagger: each child waits a beat longer than the one before. */
-[data-reveal-stagger] > :nth-child(2) { --reveal-delay: 110ms; }
-[data-reveal-stagger] > :nth-child(3) { --reveal-delay: 220ms; }
-[data-reveal-stagger] > :nth-child(4) { --reveal-delay: 330ms; }
-[data-reveal-stagger] > :nth-child(5) { --reveal-delay: 440ms; }
-[data-reveal-stagger] > :nth-child(n + 6) { --reveal-delay: 550ms; }
+/* Stagger: short, non-uniform decelerating intervals (55, 45, 40, 35, 30ms) so cascades feel crisp. */
+[data-reveal-stagger] > :nth-child(2) { --reveal-delay: 55ms; }
+[data-reveal-stagger] > :nth-child(3) { --reveal-delay: 100ms; }
+[data-reveal-stagger] > :nth-child(4) { --reveal-delay: 140ms; }
+[data-reveal-stagger] > :nth-child(5) { --reveal-delay: 175ms; }
+[data-reveal-stagger] > :nth-child(n + 6) { --reveal-delay: 205ms; }
 
 /* Hero: plays once on load, no observer needed, so it never waits on hydration. */
 .hero-enter {
-  animation: reveal-blur 1000ms var(--ease-out) backwards;
+  animation: reveal-blur 520ms var(--ease-out) backwards;
   animation-delay: var(--enter-delay, 0ms);
 }
 .hero-enter-scene {
-  animation: reveal-scale 1300ms var(--ease-out) backwards;
+  animation: reveal-scale 640ms var(--ease-out) backwards;
   animation-delay: var(--enter-delay, 0ms);
 }
 
 /* Route change inside the app: a short settle, skipped on the first load. */
 .page-enter {
-  animation: page-enter 360ms var(--ease-out) backwards;
+  animation: page-enter 260ms var(--ease-out) backwards;
 }
 
 /* Cards that lift toward the pointer. `translate` stays independent of the reveal's `transform`. */
 .lift {
   transition:
-    translate 420ms var(--ease-out),
-    box-shadow 420ms var(--ease-out);
+    translate 220ms var(--ease-out),
+    box-shadow 220ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   .lift:hover {
-    translate: 0 -4px;
-    box-shadow: 0 22px 44px -22px rgba(9, 11, 12, 0.28);
+    translate: 0 -3px;
+    box-shadow: 0 20px 40px -20px rgba(9, 11, 12, 0.24);
   }
 }
 
@@ -1195,16 +1277,16 @@ html[data-scroll-behavior="smooth"] {
 }
 .glass-tabs[data-ready] .glass-tabs-pane {
   transition:
-    transform 340ms var(--ease-drawer),
-    width 340ms var(--ease-drawer),
-    height 340ms var(--ease-drawer),
-    opacity 150ms ease-out;
+    transform 240ms var(--ease-out),
+    width 240ms var(--ease-out),
+    height 240ms var(--ease-out),
+    opacity 140ms var(--ease-out);
 }
 .glass-tabs-item[data-glass] {
   color: var(--gn-ink);
   text-shadow: 0 1px 0 rgb(255 255 255 / 0.7);
   /* Wait for the pane to arrive before inking the label, so it never sits dark on the dark bar. */
-  transition: color 180ms ease-out 160ms;
+  transition: color 140ms var(--ease-out) 100ms;
 }
 .dark .glass-tabs-pane {
   box-shadow:

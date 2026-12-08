@@ -62,29 +62,29 @@ export function Footer() {
               alt=""
               fill
               sizes="100vw"
-              className="-z-10 object-cover object-bottom sm:hidden dark:hidden"
+              className="-z-10 object-cover object-bottom transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 sm:hidden dark:hidden"
             />
             <Image
               src="/cta-sea-light.webp"
               alt=""
               fill
               sizes="(min-width: 1248px) 1152px, 100vw"
-              className="-z-10 hidden object-cover sm:block dark:hidden"
+              className="-z-10 hidden object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 sm:block dark:hidden"
             />
             <Image
               src="/cta-sea-dark.webp"
               alt=""
               fill
               sizes="(min-width: 1248px) 1152px, 100vw"
-              className="-z-10 hidden object-cover object-[70%_50%] dark:block"
+              className="-z-10 hidden object-cover object-[70%_50%] transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 dark:block"
             />
             <div>
               <h2 className="max-w-[22ch] text-balance text-[clamp(1.9rem,4vw,3rem)] font-medium leading-[1.06] tracking-[-0.035em] text-white">
                 Solve it once. <em className="accent !text-[#ffdcc8] dark:!text-[#b9bff0]">Remember it in the interview.</em>
               </h2>
             </div>
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-white text-[#090b0c] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_8px_20px_-6px_rgba(9,11,12,0.38)] ring-1 ring-white/25 transition-[transform,background-color] duration-press group-hover:bg-[#f2f3fa] group-active:scale-[0.97] sm:h-14 sm:w-14">
-              <PixelArrow className="h-[18px] w-[18px] transition-transform duration-press group-hover:translate-x-[2.5px] sm:h-5 sm:w-5" />
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-white text-[#090b0c] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_8px_20px_-6px_rgba(9,11,12,0.38)] ring-1 ring-white/25 transition-[transform,background-color] duration-press ease-out group-hover:bg-[#f2f3fa] group-active:scale-[0.97] motion-reduce:transition-colors motion-reduce:group-active:scale-100 sm:h-14 sm:w-14">
+              <PixelArrow className="h-[18px] w-[18px] transition-transform duration-press ease-out group-hover:translate-x-[2.5px] motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 sm:h-5 sm:w-5" />
             </span>
           </Link>
 
@@ -98,10 +98,12 @@ export function Footer() {
                       <Link
                         href={link.href}
                         target={link.external ? "_blank" : undefined}
-                        className="inline-flex items-center gap-1 text-ink-1 transition-colors duration-press hover:text-brand-ink"
+                        className="group inline-flex items-center gap-1 text-ink-1 transition-[color,opacity] duration-press ease-out hover:text-brand-ink active:opacity-75"
                       >
                         {link.label}
-                        {link.external && <ArrowUpRight className="h-3 w-3 text-ink-3" />}
+                        {link.external && (
+                          <ArrowUpRight className="h-3 w-3 text-ink-3 transition-transform duration-press ease-out group-hover:-translate-y-[1.5px] group-hover:translate-x-[1.5px] motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0" />
+                        )}
                       </Link>
                     </li>
                   ))}

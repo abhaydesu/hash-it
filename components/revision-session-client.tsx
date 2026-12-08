@@ -80,7 +80,7 @@ function SweepCard({
                     // A gut "got it" is checked against the notes first. Fuzzy and blank need no check.
                     if (g.value !== "GOT_IT") submit(g.value);
                   }}
-                  className="pressable flex flex-col items-start rounded-sm border border-border-strong bg-surface px-3 py-2 text-left shadow-xs transition-colors hover:border-brand-border hover:bg-surface-hover sm:min-w-32"
+                  className="pressable flex flex-col items-start rounded-sm border border-border-strong bg-surface px-3 py-2 text-left shadow-xs hover:border-brand-border hover:bg-surface-hover sm:min-w-32"
                 >
                   <span className="text-xs font-medium text-foreground">{g.label}</span>
                   <span className="text-[11px] text-ink-2">{g.hint}</span>
@@ -408,8 +408,8 @@ export function RevisionSessionClient({ session: initial }: { session: RevisionS
                 aria-valuenow={answered}
               >
                 <div
-                  className="h-full bg-brand transition-[width] duration-300"
-                  style={{ width: `${(answered / session.items.length) * 100}%` }}
+                  className="h-full origin-left bg-brand transition-transform duration-modal ease-out motion-reduce:transition-none"
+                  style={{ transform: `scaleX(${session.items.length > 0 ? answered / session.items.length : 0})` }}
                 />
               </div>
               {current.phase === "WARMUP" ? (

@@ -704,7 +704,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                       type="button"
                       onClick={resetForm}
                       aria-label="Choose a different problem"
-                      className="shrink-0 rounded-xs p-1 text-ink-3 transition-colors hover:bg-surface-subtle hover:text-foreground"
+                      className="pressable shrink-0 rounded-xs p-1 text-ink-3 hover:bg-surface-subtle hover:text-foreground"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -717,7 +717,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                         type="button"
                         onClick={resetForm}
                         aria-label="Choose a different problem"
-                        className="rounded-xs p-1 text-ink-3 transition-colors hover:bg-surface-subtle hover:text-foreground"
+                        className="pressable rounded-xs p-1 text-ink-3 hover:bg-surface-subtle hover:text-foreground"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -859,7 +859,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                     aria-checked={revisit}
                     onClick={() => setRevisit((v) => !v)}
                     className={cn(
-                      "pressable flex h-[34px] items-center gap-2 rounded-sm border px-3 text-sm transition-colors",
+                      "pressable flex h-[34px] items-center gap-2 rounded-sm border px-3 text-sm",
                       revisit
                         ? "border-brand-border bg-brand-tint text-foreground"
                         : "border-border-strong bg-surface text-ink-2 shadow-xs hover:bg-surface-hover hover:text-foreground"
@@ -867,11 +867,16 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                   >
                     <span
                       className={cn(
-                        "flex h-4 w-4 items-center justify-center rounded-[4px] border",
+                        "flex h-4 w-4 items-center justify-center rounded-[4px] border transition-colors duration-press ease-out",
                         revisit ? "border-brand bg-brand text-white" : "border-border-strong bg-surface"
                       )}
                     >
-                      {revisit && <Check className="h-3 w-3" />}
+                      <Check
+                        className={cn(
+                          "h-3 w-3 transition-[transform,opacity] duration-press ease-out motion-reduce:transition-opacity",
+                          revisit ? "scale-100 opacity-100" : "scale-90 opacity-0"
+                        )}
+                      />
                     </span>
                     Revisit early
                   </button>

@@ -881,7 +881,7 @@ export default function ImportPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedRowForDetail(row)}
-                            className="pressable rounded-xs border border-border bg-surface p-1 text-ink-2 transition-colors hover:bg-surface-hover hover:text-ink-1"
+                            className="pressable rounded-xs border border-border bg-surface p-1 text-ink-2 hover:bg-surface-hover hover:text-ink-1"
                             title="Inspect"
                           >
                             <Maximize2 className="h-3 w-3" />

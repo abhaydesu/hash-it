@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Check, Sparkles, Timer } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +23,7 @@ function SwapPlate<K extends string>({
   layers: Array<{ id: K; node: React.ReactNode }>;
   className?: string;
 }) {
+  const plateRef = useRef<HTMLDivElement | null>(null);
   const refs = useRef<Partial<Record<K, HTMLDivElement | null>>>({});
   const [height, setHeight] = useState<number | undefined>(undefined);
 
@@ -36,8 +37,15 @@ function SwapPlate<K extends string>({
     return () => ro.disconnect();
   }, [active]);
 
+  useEffect(() => {
+    const plate = plateRef.current;
+    if (!plate) return;
+    const id = requestAnimationFrame(() => plate.setAttribute("data-ready", ""));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
   return (
-    <div className={cn("swap-plate", className)} style={{ height }}>
+    <div ref={plateRef} className={cn("swap-plate", className)} style={{ height }}>
       {layers.map((l) => (
         <div
           key={l.id}
@@ -93,10 +101,10 @@ function DailyPreviewStage() {
   const [outcome, setOutcome] = useState<"cold" | "hint" | "saw">("cold");
   const schedule =
     outcome === "cold"
-      ? "Next review in 14 days"
+      ? { label: "Next review in 14 days", tone: "text-positive" }
       : outcome === "hint"
-        ? "Next review in 4 days"
-        : "Re-queued tomorrow";
+        ? { label: "Next review in 4 days", tone: "text-brand-ink" }
+        : { label: "Re-queued tomorrow", tone: "text-danger" };
 
   return (
     <div className="p-5 sm:p-6">
@@ -107,8 +115,11 @@ function DailyPreviewStage() {
             updates every problem&apos;s next due date from your rating.
           </span>
         </div>
-        <span className="text-xs font-medium tabular-nums text-positive">
-          {schedule}
+        <span
+          key={outcome}
+          className={cn("state-blur-in text-xs font-medium tabular-nums", schedule.tone)}
+        >
+          {schedule.label}
         </span>
       </div>
 
@@ -180,7 +191,7 @@ function DailyPreviewStage() {
               type="button"
               onClick={() => setOutcome(btn.id)}
               className={cn(
-                "pressable flex h-[30px] items-center rounded-full border px-3.5 text-xs font-medium transition-colors",
+                "pressable flex h-[30px] items-center rounded-full border px-3.5 text-xs font-medium",
                 outcome === btn.id
                   ? btn.fill
                   : "border-border-strong bg-surface text-ink-2 hover:text-ink-1",
@@ -230,22 +241,27 @@ function WeeklyPreviewStage() {
               key={item.num}
               type="button"
               onClick={() => setChecked((c) => ({ ...c, [idx]: !isDone }))}
-              className="flex w-full items-center justify-between gap-3 py-3.5 text-left text-[13px] transition-colors hover:bg-surface-hover/50"
+              className="group flex w-full items-center justify-between gap-3 py-3.5 text-left text-[13px] transition-colors duration-press ease-out hover:bg-surface-hover/50 active:bg-surface-hover/80"
             >
               <span className="flex min-w-0 items-center gap-3">
                 <span
                   className={cn(
-                    "flex h-4 w-4 shrink-0 items-center justify-center rounded-xs border transition-colors",
+                    "flex h-4 w-4 shrink-0 items-center justify-center rounded-xs border transition-[transform,background-color,border-color] duration-press ease-out group-active:scale-[0.9] motion-reduce:group-active:scale-100",
                     isDone
                       ? "border-brand bg-brand text-white"
                       : "border-border-strong bg-surface",
                   )}
                 >
-                  {isDone && <Check className="h-2.5 w-2.5" />}
+                  <Check
+                    className={cn(
+                      "h-2.5 w-2.5 transition-[transform,opacity] duration-press ease-out motion-reduce:transition-opacity",
+                      isDone ? "scale-100 opacity-100" : "scale-90 opacity-0",
+                    )}
+                  />
                 </span>
                 <span
                   className={cn(
-                    "truncate font-medium",
+                    "truncate font-medium transition-colors duration-press ease-out",
                     isDone ? "text-ink-3 line-through" : "text-ink-1",
                   )}
                 >
@@ -290,7 +306,11 @@ function MonthlyPreviewStage() {
           <span className="text-xs tabular-nums text-ink-3">
             Problem 2 of 5 · LC #146
           </span>
-          <Badge variant={submitted ? "medium" : "outline"}>
+          <Badge
+            key={String(submitted)}
+            variant={submitted ? "medium" : "outline"}
+            className="state-blur-in"
+          >
             {submitted ? "Medium · Design" : "Tags hidden"}
           </Badge>
         </div>
@@ -304,7 +324,7 @@ function MonthlyPreviewStage() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
-        <span className="text-xs text-ink-3">
+        <span key={String(submitted)} className="state-blur-in text-xs text-ink-3">
           {submitted
             ? "Topics revealed after you submit."
             : "2 problems to revisit + 3 fresh questions."}
@@ -352,7 +372,7 @@ export function ReviewCadences({ intro }: { intro?: React.ReactNode }) {
                 aria-selected={selected}
                 onClick={() => setActive(c.id)}
                 className={cn(
-                  "block w-full rounded-md px-4 py-3.5 text-left transition-colors duration-press",
+                  "block w-full rounded-md px-4 py-3.5 text-left transition-[transform,background-color,box-shadow,color] duration-press ease-out active:scale-[0.99] motion-reduce:active:scale-100",
                   selected
                     ? "bg-surface shadow-xs ring-1 ring-border"
                     : "hover:bg-surface-subtle",
@@ -487,6 +507,41 @@ const SHEET_SAMPLE: Array<[number, string, string, string]> = [
 
 export function ImportSources({ intro }: { intro?: React.ReactNode }) {
   const [source, setSource] = useState<SourceTab>("screenshot");
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
+  const tabRefs = useRef<Partial<Record<SourceTab, HTMLButtonElement | null>>>({});
+  const [measured, setMeasured] = useState(false);
+
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    const overlay = overlayRef.current;
+    const btn = tabRefs.current[source];
+    if (!track || !overlay || !btn) return;
+
+    const place = () => {
+      if (overlay.offsetWidth === 0) return;
+      // Use layout geometry (offsetLeft/offsetWidth), not getBoundingClientRect,
+      // so an active :active scale(0.97) on the clicked tab never skews the clip inset.
+      const left = Math.max(0, btn.offsetLeft - overlay.offsetLeft);
+      const right = Math.max(0, overlay.offsetWidth - (left + btn.offsetWidth));
+      overlay.style.setProperty("--clip-left", `${left}px`);
+      overlay.style.setProperty("--clip-right", `${right}px`);
+      track.setAttribute("data-measured", "");
+      setMeasured(true);
+    };
+
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(track);
+    return () => ro.disconnect();
+  }, [source]);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const id = requestAnimationFrame(() => track.setAttribute("data-ready", ""));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   // Mirror of the Routine split: the preview sits on the left, the story on the right.
   return (
@@ -494,6 +549,7 @@ export function ImportSources({ intro }: { intro?: React.ReactNode }) {
       <div className="lg:order-last lg:col-span-5">
         {intro}
         <div
+          ref={trackRef}
           className="mt-8 segmented-track"
           role="tablist"
           aria-label="Import source preview"
@@ -501,18 +557,28 @@ export function ImportSources({ intro }: { intro?: React.ReactNode }) {
           {SOURCE_TABS.map((t) => (
             <button
               key={t.id}
+              ref={(el) => {
+                tabRefs.current[t.id] = el;
+              }}
               type="button"
               role="tab"
               aria-selected={source === t.id}
               onClick={() => setSource(t.id)}
               className={cn(
                 "segmented-thumb px-3.5",
-                source === t.id && "segmented-thumb-active",
+                !measured && source === t.id && "segmented-thumb-active",
               )}
             >
               {t.label}
             </button>
           ))}
+          <div ref={overlayRef} className="segmented-clip-overlay" aria-hidden="true">
+            {SOURCE_TABS.map((t) => (
+              <span key={t.id} className="segmented-clip-item px-3.5">
+                {t.label}
+              </span>
+            ))}
+          </div>
         </div>
         <SwapPlate
           active={source}

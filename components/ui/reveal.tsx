@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
-const DURATION = 280;
+const OPEN_MS = 220;
+const CLOSE_MS = 160;
 
 /**
  * Opens and closes its content by animating height (grid rows 0fr ↔ 1fr) and opacity,
@@ -25,17 +26,21 @@ export function Reveal({
       setSettled(false);
       return;
     }
-    const t = setTimeout(() => setSettled(true), DURATION);
+    const t = setTimeout(() => setSettled(true), OPEN_MS);
     return () => clearTimeout(t);
   }, [open]);
 
   return (
     <div
       className={cn(
-        "grid transition-[grid-template-rows,opacity] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+        "grid transition-[grid-template-rows,opacity] ease-out motion-reduce:transition-opacity motion-reduce:duration-150",
         className
       )}
-      style={{ gridTemplateRows: open ? "1fr" : "0fr", opacity: open ? 1 : 0, transitionDuration: `${DURATION}ms` }}
+      style={{
+        gridTemplateRows: open ? "1fr" : "0fr",
+        opacity: open ? 1 : 0,
+        transitionDuration: `${open ? OPEN_MS : CLOSE_MS}ms`,
+      }}
       inert={!open}
       aria-hidden={!open || undefined}
     >

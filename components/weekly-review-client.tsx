@@ -187,7 +187,7 @@ export function RecallCheckCard({
                   // Blank means nothing came to mind: no comparison to make, so it's a miss.
                   if (c.value === "BLANK") answer(false, c.value);
                 }}
-                className="pressable flex flex-col items-start rounded-sm border border-border-strong bg-surface px-3 py-2 text-left shadow-xs transition-colors hover:border-brand-border hover:bg-surface-hover sm:min-w-28"
+                className="pressable flex flex-col items-start rounded-sm border border-border-strong bg-surface px-3 py-2 text-left shadow-xs hover:border-brand-border hover:bg-surface-hover sm:min-w-28"
               >
                 <span className="text-xs font-medium text-foreground">{c.label}</span>
                 <span className="text-[11px] text-ink-2">{c.hint}</span>
