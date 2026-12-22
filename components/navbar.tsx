@@ -10,11 +10,13 @@ import { Logs } from "lucide-react";
 import { openLogProblem } from "@/lib/log-problem";
 import { cn } from "@/lib/utils";
 import { GUIDE_PATH, isMarketingPath } from "@/lib/site";
+import { Logo } from "@/components/logo";
 import { UserMenu } from "@/components/user-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { MonthlyMockNavControls } from "@/components/monthly-mock-nav";
 import { useIsMac } from "@/lib/use-is-mac";
 import { ShortcutKeycaps } from "@/components/ui/keycap-hint";
+import s from "./marketing.module.css";
 
 interface NavbarProps {
   user?: {
@@ -142,17 +144,100 @@ const marketingLinks = [
   { hash: "#import", label: "Import" },
 ];
 
+/** The site nav. On the landing page a blue line follows the section being read. */
+function MarketingNav({ pathname }: { pathname: string }) {
+  const isLanding = pathname === "/";
+  const [here, setHere] = useState<string | null>(null);
+  const nav = useRef<HTMLElement>(null);
+  const line = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (!isLanding || typeof IntersectionObserver === "undefined") return;
+    // A section is being read while it crosses a line a little above the middle of the window.
+    const io = new IntersectionObserver((entries) => {
+      const arrived = entries.find((e) => e.isIntersecting);
+      const left = entries.filter((e) => !e.isIntersecting).map((e) => `#${e.target.id}`);
+      setHere((was) => (arrived ? `#${arrived.target.id}` : was && left.includes(was) ? null : was));
+    }, { rootMargin: "-40% 0px -60% 0px" });
+    for (const { hash } of marketingLinks) {
+      const section = document.querySelector(hash);
+      if (section) io.observe(section);
+    }
+    return () => {
+      io.disconnect();
+      setHere(null);
+    };
+  }, [isLanding]);
+
+  useLayoutEffect(() => {
+    const el = line.current;
+    const link = here ? nav.current?.querySelector<HTMLElement>(`[data-hash="${here}"]`) : null;
+    if (!el) return;
+    if (!link) {
+      el.removeAttribute("data-on");
+      return;
+    }
+    // Slide from link to link, but appear in place when coming from none.
+    el.toggleAttribute("data-moves", el.hasAttribute("data-on"));
+    el.style.transform = `translateX(${link.offsetLeft}px) scaleX(${link.offsetWidth})`;
+    el.setAttribute("data-on", "");
+  }, [here]);
+
+  return (
+    <nav ref={nav} aria-label="Site">
+      {marketingLinks.map((link) => (
+        <Link key={link.hash} href={isLanding ? link.hash : `/${link.hash}`} data-hash={link.hash} aria-current={here === link.hash ? "location" : undefined}>
+          {link.label}
+        </Link>
+      ))}
+      <Link href={GUIDE_PATH} aria-current={pathname.startsWith(GUIDE_PATH) ? "page" : undefined}>
+        Guide
+      </Link>
+      <span ref={line} className={s.here} aria-hidden="true" />
+    </nav>
+  );
+}
+
 export function Navbar({ user, userMenu, contestReminder, streak }: NavbarProps) {
   const pathname = usePathname();
-  const isLanding = pathname === "/";
   const isMarketingPage = isMarketingPath(pathname);
   const isMac = useIsMac();
   const [logPressed, setLogPressed] = useState(false);
 
-  // One header for the whole site: same height, logo, surface and hairline in the app and on marketing pages.
+  const account =
+    userMenu ??
+    (user ? (
+      <UserMenu user={user} />
+    ) : (
+      <Link
+        href="/auth/signin"
+        className="pressable btn-ink inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-sm px-3 text-xs font-medium"
+      >
+        Sign in
+      </Link>
+    ));
+
+  if (isMarketingPage) {
+    return (
+      <header className={s.nav}>
+        <div className={s.rail}>
+          <Link href="/" className={`${s.brand} pressable`} aria-label="Hash-It home">
+            <Logo aria-hidden="true" className="h-[22px] w-[22px]" />
+            Hash-It
+          </Link>
+          <MarketingNav pathname={pathname} />
+          <div className={s.actions}>
+            <ThemeToggle className="h-9 w-9" />
+            {account}
+          </div>
+        </div>
+      </header>
+    );
+  }
+
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-surface-elevated backdrop-blur-md">
-      <div className={isMarketingPage ? "px-5 sm:px-8" : "sheet-inner"}>
+      <div className="sheet-inner">
         <div className="flex h-14 items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-6">
             <Link
@@ -164,89 +249,45 @@ export function Navbar({ user, userMenu, contestReminder, streak }: NavbarProps)
               <Image src="/logo-1.svg" alt="" width={22} height={22} className="hidden h-[22px] w-[22px] object-contain dark:block" />
               <span className="text-[14px] font-semibold tracking-[-0.025em] text-foreground">Hash-It</span>
             </Link>
-
-            {isMarketingPage && (
-              <nav aria-label="Site" className="hidden items-center gap-0.5 whitespace-nowrap text-[13px] md:flex">
-                {marketingLinks.map((link) => (
-                  <Link
-                    key={link.hash}
-                    href={isLanding ? link.hash : `/${link.hash}`}
-                    className="pressable rounded-sm px-2.5 py-1 text-ink-2 hover:bg-surface-subtle hover:text-ink-1"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-                <Link
-                  href={GUIDE_PATH}
-                  aria-current={pathname.startsWith(GUIDE_PATH) ? "page" : undefined}
-                  className="pressable rounded-sm px-2.5 py-1 text-ink-2 hover:bg-surface-subtle hover:text-ink-1 aria-[current=page]:text-ink-1"
-                >
-                  Guide
-                </Link>
-              </nav>
-            )}
           </div>
 
           <div className="flex items-center gap-2">
-            {!isMarketingPage && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    openLogProblem();
-                  }}
-                  className="pressable btn-secondary flex h-8 w-8 items-center justify-center rounded-sm text-ink-2 sm:hidden"
-                  aria-label="Log problem"
-                >
-                  <Logs className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    openLogProblem();
-                  }}
-                  onPointerDown={(e) => {
-                    if (e.button === 0) setLogPressed(true);
-                  }}
-                  onPointerUp={() => setLogPressed(false)}
-                  onPointerLeave={() => setLogPressed(false)}
-                  aria-keyshortcuts={isMac === null ? undefined : isMac ? "Meta+K" : "Control+K"}
-                  className="pressable btn-secondary hidden h-8 items-center justify-between gap-2.5 rounded-sm px-2.5 text-xs text-ink-2 hover:text-foreground sm:flex"
-                >
-                  <span className="font-medium text-foreground">Log problem</span>
-                  <ShortcutKeycaps pressed={logPressed} />
-                </button>
-              </>
-            )}
+            <button
+              type="button"
+              onClick={() => {
+                openLogProblem();
+              }}
+              className="pressable btn-secondary flex h-8 w-8 items-center justify-center rounded-sm text-ink-2 sm:hidden"
+              aria-label="Log problem"
+            >
+              <Logs className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                openLogProblem();
+              }}
+              onPointerDown={(e) => {
+                if (e.button === 0) setLogPressed(true);
+              }}
+              onPointerUp={() => setLogPressed(false)}
+              onPointerLeave={() => setLogPressed(false)}
+              aria-keyshortcuts={isMac === null ? undefined : isMac ? "Meta+K" : "Control+K"}
+              className="pressable btn-secondary hidden h-8 items-center justify-between gap-2.5 rounded-sm px-2.5 text-xs text-ink-2 hover:text-foreground sm:flex"
+            >
+              <span className="font-medium text-foreground">Log problem</span>
+              <ShortcutKeycaps pressed={logPressed} />
+            </button>
 
-            {isMarketingPage && (
-              <Link
-                href="/today"
-                className="pressable btn-ghost hidden h-8 items-center rounded-sm px-3 text-xs font-medium sm:inline-flex"
-              >
-                Dashboard
-              </Link>
-            )}
+            <MonthlyMockNavControls />
 
-            {!isMarketingPage && <MonthlyMockNavControls />}
+            {streak}
 
-            {!isMarketingPage && streak}
-
-            {!isMarketingPage && contestReminder}
+            {contestReminder}
 
             <ThemeToggle className="h-8 w-8 !rounded-sm" />
 
-            {userMenu ??
-              (user ? (
-                <UserMenu user={user} />
-              ) : (
-                <Link
-                  href="/auth/signin"
-                  className="pressable btn-ink inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-sm px-3 text-xs font-medium"
-                >
-                  Sign in
-                </Link>
-              ))}
+            {account}
           </div>
         </div>
       </div>

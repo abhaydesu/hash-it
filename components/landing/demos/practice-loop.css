@@ -1,0 +1,79 @@
+/* The practice loop in the features grid. A plain panel, flush with its cell's right and bottom edges. */
+.pl {
+  min-height: 294px;
+
+  .pl-panel {
+    height: 294px;
+    overflow: hidden;
+    border: 1px solid var(--ss-line);
+    border-width: 1px 0 0 1px;
+    border-radius: 12px 0 0 0;
+    background: var(--ss-surface);
+  }
+  .pl-patterns {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--ss-line);
+    border-bottom: 1px solid var(--ss-line);
+  }
+  .pl-patterns[data-layout="compact"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pl-pattern {
+    padding: 10px 14px 11px;
+    background: var(--ss-surface);
+    transition: background-color 160ms var(--ease-out);
+  }
+  .pl-pattern[data-on] {
+    background: linear-gradient(var(--accent-tint), var(--accent-tint)), var(--ss-surface);
+  }
+  .pl-family { display: none; }
+  .pl-pattern-name {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: var(--ss-text-strong);
+    transition: color 160ms var(--ease-out);
+  }
+  .pl-pattern[data-on] .pl-pattern-name { color: var(--ss-accent-text); }
+  .pl-count {
+    font-size: 12px;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    color: var(--ss-text-faint);
+  }
+
+  .pl-picked { padding: 13px 16px 9px; }
+  .pl-picked-name {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ss-text-strong);
+  }
+  .pl-problem {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    height: 43px;
+    padding: 0 16px;
+    border-top: 1px solid var(--ss-line-faint);
+  }
+  .pl-diff { justify-self: start; }
+  .pl-problem-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--ss-text-strong);
+  }
+  .pl-num {
+    margin-right: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    color: var(--ss-text-faint);
+  }
+}

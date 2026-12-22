@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SheetSection } from "@/components/ui/sheet-section";
 import { JsonLd } from "@/components/json-ld";
 import { FaqList } from "@/components/faq-list";
+import s from "@/components/marketing.module.css";
 import { AUTHOR, GUIDE_PATH, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const TITLE = "How to Remember DSA Problems: A Spaced Repetition Guide";
@@ -97,7 +98,7 @@ const inlineLink = "border-b border-brand-border pb-0.5 font-medium text-brand-i
 
 export default function DsaSpacedRepetitionGuide() {
   return (
-    <article>
+    <article className={s.rail}>
       <JsonLd data={STRUCTURED_DATA} />
 
       <SheetSection innerClassName="py-12 sm:py-16">

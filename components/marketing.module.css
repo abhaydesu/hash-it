@@ -1,0 +1,71 @@
+/* The marketing shell (landing, guide, sign-in): a quiet page, two rails, one header and one footer. */
+.site {
+  --blue: #2667ff;
+  --gutter: 48px;
+  --page: var(--surface);
+  background: var(--page);
+  color: var(--ink-1);
+  font-family: var(--font-host), system-ui, sans-serif;
+}
+:global(.dark) .site {
+  --page: var(--canvas);
+  --blue: #2456d6;
+  /* On black, hairlines alone don't hold the sections apart. Grounds, panels and lines each step up a little
+     more than they do in the app, and supporting text is brighter. */
+  --stage: oklch(0.196 0.008 262);
+  --surface: oklch(0.226 0.009 262);
+  --surface-subtle: oklch(0.262 0.01 262);
+  --surface-hover: oklch(0.246 0.01 262);
+  --ink-1: oklch(0.975 0.003 255);
+  --ink-2: oklch(0.8 0.01 258);
+  --ink-3: oklch(0.69 0.012 258);
+  --border: rgb(255 255 255 / 11%);
+  --border-subtle: rgb(255 255 255 / 7%);
+  --border-strong: rgb(255 255 255 / 20%);
+}
+
+.rail { max-width: 1200px; margin-inline: auto; border-inline: 1px solid var(--border); }
+
+.nav { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--page) 88%, transparent); backdrop-filter: blur(12px); }
+.nav .rail { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 64px; padding: 0 var(--gutter); }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -0.025em; justify-self: start; }
+.nav nav { position: relative; align-self: stretch; display: flex; align-items: center; gap: 32px; font-size: 15px; color: var(--ink-2); }
+/* Marks the section being read, on the header's own hairline. One pixel wide, stretched to its link. */
+.here { position: absolute; left: 0; bottom: -1px; width: 1px; height: 2px; background: var(--blue); transform-origin: 0 50%; opacity: 0; transition: opacity 200ms ease-out; }
+.here[data-on] { opacity: 1; }
+.here[data-moves] { transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1), opacity 200ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .here[data-moves] { transition: opacity 200ms ease-out; } }
+.nav nav a { padding: 8px 0; transition: color 145ms ease-out; }
+.nav nav a:hover, .nav nav a[aria-current] { color: var(--ink-1); }
+.actions { display: flex; align-items: center; gap: 8px; justify-self: end; }
+/* The session slot is sized for the app's 56px bar; the marketing header is taller. */
+.actions > a { height: 36px; padding-inline: 14px; border-radius: 8px; font-size: 14px; }
+
+.footer { border-top: 1px solid var(--border); background: var(--stage); color: var(--ink-1); font-size: 16px; line-height: 1.5; letter-spacing: -0.006em; }
+.close { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; padding: clamp(80px, 9vw, 128px) var(--gutter); }
+.close h2 { text-wrap: balance; font-weight: 550; font-size: clamp(34px, 4.8vw, 62px); line-height: 1.03; letter-spacing: -0.042em; max-width: 11em; }
+.links { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--border); font-size: 15px; }
+.links > div { padding: 32px 24px 44px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.links > div:first-child { padding-left: var(--gutter); }
+.links > div + div { border-left: 1px solid var(--border); }
+.links b { font-weight: 400; color: var(--ink-3); }
+.links a:hover { color: var(--accent-ink); }
+/* The blue surface inside the word follows the cursor (wordmark.tsx). */
+.wordmark { padding: clamp(28px, 4vw, 56px) var(--gutter) 0; border-top: 1px solid var(--border); overflow: clip; font-size: min((100vw - 2 * var(--gutter)) / 3.13, 352px); line-height: 1; height: calc(0.797em + clamp(28px, 4vw, 56px)); font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; user-select: none; touch-action: pan-y; color: color-mix(in srgb, var(--ink-1) 9%, var(--stage)); }
+/* Pull the H's side bearing out so its stem stands on the margin. */
+.wordmark > span { position: relative; display: block; width: max-content; margin-left: -0.055em; }
+.wordmark b { position: absolute; inset: 0; font-weight: inherit; color: var(--blue); }
+
+@media (max-width: 900px) {
+  .site { --gutter: 20px; }
+  .nav .rail { grid-template-columns: 1fr auto; }
+  .nav nav { display: none; }
+  .rail { border-inline: 0; }
+}
+@media (max-width: 560px) {
+  .close { flex-direction: column; align-items: flex-start; }
+  .links { grid-template-columns: 1fr 1fr; }
+  .links > div, .links > div:first-child { padding: 24px 20px 28px; }
+  .links > div:nth-child(3) { border-left: 0; }
+  .links > div:nth-child(n + 3) { border-top: 1px solid var(--border); }
+}

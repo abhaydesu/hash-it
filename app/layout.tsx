@@ -1,6 +1,6 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Host_Grotesk } from "next/font/google";
 import "./globals.css";
 import { AUTHOR, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import { AppShell } from "@/components/app-shell";
@@ -24,9 +24,11 @@ const geistMono = Geist_Mono({
   adjustFontFallback: false,
 });
 
-// Turns scroll reveals on before first paint (so nothing flashes then hides), only when motion is allowed.
-// If the client observer hasn't taken over within 4s (slow or failed hydration), it turns them back off.
-const REVEAL_BOOT = `(function(){try{var d=document.documentElement;if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("reveal-on");setTimeout(function(){if(!d.hasAttribute("data-reveal-live"))d.classList.remove("reveal-on")},4000)}catch(e){}})()`;
+// The marketing site's voice (landing, guide, sign-in). The app itself stays in Geist.
+const hostGrotesk = Host_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-host",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -65,11 +67,8 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${hostGrotesk.variable}`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: REVEAL_BOOT }} />
-      </head>
       <body className="flex min-h-screen flex-col bg-canvas font-sans text-foreground antialiased selection:bg-brand-tint selection:text-foreground">
         <ThemeProvider attribute={["data-theme", "class"]} defaultTheme="system" enableSystem disableTransitionOnChange>
           <AppShell

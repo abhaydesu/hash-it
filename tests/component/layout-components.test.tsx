@@ -97,7 +97,8 @@ describe("Navbar", () => {
       </MonthlyMockProvider>
     );
     expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Dashboard" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Hash-It home" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "How it works" })).toHaveAttribute("href", "#how-it-works");
   });
 
   it("renders user menu and log problem button on dashboard", async () => {
