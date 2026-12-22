@@ -11,9 +11,11 @@ import { Heatmap } from "@/components/ui/heatmap";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { StreakBadge } from "@/components/streak-badge";
+import { LinkedProfiles } from "@/components/linked-profiles";
 import { StatsConfigurator } from "@/components/stats-configurator";
 import { resolveSectionLayout, type StatsPreferences } from "@/lib/stats-preferences";
 import { LEECH_LAPSES } from "@/lib/scheduler";
+import type { LinkedProfile } from "@/lib/linked-profiles";
 import type { AllStats, HeadlineStats, StatsSection, StreakStats } from "@/lib/stats-engine";
 
 type SectionOf<K extends StatsSection["kind"]> = Extract<StatsSection, { kind: K }>;
@@ -324,7 +326,15 @@ function toRows(sections: StatsSection[]): StatsSection[][] {
 
 /* ── Page ── */
 
-export function StatsClient({ allStats, preferences }: { allStats: AllStats; preferences: StatsPreferences }) {
+export function StatsClient({
+  allStats,
+  preferences,
+  profiles,
+}: {
+  allStats: AllStats;
+  preferences: StatsPreferences;
+  profiles: LinkedProfile[];
+}) {
   const [showConfig, setShowConfig] = useState(false);
   const { headline, streak, activityMap, sections } = allStats;
 
@@ -386,7 +396,7 @@ export function StatsClient({ allStats, preferences }: { allStats: AllStats; pre
         </SpecGrid>
       </SheetSection>
 
-      <SheetSection innerClassName="space-y-5 py-8" last={isEmpty}>
+      <SheetSection innerClassName="space-y-5 py-8">
         <Activity activityMap={activityMap} />
         {isEmpty && (
           <p className="type-caption">
@@ -398,6 +408,8 @@ export function StatsClient({ allStats, preferences }: { allStats: AllStats; pre
           </p>
         )}
       </SheetSection>
+
+      <LinkedProfiles profiles={profiles} />
 
       {!isEmpty && (
         <>

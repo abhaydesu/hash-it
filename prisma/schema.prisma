@@ -58,6 +58,12 @@ enum CardState {
   RELEARNING
 }
 
+/// Sites whose public stats can be shown next to the user's own.
+enum ProfileSite {
+  LEETCODE
+  CODEFORCES
+}
+
 /// How sure the user was before revealing their notes in the weekly recall check.
 enum RecallConfidence {
   BLANK
@@ -254,6 +260,21 @@ model ImportBatch {
   @@index([userId])
 }
 
+/// A public profile the user follows on /stats, by username only (no login on the other site).
+model LinkedProfile {
+  userId    String
+  site      ProfileSite
+  /// As the site spells it.
+  handle    String
+  /// Last stats read from the site: LeetCodeStats | CodeforcesStats (see lib/linked-profiles.ts).
+  data      Json
+  fetchedAt DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, site])
+}
+
 // NextAuth Models
 model User {
   id                      String            @id @default(cuid())
@@ -270,6 +291,7 @@ model User {
   settings                UserSettings?
   importBatches           ImportBatch[]
   comebacks               ComebackSession[]
+  linkedProfiles          LinkedProfile[]
   /// Set when the user answers "Nothing to import" on the /today banner; new sign-ups only see it until then.
   importPromptDismissedAt DateTime?
 }
