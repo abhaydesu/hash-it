@@ -19,6 +19,11 @@
 .list > :nth-child(n + 6) { --wait: 350ms; }
 @keyframes rise { from { opacity: 0; transform: translateY(var(--rise, 16px)); } }
 
+/* The hero is sent already playing, so it needs its own way out. */
+@media (prefers-reduced-motion: reduce) {
+  .rise, .list > *, .words > span > span { animation: none !important; }
+}
+
 @media print {
   .rise, .list > *, .words > span > span { opacity: 1 !important; transform: none !important; animation: none !important; }
 }

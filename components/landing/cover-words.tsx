@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Words } from "./motion";
 import s from "./landing.module.css";
 
 const HOLD = 2700;
@@ -19,6 +20,8 @@ export function CoverWords({ words, onChange }: { words: string[]; onChange?: (i
   const [phase, setPhase] = useState<"open" | "covering" | "revealing">("open");
   const [widths, setWidths] = useState<number[] | null>(null);
   const [seen, setSeen] = useState(true);
+  /** The first phrase arrives with the rest of the headline. After that, the bar brings them in. */
+  const [arriving, setArriving] = useState(true);
   const root = useRef<HTMLSpanElement>(null);
   const ghosts = useRef<HTMLSpanElement>(null);
 
@@ -44,6 +47,7 @@ export function CoverWords({ words, onChange }: { words: string[]; onChange?: (i
       covering: () => {
         const to = (index + 1) % words.length;
         setIndex(to);
+        setArriving(false);
         onChange?.(to);
         setPhase("revealing");
       },
@@ -72,7 +76,7 @@ export function CoverWords({ words, onChange }: { words: string[]; onChange?: (i
       }}
       aria-hidden="true"
     >
-      <span>{words[index]}</span>
+      <span>{arriving ? <Words onLoad from={2}>{words[index]}</Words> : words[index]}</span>
       <i />
       <span ref={ghosts} className={s.ghosts}>
         {words.map((w) => <span key={w}>{w}</span>)}

@@ -107,8 +107,8 @@ export default function HomePage() {
       <section className={s.hero}>
         <div className={chrome.rail}>
           <HeroIntro>
-            <p>Hash-It is a DSA tracker. Log the problems you solve, and it brings each one back right before you&apos;d forget it.</p>
-            <div className={s.ctas}>
+            <p className={m.rise} data-in="go" style={{ "--wait": "200ms" } as CSSProperties}>Hash-It is a DSA tracker. Log the problems you solve, and it brings each one back right before you&apos;d forget it.</p>
+            <div className={`${s.ctas} ${m.rise}`} data-in="go" style={{ "--wait": "280ms" } as CSSProperties}>
               {/* The one glass button on the page: the same glass as the app's active tab. */}
               <GlassButton href="/auth/signin" size="xl" tint="var(--accent)" className="h-12 px-6 text-[16px]">
                 Start free
@@ -133,12 +133,9 @@ export default function HomePage() {
       </Section>
 
       <Section id="retention" tone="blue">
-        {/* On a wide window this holds still while the scroll plays the 61 days. */}
-        <div className={s.pin} data-pin="">
-          <div className={s.why}>
-            <h2><Words>Every review resets the drop, and makes the next one slower.</Words></h2>
-            <RecallChart scrub />
-          </div>
+        <div className={s.why}>
+          <h2><Words>Every review resets the drop, and makes the next one slower.</Words></h2>
+          <RecallChart />
         </div>
       </Section>
 

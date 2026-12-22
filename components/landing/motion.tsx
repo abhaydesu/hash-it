@@ -35,14 +35,17 @@ export function ScrollMotion() {
   return null;
 }
 
-/** A headline whose words rise out of the line they sit on, one after another. */
-export function Words({ children }: { children: string }) {
+/**
+ * A headline whose words rise out of the line they sit on, one after another. `onLoad` plays it with the first
+ * paint instead of on arrival, for the hero; `from` continues the stagger of an earlier line.
+ */
+export function Words({ children, onLoad = false, from = 0 }: { children: string; onLoad?: boolean; from?: number }) {
   return (
-    <span className={m.words} data-in="">
+    <span className={m.words} data-in={onLoad ? "go" : ""}>
       {children.split(" ").map((word, i) => (
         <React.Fragment key={i}>
           {i > 0 && " "}
-          <span><span style={{ "--i": i } as CSSProperties}>{word}</span></span>
+          <span><span style={{ "--i": from + i } as CSSProperties}>{word}</span></span>
         </React.Fragment>
       ))}
     </span>
