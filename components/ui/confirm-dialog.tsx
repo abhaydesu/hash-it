@@ -70,7 +70,7 @@ export function ConfirmDialog({
             aria-labelledby="dialog-title"
             aria-describedby="dialog-description"
           >
-            <h2 id="dialog-title" className="text-base font-semibold tracking-tight text-foreground">
+            <h2 id="dialog-title" className="type-heading">
               {title}
             </h2>
             <p id="dialog-description" className="mt-2 text-sm text-ink-2">

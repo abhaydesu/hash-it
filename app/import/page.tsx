@@ -365,7 +365,7 @@ export default function ImportPage() {
   if (committedCount != null) {
     return (
       <div>
-        <SheetSection innerClassName="py-6">
+        <SheetSection innerClassName="sheet-head">
           <h1 className="type-title text-foreground">Import</h1>
         </SheetSection>
         <SheetSection innerClassName="space-y-4 py-10 text-center" last>
@@ -393,7 +393,7 @@ export default function ImportPage() {
 
   return (
     <div>
-      <SheetSection innerClassName="py-6">
+      <SheetSection innerClassName="sheet-head">
         <h1 className="type-title text-foreground">Import</h1>
         <p className="mt-1 type-caption">
           Add problems you&apos;ve already solved, from a LeetCode screenshot or your own spreadsheet.
@@ -421,7 +421,7 @@ export default function ImportPage() {
       {phase === "brief" && (
         <SheetSection innerClassName="space-y-8 py-8">
           <div className="max-w-2xl space-y-2">
-            <h2 className="text-2xl font-semibold tracking-tight text-ink-1 sm:text-3xl">
+            <h2 className="type-subtitle">
               How do you want to import?
             </h2>
             <p className="type-body text-ink-2">
@@ -1161,7 +1161,7 @@ function SummaryCard({
   return (
     <div className="space-y-1 rounded-lg border border-border bg-surface p-4 shadow-xs">
       <span className="type-label text-ink-3">{label}</span>
-      <div className="text-xl font-semibold tabular-nums text-ink-1">{value}</div>
+      <div className="type-figure">{value}</div>
       {hint && <span className="type-caption">{hint}</span>}
     </div>
   );

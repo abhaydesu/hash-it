@@ -374,7 +374,7 @@ export function RevisionSessionClient({ session: initial }: { session: RevisionS
 
   return (
     <div>
-      <SheetSection innerClassName="py-6">
+      <SheetSection innerClassName="sheet-head">
         <h1 className="type-title text-foreground">Revision session</h1>
         <p className="mt-1 type-caption">
           {session.choice === "STUCK"

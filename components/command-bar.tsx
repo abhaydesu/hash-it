@@ -141,6 +141,14 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
   const manualModeRef = useRef(false);
   manualModeRef.current = manualMode;
   const searchSeqRef = useRef(0);
+  /** What was typed to find the current problem, so stepping back lands on the same results. */
+  const lastQueryRef = useRef("");
+  /** Bumped on stepping back: done quickly, the debounced query never changed, so nothing else would search again. */
+  const [searchRun, setSearchRun] = useState(0);
+  const inForm = selectedProblem != null || manualMode;
+  /** One step out: from the form to the search, from the search to closed. */
+  const stepBackRef = useRef(() => {});
+  stepBackRef.current = () => (inForm ? backToSearch() : resetForm());
 
   // The user's own columns, sources and review waits, refreshed each time the bar opens (they change in Settings/Import).
   useEffect(() => {
@@ -189,10 +197,18 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
           return;
         }
         e.preventDefault();
+        if (isPending) return;
+        if (isOpen && inForm) {
+          stepBackRef.current();
+          return;
+        }
         setIsOpen(true);
-        setTimeout(() => searchInputRef.current?.focus(), 50);
+        // A form left with notes in it (see dismiss) reopens as it was.
+        setTimeout(() => (inForm ? minutesInputRef : searchInputRef).current?.focus(), 50);
       } else if (e.key === "Escape" && isOpen && !inline) {
-        setIsOpen(false);
+        // An error on top of the form takes the key first; a save in flight can't be stepped out of.
+        if (e.isComposing || isPending || document.querySelector('[role="alertdialog"]')) return;
+        stepBackRef.current();
       }
     };
 
@@ -201,6 +217,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
       const customEvent = e as CustomEvent<{ problem?: SearchResult }>;
       if (customEvent.detail?.problem) {
         const p = customEvent.detail.problem;
+        lastQueryRef.current = "";
         setQuery("");
         setResults([]);
         setManualMode(false);
@@ -229,7 +246,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
         }
         setTimeout(() => minutesInputRef.current?.focus(), 50);
       } else {
-        setTimeout(() => searchInputRef.current?.focus(), 50);
+        setTimeout(() => (inForm ? minutesInputRef : searchInputRef).current?.focus(), 50);
       }
     };
 
@@ -239,7 +256,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("open-command-bar", handleCustomOpen as EventListener);
     };
-  }, [isOpen, inline, pathname]);
+  }, [isOpen, inline, pathname, inForm, isPending]);
 
   useEffect(() => {
     if (autoFocus && searchInputRef.current) {
@@ -317,7 +334,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
     return () => {
       abortController.abort();
     };
-  }, [debouncedQuery]);
+  }, [debouncedQuery, searchRun]);
 
   const trimmedQuery = query.trim();
   const isLoading = isSearching || (trimmedQuery.length > 0 && query !== debouncedQuery);
@@ -366,6 +383,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
   };
 
   const selectProblem = (prob: SearchResult) => {
+    lastQueryRef.current = trimmedQuery;
     setSelectedProblem(prob);
     setQuery("");
     setResults([]);
@@ -376,6 +394,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
   };
 
   const startCustomProblem = () => {
+    lastQueryRef.current = trimmedQuery;
     setManualMode(true);
     setManualTitle((prev) => prev || inferredUrlTitle);
     setManualUrl((prev) => prev || (isUrlQuery ? trimmedQuery : ""));
@@ -384,7 +403,35 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
     setTimeout(() => minutesInputRef.current?.focus(), 50);
   };
 
+  /** Undo the choice of problem, not the work: outcome, minutes and notes carry over to the next pick. */
+  const backToSearch = () => {
+    setSelectedProblem(null);
+    setManualMode(false);
+    setManualTitle("");
+    setManualUrl("");
+    setManualDifficulty("MEDIUM");
+    setPatternTags([]);
+    setFetchedFrom(null);
+    setMinutesError(false);
+    setQuery(lastQueryRef.current);
+    setSearchRun((n) => n + 1);
+    // Selected, so typing replaces it and the arrow keys still reach the results.
+    setTimeout(() => {
+      searchInputRef.current?.focus();
+      searchInputRef.current?.select();
+    }, 50);
+  };
+
+  /** A click outside is easy to make by accident, so it only clears the form if nothing was typed into it. */
+  const dismiss = () => {
+    const typed =
+      minutes || idea.trim() || mistake.trim() || patternTags.length > 0 || source || Object.keys(customDraft).length > 0;
+    if (inForm && typed) setIsOpen(false);
+    else resetForm();
+  };
+
   const resetForm = () => {
+    lastQueryRef.current = "";
     setSelectedProblem(null);
     setManualMode(false);
     setQuery("");
@@ -474,7 +521,6 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
 
   if (!isOpen && !inline && !toast) return null;
 
-  const inForm = selectedProblem != null || manualMode;
   const logged = selectedProblem?.logged ?? null;
   const modKey = isMac ? "⌘" : "Ctrl";
   // A first-review wait only applies to a problem that is not in rotation yet.
@@ -527,7 +573,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
           type="button"
           className="ui-overlay fixed inset-0 z-40 cursor-default bg-black/35 backdrop-blur-[2px] dark:bg-black/60"
           aria-label="Dismiss command bar"
-          onClick={() => setIsOpen(false)}
+          onClick={dismiss}
         />
       )}
 
@@ -545,10 +591,10 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
           onKeyDown={handleFormKeyDown}
         >
           {!inForm ? (
-            /* Step 1: find the problem */
-            <div className="p-4">
+            /* Step 1: find the problem. The panel is the field: it is always focused here, so it draws no box or ring. */
+            <div>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -564,9 +610,9 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                   onKeyDown={handleSearchKeyDown}
                   placeholder="Type problem number (e.g. 15), title, or paste URL..."
                   aria-label="Search problems"
-                  className={cn(controlClass, "h-10 pl-9 pr-24")}
+                  className="h-14 w-full bg-transparent pl-11 pr-12 text-[15px] text-foreground outline-none placeholder:text-ink-3 focus-visible:outline-none sm:pr-24"
                 />
-                <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-ink-3">
+                <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-ink-3">
                   {isLoading ? (
                     <span className="flex items-center gap-1.5">
                       <span className="h-1.5 w-1.5 animate-ping rounded-full bg-brand" />
@@ -585,7 +631,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                   id="problem-listbox"
                   role="listbox"
                   aria-label="Problems"
-                  className="mt-2.5 max-h-72 divide-y divide-border-subtle overflow-y-auto rounded-md border border-border bg-surface"
+                  className="max-h-72 divide-y divide-border-subtle overflow-y-auto border-t border-border"
                 >
                   {results.map((prob, i) => {
                     const diff = formatDifficulty(prob.difficulty);
@@ -659,7 +705,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
               )}
 
               {showList && (
-                <p className="mt-2.5 hidden items-center gap-3 text-xs text-ink-3 sm:flex">
+                <p className="hidden items-center gap-3 border-t border-border px-4 py-2.5 text-xs text-ink-3 sm:flex">
                   <span className="inline-flex items-center gap-1"><span className="keycap">↑</span><span className="keycap">↓</span> move</span>
                   <span className="inline-flex items-center gap-1"><span className="keycap"><CornerDownLeft className="h-3 w-3" /></span> select</span>
                 </p>
@@ -677,7 +723,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                         {display.number != null && (
                           <span className="shrink-0 text-sm tabular-nums text-ink-3">#{display.number}</span>
                         )}
-                        <h2 className="min-w-0 truncate text-base font-semibold tracking-tight text-foreground">{display.title}</h2>
+                        <h2 className="min-w-0 truncate type-heading">{display.title}</h2>
                         {safeHref(display.url) && (
                           <a
                             href={safeHref(display.url)}
@@ -702,7 +748,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                     </div>
                     <button
                       type="button"
-                      onClick={resetForm}
+                      onClick={backToSearch}
                       aria-label="Choose a different problem"
                       className="pressable shrink-0 rounded-xs p-1 text-ink-3 hover:bg-surface-subtle hover:text-foreground"
                     >
@@ -715,7 +761,7 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                       <span className="type-label text-brand-ink">Custom problem</span>
                       <button
                         type="button"
-                        onClick={resetForm}
+                        onClick={backToSearch}
                         aria-label="Choose a different problem"
                         className="pressable rounded-xs p-1 text-ink-3 hover:bg-surface-subtle hover:text-foreground"
                       >
@@ -933,7 +979,13 @@ export function CommandBar({ autoFocus = false, inline = false, onSuccess }: Com
                 <p className="hidden items-center gap-1 text-xs text-ink-3 sm:flex">
                   <span className="keycap">{modKey}</span>
                   <span className="keycap"><CornerDownLeft className="h-3 w-3" /></span>
-                  <span className="ml-1">to save</span>
+                  <span className="ml-1">save</span>
+                  {!inline && (
+                    <>
+                      <span className="keycap ml-3">Esc</span>
+                      <span className="ml-1">change problem</span>
+                    </>
+                  )}
                 </p>
                 <div className="ml-auto flex items-center gap-2">
                   <button type="button" onClick={resetForm} className={ghostButtonClass}>

@@ -118,6 +118,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-geist-sans, -apple-system)", "Inter", "-apple-system", "BlinkMacSystemFont", '"Segoe UI"', "sans-serif"],
+        host: ["var(--font-host, system-ui)", "system-ui", "sans-serif"],
         mono: ["var(--font-geist-mono, ui-monospace)", '"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       borderRadius: {

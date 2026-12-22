@@ -4,7 +4,7 @@
   --ss-font: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --ss-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 
-  --ss-canvas: var(--canvas);
+  --ss-canvas: oklch(0.986 0.002 255);
   --ss-surface: var(--surface);
   --ss-raised: var(--surface);
 
@@ -37,6 +37,7 @@
   /* The page is the ground: the dithered scene shows through */
   background: transparent;
 }
+.dark .hi-look .ss-stage { --ss-canvas: var(--canvas); }
 
 /* Primary actions are ink on this site */
 .hi-look .ss-button[data-variant="primary"] {

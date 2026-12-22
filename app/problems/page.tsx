@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Problems" };
 export default function ProblemsPage() {
   return (
     <div>
-      <SheetSection innerClassName="py-6">
+      <SheetSection innerClassName="sheet-head">
         <h1 className="type-title text-foreground">Problems</h1>
         <p className="mt-1 type-caption">
           All the problems you&apos;ve logged so far. Click a core idea or mistake to read it in full and edit it.
@@ -25,7 +25,7 @@ export default function ProblemsPage() {
       </SheetSection>
       <Suspense
         fallback={
-          <SheetSection innerClassName="pb-10 pt-2" band="none" last>
+          <SheetSection innerClassName="pb-10 pt-5" band="none" last>
             <div className="animate-pulse space-y-4">
               <div className="flex gap-2">
                 {Array.from({ length: 5 }).map((_, i) => (
@@ -146,7 +146,7 @@ async function ProblemsTable() {
   });
 
   return (
-    <SheetSection innerClassName="pb-10 pt-2" band="none" last>
+    <SheetSection innerClassName="pb-10 pt-5" band="none" last>
       <DataTable
         data={rows}
         patternsList={allPatterns.map((p) => p.name)}

@@ -231,7 +231,7 @@ export function MonthlyReviewClient({
 
   if (phase === "idle" || (!isActive && phase !== "finished")) {
     return (
-      <SheetSection innerClassName="mx-auto space-y-5 py-8">
+      <SheetSection innerClassName="mx-auto space-y-5 sheet-head">
         <div className="flex items-center gap-2 type-label text-ink-3">
           <Timer className="h-4 w-4 text-foreground" />
           <span>Monthly mock assessment</span>
@@ -470,13 +470,13 @@ export function MonthlyReviewClient({
               href={safeHref(currentProblem.url)}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 text-xl font-semibold tracking-tight text-foreground transition-colors hover:text-brand-ink"
+              className="flex items-center gap-2 type-subtitle transition-colors hover:text-brand-ink"
             >
               {currentProblem.title}
               <ExternalLink className="h-4 w-4 opacity-70" />
             </a>
           ) : (
-            <span className="flex items-center gap-2 text-xl font-semibold tracking-tight text-foreground">
+            <span className="flex items-center gap-2 type-subtitle">
               {currentProblem.title}
             </span>
           )}

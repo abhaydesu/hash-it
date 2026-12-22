@@ -18,7 +18,7 @@
     --radius-md: 10px;
     --radius-lg: 14px;
 
-    --canvas: oklch(0.986 0.002 255);
+    --canvas: oklch(1 0 0);
     --surface: oklch(1 0 0);
     --surface-subtle: oklch(0.962 0.003 255);
     --surface-hover: oklch(0.976 0.003 255);
@@ -32,7 +32,7 @@
     --border: rgba(15, 23, 42, 0.075);
     --border-subtle: rgba(15, 23, 42, 0.045);
     --border-strong: rgba(15, 23, 42, 0.14);
-    --rail-border: rgba(15, 23, 42, 0.055);
+    --rail-border: rgba(15, 23, 42, 0.075);
 
     --accent: oklch(0.545 0.215 262);
     --accent-ink: oklch(0.48 0.20 262);
@@ -59,8 +59,7 @@
     --shadow-sm: 0 2px 6px -1px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
     --shadow-sheet: 0 20px 50px -12px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.07);
 
-    --sheet-max: 1040px;
-    --sheet-wide: 1360px;
+    --sheet-gutter: 1rem;
 
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -73,24 +72,32 @@
     --duration-toast: 280ms;
   }
 
+  @media (min-width: 640px) {
+    :root { --sheet-gutter: 1.5rem; }
+  }
+  @media (min-width: 1024px) {
+    :root { --sheet-gutter: 3rem; }
+  }
+
   html[data-theme="dark"],
   html.dark {
     color-scheme: dark;
     --canvas: oklch(0.142 0.005 255);
-    --surface: oklch(0.174 0.006 255);
-    --surface-subtle: oklch(0.214 0.007 255);
-    --surface-hover: oklch(0.198 0.007 255);
-    --surface-elevated: rgba(20, 21, 25, 0.86);
-    --stage: oklch(0.162 0.006 255);
+    /* On black, hairlines alone don't hold sections apart, so grounds, panels and lines each step up. */
+    --stage: oklch(0.196 0.008 262);
+    --surface: oklch(0.226 0.009 262);
+    --surface-subtle: oklch(0.262 0.01 262);
+    --surface-hover: oklch(0.246 0.01 262);
+    --surface-elevated: oklch(0.226 0.009 262 / 0.9);
 
-    --ink-1: oklch(0.955 0.004 255);
-    --ink-2: oklch(0.78 0.008 255);
-    --ink-3: oklch(0.60 0.008 255);
+    --ink-1: oklch(0.975 0.003 255);
+    --ink-2: oklch(0.8 0.01 258);
+    --ink-3: oklch(0.69 0.012 258);
 
-    --border: rgba(255, 255, 255, 0.075);
-    --border-subtle: rgba(255, 255, 255, 0.045);
-    --border-strong: rgba(255, 255, 255, 0.14);
-    --rail-border: rgba(255, 255, 255, 0.055);
+    --border: rgb(255 255 255 / 11%);
+    --border-subtle: rgb(255 255 255 / 7%);
+    --border-strong: rgb(255 255 255 / 20%);
+    --rail-border: rgb(255 255 255 / 11%);
 
     --accent: oklch(0.66 0.12 258);
     --accent-ink: oklch(0.78 0.085 258);
@@ -362,21 +369,80 @@
     position: relative;
     z-index: 10;
     width: 100%;
-    padding-left: 1rem;
-    padding-right: 1rem;
+    padding-left: var(--sheet-gutter);
+    padding-right: var(--sheet-gutter);
   }
 
-  @media (min-width: 640px) {
-    .sheet-inner {
-      padding-left: 1.5rem;
-      padding-right: 1.5rem;
+  /* The section that carries a page's title. */
+  .sheet-head {
+    padding-top: 1.75rem;
+    padding-bottom: 1.75rem;
+  }
+  @media (min-width: 1024px) {
+    .sheet-head {
+      padding-top: 2.75rem;
+      padding-bottom: 2.25rem;
     }
   }
 
+  .sheet-head .type-title + .type-caption {
+    margin-top: 0.5rem;
+    font-size: 14px;
+  }
+
+  .sheet-band::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--stage);
+  }
+
+  /* The app's column between the rails. Its hairlines and tinted bands run to the window's edges, as they do
+     on the landing page; the shell clips the overhang. */
+  .app-column {
+    position: relative;
+  }
+  .app-column .sheet-section {
+    border-bottom-color: transparent;
+  }
+  .app-column .sheet-section:not(.sheet-section-last)::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: calc(50% - 50vw);
+    width: 100vw;
+    height: 1px;
+    background: var(--border);
+  }
+  .app-column .sheet-band::before {
+    inset-inline: calc(50% - 50vw);
+  }
+  @media (min-width: 900px) {
+    /* The real border only holds the space, so flush cells stop short of the rails. The line itself is drawn
+       above the bands and below the content. */
+    .app-column {
+      border-inline: 1px solid transparent;
+    }
+    .app-column::after {
+      content: "";
+      position: absolute;
+      inset: 0 -1px;
+      z-index: 5;
+      border-inline: 1px solid var(--rail-border);
+      pointer-events: none;
+    }
+  }
+
+  /* A stat strip ruled straight onto the page: no box, first cell on the gutter. */
+  .spec-grid.spec-flush > * {
+    padding: 1.125rem var(--sheet-gutter) 1.25rem;
+  }
   @media (min-width: 1024px) {
-    .sheet-inner {
-      padding-left: 2rem;
-      padding-right: 2rem;
+    .spec-grid.spec-flush > * {
+      padding: 1.5rem 1.5rem 1.625rem;
+    }
+    .spec-grid.spec-flush > :first-child {
+      padding-left: var(--sheet-gutter);
     }
   }
 
@@ -386,13 +452,25 @@
   }
 
   .type-display {
-    @apply text-3xl sm:text-5xl font-semibold tracking-[-0.025em] leading-[1.08] text-foreground;
+    @apply font-host text-3xl sm:text-5xl font-[550] tracking-[-0.038em] leading-[1.08] text-foreground;
   }
   .type-title {
-    @apply text-xl sm:text-2xl font-semibold tracking-[-0.022em] leading-tight text-foreground;
+    @apply font-host text-[26px] sm:text-[34px] font-[550] tracking-[-0.035em] leading-[1.12] text-foreground;
+    text-wrap: balance;
+  }
+  .type-subtitle {
+    @apply font-host text-xl sm:text-[22px] font-[550] tracking-[-0.026em] leading-tight text-foreground;
+  }
+  .type-figure {
+    @apply font-host text-[22px] sm:text-[26px] font-[550] tracking-[-0.03em] leading-tight text-foreground;
+  }
+  /* Host's tabular 1 has a slab foot; these figures stand alone, so they take the plain one. */
+  .type-figure,
+  .type-figure * {
+    font-variant-numeric: normal;
   }
   .type-heading {
-    @apply text-[15px] font-semibold tracking-[-0.015em] leading-snug text-foreground;
+    @apply font-host text-base font-semibold tracking-[-0.018em] leading-snug text-foreground;
   }
   .type-label {
     @apply text-[12px] font-medium tracking-[-0.005em] text-ink-3;

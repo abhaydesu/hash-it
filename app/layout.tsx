@@ -24,7 +24,7 @@ const geistMono = Geist_Mono({
   adjustFontFallback: false,
 });
 
-// The marketing site's voice (landing, guide, sign-in). The app itself stays in Geist.
+// The brand's voice: all of the marketing site, and the app's titles and figures. App UI and body text stay in Geist.
 const hostGrotesk = Host_Grotesk({
   subsets: ["latin"],
   variable: "--font-host",

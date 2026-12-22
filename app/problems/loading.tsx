@@ -3,11 +3,11 @@ import { SheetSection } from "@/components/ui/sheet-section";
 export default function Loading() {
   return (
     <div className="animate-pulse">
-      <SheetSection innerClassName="py-6">
+      <SheetSection innerClassName="sheet-head">
         <div className="h-7 w-32 rounded-sm bg-surface-subtle"></div>
         <div className="mt-2 h-4 w-96 max-w-full rounded-sm bg-surface-subtle"></div>
       </SheetSection>
-      <SheetSection innerClassName="pb-10 pt-2" band="none" last>
+      <SheetSection innerClassName="pb-10 pt-5" band="none" last>
         <div className="space-y-4">
           <div className="flex gap-2">
             {Array.from({ length: 5 }).map((_, i) => (

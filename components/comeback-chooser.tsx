@@ -109,7 +109,7 @@ export function ComebackChooser({ gapDays, long, overdueCount, stuckCount, varia
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
       <div className="border-b border-border-subtle bg-brand-tint/60 px-5 py-5">
-        <h2 className="type-title text-foreground">{copy.title}</h2>
+        <h2 className="type-subtitle text-foreground">{copy.title}</h2>
         <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-ink-2">{copy.body}</p>
       </div>
 

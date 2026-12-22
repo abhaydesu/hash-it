@@ -4,7 +4,7 @@ import { SpecGrid, SpecCell } from "@/components/ui/spec-sheet";
 export default function Loading() {
   return (
     <div className="animate-pulse">
-      <SheetSection innerClassName="py-6">
+      <SheetSection innerClassName="sheet-head">
         <div className="h-7 w-48 rounded-sm bg-surface-subtle"></div>
         <div className="mt-2 h-4 w-80 max-w-full rounded-sm bg-surface-subtle"></div>
       </SheetSection>

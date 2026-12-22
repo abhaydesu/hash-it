@@ -385,4 +385,75 @@ describe("CommandBar", () => {
     expect(await screen.findByText("Already logged")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Log new attempt" })).toBeInTheDocument();
   });
+
+  describe("backing out with the keyboard", () => {
+    const results = [
+      { id: "p1", title: "Two Sum", url: "", difficulty: "EASY", patterns: [] },
+      { id: "p2", title: "Two Sum II", url: "", difficulty: "MEDIUM", patterns: [] },
+    ];
+    const search = () => screen.findByRole("combobox", { name: /Search problems/i });
+    const pickWrongProblem = async () => {
+      mockFetchByUrl({ results, enrichment: null });
+      render(<CommandBar inline={false} />);
+      await userEvent.keyboard("{Meta>}k{/Meta}");
+      await userEvent.type(await search(), "two sum");
+      await screen.findByRole("option", { name: /Two Sum II/ });
+      await userEvent.keyboard("{Enter}");
+      const minutes = await screen.findByPlaceholderText("25");
+      await waitFor(() => expect(minutes).toHaveFocus());
+      return minutes;
+    };
+
+    it("steps back to the same search, keeping what was typed, so another problem can be picked", async () => {
+      const { createEntry } = await import("@/app/actions/entry-actions");
+      vi.mocked(createEntry).mockResolvedValue({ success: true, entryId: "e2", isNew: true });
+      await userEvent.type(await pickWrongProblem(), "12");
+      await userEvent.keyboard("{Escape}");
+
+      const input = await search();
+      expect(input).toHaveValue("two sum");
+      await waitFor(() => expect(input).toHaveFocus());
+      await screen.findByRole("option", { name: /Two Sum II/ });
+      await userEvent.keyboard("{ArrowDown}{Enter}");
+      expect(await screen.findByRole("heading", { name: "Two Sum II" })).toBeInTheDocument();
+      expect(screen.getByPlaceholderText("25")).toHaveValue(12);
+      await waitFor(() => expect(screen.getByPlaceholderText("25")).toHaveFocus());
+
+      await userEvent.keyboard("{Meta>}{Enter}{/Meta}");
+      await waitFor(() => expect(createEntry).toHaveBeenCalledWith(expect.objectContaining({ problemId: "p2", minutes: 12 })));
+    });
+
+    it("closes on the second Escape, and Cmd+K then starts fresh", async () => {
+      await userEvent.type(await pickWrongProblem(), "12");
+      await userEvent.keyboard("{Escape}");
+      await search();
+      await userEvent.keyboard("{Escape}");
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+      await userEvent.keyboard("{Meta>}k{/Meta}");
+      expect(await search()).toHaveValue("");
+      expect(screen.queryByPlaceholderText("25")).not.toBeInTheDocument();
+    });
+
+    it("goes back to the search on Cmd+K while a problem is open", async () => {
+      await pickWrongProblem();
+      await userEvent.keyboard("{Meta>}k{/Meta}");
+      expect(await search()).toHaveValue("two sum");
+    });
+
+    it("keeps a form with notes after a click outside, but not an untouched one", async () => {
+      await userEvent.type(await pickWrongProblem(), "12");
+      await userEvent.click(screen.getByRole("button", { name: "Dismiss command bar" }));
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      await userEvent.keyboard("{Meta>}k{/Meta}");
+      const minutes = await screen.findByPlaceholderText("25");
+      expect(minutes).toHaveValue(12);
+      await waitFor(() => expect(minutes).toHaveFocus());
+
+      await userEvent.clear(minutes);
+      await userEvent.click(screen.getByRole("button", { name: "Dismiss command bar" }));
+      await userEvent.keyboard("{Meta>}k{/Meta}");
+      expect(await search()).toHaveValue("");
+    });
+  });
 });

@@ -29,7 +29,7 @@ export function SheetSection({
     <Tag
       className={cn(
         "sheet-section",
-        band === "neutral" && "bg-surface-subtle/50",
+        band === "neutral" && "sheet-band",
         last && "sheet-section-last",
         className
       )}

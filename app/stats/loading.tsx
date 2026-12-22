@@ -4,13 +4,13 @@ import { SheetSection } from "@/components/ui/sheet-section";
 export default function Loading() {
   return (
     <div className="animate-pulse">
-      <SheetSection innerClassName="py-6">
+      <SheetSection innerClassName="sheet-head">
         <div className="h-7 w-64 rounded-xs bg-surface-subtle"></div>
         <div className="mt-2 h-4 w-96 max-w-full rounded-xs bg-surface-subtle"></div>
       </SheetSection>
 
-      <SheetSection innerClassName="py-6" band="neutral">
-        <SpecGrid columns={5}>
+      <SheetSection flush>
+        <SpecGrid columns={5} flush>
           {Array.from({ length: 5 }).map((_, i) => (
             <SpecCell
               key={i}
@@ -31,7 +31,7 @@ export default function Loading() {
           </div>
           <div className="h-[30px] w-36 rounded-sm bg-surface-subtle"></div>
         </div>
-        <div className="h-36 w-full rounded-lg border border-border bg-surface shadow-xs"></div>
+        <div className="h-36 w-full rounded-lg bg-surface-subtle"></div>
       </SheetSection>
     </div>
   );

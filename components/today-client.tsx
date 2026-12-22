@@ -74,7 +74,7 @@ export interface TodayData {
 function MonthlyTile({ status, lastMock }: { status: MonthlyStatus; lastMock: TodayData["lastMock"] }) {
   const locked = status.state === "locked";
   return (
-    <div className="flex min-w-0 flex-col justify-between bg-surface p-5">
+    <div className="flex min-w-0 flex-col justify-between px-[var(--sheet-gutter)] py-7">
       <div>
         <div className="flex items-center justify-between gap-2">
           <h2 className="type-heading text-foreground">Monthly mock</h2>
@@ -127,7 +127,7 @@ function WeeklyTile({
   const done =
     items?.filter((i) => i.done || (i.entryId != null && extraDoneIds?.has(i.entryId))).length ?? 0;
   return (
-    <div className="flex min-w-0 flex-col justify-between bg-surface p-5">
+    <div className="flex min-w-0 flex-col justify-between px-[var(--sheet-gutter)] py-7">
       <div>
         <div className="flex items-center justify-between gap-2">
           <h2 className="type-heading text-foreground">
@@ -272,7 +272,7 @@ export function TodayClient({ data }: { data: TodayData }) {
 
   return (
     <div>
-      <SheetSection innerClassName="flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between">
+      <SheetSection innerClassName="flex flex-col gap-4 sheet-head sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="type-title text-foreground">{data.greeting}</h1>
           <p className="mt-1 type-caption">
@@ -316,8 +316,8 @@ export function TodayClient({ data }: { data: TodayData }) {
       {data.showImportPrompt && <ImportPromptBanner />}
 
       {!returning && (
-      <SheetSection innerClassName="py-6" band="neutral">
-        <SpecGrid columns={4}>
+      <SheetSection flush>
+        <SpecGrid columns={4} flush>
           <SpecCell label="Problems logged" value={snapshot.totalEntries} />
           <SpecCell
             label="Re-solved without help"
@@ -330,7 +330,7 @@ export function TodayClient({ data }: { data: TodayData }) {
       )}
 
       {!returning && comeback.kind !== "ramp" && overdueCount > 20 && !overdueDismissed && (
-        <SheetSection innerClassName="py-3">
+        <SheetSection innerClassName="py-4">
           <div className="collapsible" data-leaving={overdueLeaving || undefined}>
             <div className="flex items-start justify-between gap-3 rounded-lg border border-warn-border bg-warn-tint px-4 py-3 text-sm text-warn">
               <p>
@@ -354,7 +354,7 @@ export function TodayClient({ data }: { data: TodayData }) {
       )}
 
       {!returning && (
-      <SheetSection innerClassName="space-y-4 py-6">
+      <SheetSection innerClassName="space-y-5 py-8">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
           <h2 className="type-heading text-foreground">
             Review queue
@@ -410,8 +410,8 @@ export function TodayClient({ data }: { data: TodayData }) {
       </SheetSection>
       )}
 
-      <SheetSection innerClassName="py-6" band="none" last>
-        <div className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-xs md:grid-cols-2 md:divide-x md:divide-y-0">
+      <SheetSection flush>
+        <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
           <WeeklyTile
             plan={data.weeklyPlan}
             extraDoneIds={completedIds}

@@ -82,7 +82,7 @@ export function Heatmap({ data, className, selectedYear = "last365" }: HeatmapPr
               </div>
             </div>
             
-            <div className="flex w-full justify-between gap-1">
+            <div className="flex w-full gap-[3px]">
               <div className="flex w-8 shrink-0 flex-col justify-between py-1 text-[10px] leading-[11px] text-ink-3">
                 <span className="invisible">Sun</span>
                 <span>Mon</span>
@@ -94,7 +94,7 @@ export function Heatmap({ data, className, selectedYear = "last365" }: HeatmapPr
               </div>
               
               {columns.map((col, i) => (
-                <div key={i} className="flex flex-col gap-[3px]">
+                <div key={i} className="flex min-w-0 flex-1 flex-col gap-[3px]">
                   {col.map((day) => {
                     const dateStr = format(day, "yyyy-MM-dd");
                     const isFuture = day > new Date();
@@ -106,13 +106,13 @@ export function Heatmap({ data, className, selectedYear = "last365" }: HeatmapPr
                         <TooltipTrigger asChild>
                           <div
                             className={cn(
-                              "h-[11px] w-[11px] rounded-[3px] transition-[background-color,box-shadow] duration-press ease-out hover:ring-1 hover:ring-border-strong",
+                              "aspect-square w-full rounded-[3px] transition-[background-color,box-shadow] duration-press ease-out hover:ring-1 hover:ring-border-strong",
                               isFuture && "opacity-25",
                               level === 0 && "border border-border-subtle bg-surface-subtle",
-                              level === 1 && "bg-emerald-200 dark:bg-emerald-950/90",
-                              level === 2 && "bg-emerald-400 dark:bg-emerald-800",
-                              level === 3 && "bg-emerald-500 dark:bg-emerald-600",
-                              level === 4 && "bg-emerald-600 dark:bg-emerald-400",
+                              level === 1 && "bg-brand/25",
+                              level === 2 && "bg-brand/50",
+                              level === 3 && "bg-brand/75",
+                              level === 4 && "bg-brand",
                             )}
                             style={
                               i === 0 && getDay(day) !== 0 && col[0] === day

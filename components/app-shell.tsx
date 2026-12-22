@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { isMarketingPath, showsFooter } from "@/lib/site";
@@ -11,8 +11,8 @@ import { MonthlyMockProvider } from "@/components/monthly-mock-provider";
 import s from "./marketing.module.css";
 
 /**
- * App routes sit in one railed column: 1040px, or 1360px on /problems for the dense grid. Marketing pages run
- * the full window and draw their own rails, so their hairlines and coloured sections reach both edges.
+ * App routes sit between the same rails as the marketing site: 1200px, or 1360px on /problems for the dense grid.
+ * Hairlines and tinted bands reach both edges of the window. Marketing pages draw their own rails.
  */
 export function AppShell({
   children,
@@ -40,19 +40,22 @@ export function AppShell({
 
   return (
     <MonthlyMockProvider>
-      <div className="relative flex min-h-screen w-full flex-col overflow-x-clip bg-canvas">
-        <div
-          className={cn(
-            "relative z-20 mx-auto flex w-full flex-1 flex-col",
-            marketing
-              ? s.site
-              : "border-x border-border-rail bg-canvas transition-[max-width] duration-modal ease-in-out-strong",
-            !marketing && (wide ? "max-w-[1360px]" : "max-w-[1040px]")
-          )}
-        >
+      <div
+        className="relative flex min-h-screen w-full flex-col overflow-x-clip bg-canvas"
+        style={{ "--rail": wide ? "1360px" : "1200px" } as CSSProperties}
+      >
+        <div className={cn("relative z-20 mx-auto flex w-full flex-1 flex-col", marketing && s.site)}>
           <Navbar user={user} userMenu={userMenu} contestReminder={contestReminder} streak={streak} />
           {sidebarNav ?? <SidebarNav />}
-          <main className="w-full flex-1">{children}</main>
+          <main
+            className={cn(
+              "w-full flex-1",
+              !marketing && "app-column mx-auto transition-[max-width] duration-modal ease-in-out-strong",
+              !marketing && (wide ? "max-w-[1360px]" : "max-w-[1200px]")
+            )}
+          >
+            {children}
+          </main>
           {showsFooter(pathname) && <Footer />}
         </div>
       </div>

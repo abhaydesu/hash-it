@@ -39,7 +39,7 @@ export function ContestReminder({ contests, className }: { contests: Contest[]; 
       title={label}
       aria-label={label}
       className={cn(
-        "pressable btn-secondary flex h-8 items-center gap-1.5 rounded-sm px-2.5 text-xs",
+        "pressable btn-secondary flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 text-xs",
         live ? "text-foreground" : "text-ink-2",
         className,
       )}

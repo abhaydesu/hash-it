@@ -10,18 +10,6 @@
 :global(.dark) .site {
   --page: var(--canvas);
   --blue: #2456d6;
-  /* On black, hairlines alone don't hold the sections apart. Grounds, panels and lines each step up a little
-     more than they do in the app, and supporting text is brighter. */
-  --stage: oklch(0.196 0.008 262);
-  --surface: oklch(0.226 0.009 262);
-  --surface-subtle: oklch(0.262 0.01 262);
-  --surface-hover: oklch(0.246 0.01 262);
-  --ink-1: oklch(0.975 0.003 255);
-  --ink-2: oklch(0.8 0.01 258);
-  --ink-3: oklch(0.69 0.012 258);
-  --border: rgb(255 255 255 / 11%);
-  --border-subtle: rgb(255 255 255 / 7%);
-  --border-strong: rgb(255 255 255 / 20%);
 }
 
 .rail { max-width: 1200px; margin-inline: auto; border-inline: 1px solid var(--border); }

@@ -71,7 +71,7 @@ export function KeyboardShortcutsModal() {
     { key: "g i", desc: "Go to CSV Import" },
     { key: "1 / 2 / 3", desc: "Select Solve Status (Solved cold / Used hint / Saw solution)" },
     { key: isMac ? "⌘ + Enter" : "Ctrl + Enter", desc: "Submit and save problem log" },
-    { key: "Esc", desc: "Dismiss modals or command bar" },
+    { key: "Esc", desc: "Back to search while logging, or close" },
   ];
 
   return (

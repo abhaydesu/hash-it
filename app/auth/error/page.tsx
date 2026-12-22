@@ -98,7 +98,7 @@ export default async function AuthErrorPage({
     : "/auth/signin";
 
   return (
-    <div className="flex min-h-[calc(100dvh-3.5rem)] w-full flex-col justify-center bg-canvas font-sans text-ink-1">
+    <div className="flex min-h-[calc(100dvh-4rem)] w-full flex-col justify-center bg-canvas font-sans text-ink-1">
       <SheetSection flush last>
         <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-12 md:divide-x md:divide-y-0">
           <div className="flex flex-col justify-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:px-10 md:col-span-7">

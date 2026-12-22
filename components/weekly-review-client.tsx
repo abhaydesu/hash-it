@@ -523,7 +523,7 @@ export function WeeklyReviewClient({ data, contests }: { data: WeeklyReviewData;
 
   return (
     <div>
-      <SheetSection innerClassName="py-6">
+      <SheetSection innerClassName="sheet-head">
         <h1 className="type-title text-foreground">Weekly review</h1>
         <p className="mt-1 type-caption">
           {data.open ? (

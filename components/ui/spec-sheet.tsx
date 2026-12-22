@@ -18,7 +18,7 @@ export function SpecCell({
   return (
     <div className={cn("flex min-w-0 flex-col justify-between bg-surface px-4 py-3.5 sm:px-5 sm:py-4", className)}>
       <div className="type-label">{label}</div>
-      <div className="mt-1.5 text-xl sm:text-[22px] font-semibold tracking-[-0.02em] text-foreground tabular-nums">
+      <div className="type-figure mt-1.5">
         {value ?? children}
       </div>
       {subvalue != null && subvalue !== false && (
@@ -32,10 +32,13 @@ export function SpecCell({
 export function SpecGrid({
   children,
   columns = 4,
+  flush = false,
   className,
 }: {
   children: React.ReactNode;
   columns?: 2 | 3 | 4 | 5;
+  /** Rule the cells straight onto the page, edge to edge, instead of boxing them. Use inside a flush section. */
+  flush?: boolean;
   className?: string;
 }) {
   const colClass = {
@@ -48,7 +51,8 @@ export function SpecGrid({
   return (
     <div
       className={cn(
-        "grid gap-px overflow-hidden rounded-lg border border-border bg-border shadow-xs",
+        "spec-grid grid gap-px bg-border",
+        flush ? "spec-flush [&>*]:bg-canvas" : "overflow-hidden rounded-lg border border-border shadow-xs",
         colClass,
         className
       )}

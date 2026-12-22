@@ -3,7 +3,7 @@ import { SheetSection } from "@/components/ui/sheet-section";
 export default function Loading() {
   return (
     <div className="animate-pulse">
-      <SheetSection innerClassName="py-6">
+      <SheetSection innerClassName="sheet-head">
         <div className="h-7 w-28 rounded-sm bg-surface-subtle" />
         <div className="mt-2 h-4 w-72 rounded-sm bg-surface-subtle" />
       </SheetSection>

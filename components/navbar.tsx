@@ -31,6 +31,10 @@ interface NavbarProps {
   streak?: ReactNode;
 }
 
+/** The app header sits on the same rails as the page under it (--rail comes from AppShell). */
+const RAIL =
+  "sheet-inner mx-auto max-w-[var(--rail)] border-border-rail transition-[max-width] duration-modal ease-in-out-strong min-[900px]:border-x";
+
 const navItems = [
   { href: "/today", label: "Today" },
   { href: "/problems", label: "Problems" },
@@ -79,7 +83,11 @@ export function SidebarNav({ showRoadmap = false }: { showRoadmap?: boolean }) {
 
   useLayoutEffect(() => {
     placePane();
-  }, [placePane]);
+    // On a phone the row scrolls: bring the current tab into view.
+    const nav = navRef.current;
+    const tab = glassHref ? nav?.querySelector<HTMLElement>(`[data-href="${CSS.escape(glassHref)}"]`) : null;
+    if (nav && tab) nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+  }, [placePane, glassHref]);
 
   useEffect(() => {
     const nav = navRef.current;
@@ -99,12 +107,12 @@ export function SidebarNav({ showRoadmap = false }: { showRoadmap?: boolean }) {
   }
 
   return (
-    <div className="sticky top-14 z-30 border-b border-border bg-surface-elevated backdrop-blur-md">
-      <div className="sheet-inner">
+    <div className="sticky top-16 z-30 border-b border-border bg-canvas/90 backdrop-blur-md">
+      <div className={RAIL}>
         <nav
           ref={navRef}
           aria-label="Workspace navigation"
-          className="glass-tabs flex items-center gap-1 overflow-x-auto py-2 text-xs scrollbar-none md:overflow-x-visible"
+          className="glass-tabs flex items-center gap-1 overflow-x-auto py-2 text-[13px] scrollbar-none md:overflow-x-visible"
         >
           <span ref={paneRef} aria-hidden className="glass-tabs-pane" />
           {items.map((item) => {
@@ -236,9 +244,9 @@ export function Navbar({ user, userMenu, contestReminder, streak }: NavbarProps)
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-surface-elevated backdrop-blur-md">
-      <div className="sheet-inner">
-        <div className="flex h-14 items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-canvas/90 backdrop-blur-md">
+      <div className={RAIL}>
+        <div className="flex h-16 items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-6">
             <Link
               href="/"
@@ -247,7 +255,7 @@ export function Navbar({ user, userMenu, contestReminder, streak }: NavbarProps)
             >
               <Image src="/logo-2.svg" alt="" width={22} height={22} className="h-[22px] w-[22px] object-contain dark:hidden" />
               <Image src="/logo-1.svg" alt="" width={22} height={22} className="hidden h-[22px] w-[22px] object-contain dark:block" />
-              <span className="text-[14px] font-semibold tracking-[-0.025em] text-foreground">Hash-It</span>
+              <span className="hidden font-host text-[17px] font-semibold tracking-[-0.025em] text-foreground sm:inline">Hash-It</span>
             </Link>
           </div>
 

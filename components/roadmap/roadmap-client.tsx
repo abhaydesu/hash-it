@@ -352,7 +352,7 @@ export function RoadmapClient({ initialPatterns }: { initialPatterns: RoadmapPat
 
   return (
     <div>
-      <SheetSection innerClassName="space-y-6 py-6">
+      <SheetSection innerClassName="space-y-6 sheet-head">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-baseline">
           <div>
             <div className="flex items-center gap-2 type-label text-ink-3">

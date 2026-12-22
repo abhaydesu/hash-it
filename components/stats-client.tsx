@@ -33,7 +33,7 @@ const GLOSSARY = [
 function Headline({ headline: h, streak }: { headline: HeadlineStats; streak: StreakStats }) {
   const minutes = (n: number) => (n > 0 ? Math.round(n) : "–");
   return (
-    <SpecGrid columns={5}>
+    <SpecGrid columns={5} flush>
       <StreakBadge streak={streak} className="col-span-2 lg:col-span-1" />
       <SpecCell
         label="Re-solved without help"
@@ -93,9 +93,7 @@ function Activity({ activityMap }: { activityMap: Record<string, number> }) {
           ))}
         </Select>
       </div>
-      <div className="overflow-x-auto rounded-lg border border-border bg-surface p-4 shadow-xs sm:p-6">
-        <Heatmap data={activityMap} selectedYear={selectedYear} className="w-full" />
-      </div>
+      <Heatmap data={activityMap} selectedYear={selectedYear} className="w-full" />
     </>
   );
 }
@@ -342,7 +340,7 @@ export function StatsClient({ allStats, preferences }: { allStats: AllStats; pre
 
   return (
     <div>
-      <SheetSection innerClassName="flex items-start justify-between gap-4 py-6">
+      <SheetSection innerClassName="flex items-start justify-between gap-4 sheet-head">
         <div>
           <h1 className="type-title text-ink-1">Stats</h1>
           <p className="mt-1 type-caption">A summary of the problems you&apos;ve logged and how you&apos;ve done so far.</p>
@@ -369,25 +367,26 @@ export function StatsClient({ allStats, preferences }: { allStats: AllStats; pre
         />
       )}
 
-      <SheetSection innerClassName="py-6" band="neutral">
-        <div className="space-y-4">
-          <Headline headline={headline} streak={streak} />
-          <SpecGrid columns={2}>
-            <SpecCell
-              label="Never solved without help"
-              value={headline.neverSolvedWithoutHelp}
-              subvalue="Entries with no cold-solve attempt on record."
-            />
-            <SpecCell
-              label="Learned from a solution, never re-solved"
-              value={headline.learnedFromSolutionNeverResolved}
-              subvalue="Of those, passed a recall check; a first real solve is queued."
-            />
-          </SpecGrid>
-        </div>
+      <SheetSection flush>
+        <Headline headline={headline} streak={streak} />
       </SheetSection>
 
-      <SheetSection innerClassName="space-y-4 py-6" last={isEmpty}>
+      <SheetSection flush>
+        <SpecGrid columns={2} flush>
+          <SpecCell
+            label="Never solved without help"
+            value={headline.neverSolvedWithoutHelp}
+            subvalue="Entries with no cold-solve attempt on record."
+          />
+          <SpecCell
+            label="Learned from a solution, never re-solved"
+            value={headline.learnedFromSolutionNeverResolved}
+            subvalue="Of those, passed a recall check; a first real solve is queued."
+          />
+        </SpecGrid>
+      </SheetSection>
+
+      <SheetSection innerClassName="space-y-5 py-8" last={isEmpty}>
         <Activity activityMap={activityMap} />
         {isEmpty && (
           <p className="type-caption">
@@ -403,16 +402,12 @@ export function StatsClient({ allStats, preferences }: { allStats: AllStats; pre
       {!isEmpty && (
         <>
           {rows.map((row) => (
-            <SheetSection key={row.map((s) => s.sectionId).join("--")} innerClassName="py-6">
-              <div className={cn("grid grid-cols-1 gap-6", row.length === 2 && "md:grid-cols-2")}>
+            <SheetSection key={row.map((s) => s.sectionId).join("--")} flush>
+              <div className={cn("grid grid-cols-1", row.length === 2 && "divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0")}>
                 {row.map((s) => (
                   <div
                     key={s.sectionId}
-                    className={cn(
-                      "min-w-0",
-                      s.kind !== "leech_list" &&
-                        "rounded-lg border border-border bg-surface p-5 shadow-xs"
-                    )}
+                    className="min-w-0 px-[var(--sheet-gutter)] py-8"
                   >
                     {renderSection(s)}
                   </div>

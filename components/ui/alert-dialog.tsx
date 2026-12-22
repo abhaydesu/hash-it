@@ -57,7 +57,7 @@ export function AlertDialog({
         aria-labelledby="alert-dialog-title"
         aria-describedby="alert-dialog-description"
       >
-        <h2 id="alert-dialog-title" className="text-base font-semibold tracking-tight text-foreground">
+        <h2 id="alert-dialog-title" className="type-heading">
           {title}
         </h2>
         <p id="alert-dialog-description" className="mt-2 text-sm text-ink-2">

@@ -87,7 +87,7 @@ async function TodayData() {
 function TodaySkeleton() {
   return (
     <div className="animate-pulse">
-      <SheetSection innerClassName="flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between">
+      <SheetSection innerClassName="flex flex-col gap-4 sheet-head sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="h-7 w-32 rounded-sm bg-surface-subtle"></div>
           <div className="mt-2 h-4 w-64 rounded-sm bg-surface-subtle"></div>
@@ -95,8 +95,8 @@ function TodaySkeleton() {
         <div className="h-[34px] w-32 rounded-sm bg-surface-subtle"></div>
       </SheetSection>
 
-      <SheetSection innerClassName="py-6" band="neutral">
-        <SpecGrid columns={4}>
+      <SheetSection flush>
+        <SpecGrid columns={4} flush>
           {Array.from({ length: 4 }).map((_, i) => (
             <SpecCell
               key={i}

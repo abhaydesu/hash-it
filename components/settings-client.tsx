@@ -95,7 +95,7 @@ export function SettingsClient({
 
   return (
     <div>
-      <SheetSection innerClassName="py-6">
+      <SheetSection innerClassName="sheet-head">
         <h1 className="type-title text-ink-1">Settings</h1>
         <p className="mt-1 type-caption">
           Choose how many reviews you get each day and how soon problems come back.
@@ -282,7 +282,7 @@ export function SettingsClient({
       </SheetSection>
 
       <SheetSection innerClassName="space-y-4 py-6">
-        <div id="import" className="scroll-mt-28 space-y-1 border-b border-border pb-3">
+        <div id="import" className="scroll-mt-32 space-y-1 border-b border-border pb-3">
           <h2 className="flex items-center gap-2 type-heading text-ink-1">
             <FileUp className="h-4 w-4 text-ink-2" /> Import problems
           </h2>
@@ -300,7 +300,7 @@ export function SettingsClient({
       </SheetSection>
 
       <SheetSection innerClassName="space-y-4 py-6">
-        <div id="custom-fields" className="scroll-mt-28 space-y-1 border-b border-border pb-3">
+        <div id="custom-fields" className="scroll-mt-32 space-y-1 border-b border-border pb-3">
           <h2 className="flex items-center gap-2 type-heading text-ink-1">
             <Columns3 className="h-4 w-4 text-ink-2" /> Your fields
           </h2>
